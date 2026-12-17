@@ -27,7 +27,7 @@ class _Scene {
     required this.bar,
     required this.edge,
     required this.shade,
-    this.lightText = true,
+    this.goldLines = false,
   });
 
   final List<Color> sky;
@@ -43,21 +43,21 @@ class _Scene {
   final Color edge;
   final Color shade;
 
-  /// Light text on a dark sky, which gets a soft scrim behind it.
-  final bool lightText;
+  /// Dunes outlined in glowing gold contour lines, with gold dust in the air (Gold).
+  final bool goldLines;
 
   static const goldenHour = _Scene(
-    sky: [Color(0xFFDB8536), Color(0xFFF0B062), Color(0xFFFADDA2)],
-    dunes: [Color(0xFFD69550), Color(0xFFC17A3C), Color(0xFFE3AE6B)],
-    crest: Color(0xFFFFE6B8),
-    palm: Color(0xFF8E5527),
-    ink: Color(0xFF2A1707),
-    soft: Color(0xFF4E2F10),
-    track: Color(0x332A1707),
-    bar: [Color(0xFF2A1707), Color(0xFF5A3510)],
-    edge: Color(0xFF8A5426),
-    shade: Color(0x998A4A18),
-    lightText: false,
+    sky: [Color(0xFF1E0B10), Color(0xFF5A1F1A), Color(0xFFC2532A), Color(0xFFF6A64E)],
+    dunes: [Color(0xFF3E1712), Color(0xFF26100C), Color(0xFF160807)],
+    crest: Color(0xFFFFC96E),
+    palm: Color(0xFF140706),
+    ink: Color(0xFFFFF4DC),
+    soft: Color(0xFFF1D7AE),
+    track: Color(0x2EFFFFFF),
+    bar: [Color(0xFFF6DC98), Color(0xFFD9A94E), Color(0xFFFFEDC2)],
+    edge: Color(0xFF240B08),
+    shade: Color(0xA6702A10),
+    goldLines: true,
   );
 
   static const moonlight = _Scene(
@@ -87,8 +87,8 @@ class _Scene {
   );
 }
 
-/// The guest's membership card, drawn as the desert at Al Marmoom: golden-hour dunes with the
-/// sun (Gold), moonlit dunes (Platinum), or a starry night (Diamond), with palms on the horizon.
+/// The guest's membership card, drawn as the desert at Al Marmoom: dusk dunes traced in glowing
+/// gold under a banded sun (Gold), moonlit dunes (Platinum), or a starry night (Diamond), with palms on the horizon.
 ///
 /// It is built like a real card: a darker edge shows its thickness and two shadows lift it off
 /// the page. It flips up into place, then floats a little; the dunes drift slowly, the sun
@@ -249,9 +249,7 @@ class _Face extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = scene;
-    final lift = s.lightText
-        ? const [Shadow(color: Color(0x66000000), offset: Offset(0, 1), blurRadius: 4)]
-        : const [Shadow(color: Color(0x40FFF3D6), offset: Offset(0, 1), blurRadius: 2)];
+    const lift = [Shadow(color: Color(0x66000000), offset: Offset(0, 1), blurRadius: 4)];
     final small = OasisText.micro.copyWith(color: s.soft, fontSize: 10, letterSpacing: 0.8, shadows: lift);
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 15, 16, 10),
@@ -272,21 +270,11 @@ class _Face extends StatelessWidget {
                       style: small.copyWith(letterSpacing: 1.4),
                     ),
                     const SizedBox(height: 3),
-                    Text(
-                      card.tierLabel,
-                      maxLines: 1,
-                      style: OasisText.h2.copyWith(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.2,
-                        color: s.ink,
-                        shadows: lift,
-                      ),
-                    ),
+                    _TierName(label: card.tierLabel, scene: s, shadows: lift),
                   ],
                 ),
               ),
-              OasisLogoMark(size: 30, onDark: s.lightText),
+              const OasisLogoMark(size: 30, onDark: true),
             ],
           ),
           const Spacer(),
@@ -349,6 +337,39 @@ class _Face extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The tier's name; on Gold it is set in a gold foil gradient.
+class _TierName extends StatelessWidget {
+  const _TierName({required this.label, required this.scene, required this.shadows});
+  final String label;
+  final _Scene scene;
+  final List<Shadow> shadows;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Text(
+      label,
+      maxLines: 1,
+      style: OasisText.h2.copyWith(
+        fontSize: 22,
+        fontWeight: FontWeight.w800,
+        letterSpacing: 0.2,
+        color: scene.goldLines ? Colors.white : scene.ink,
+        shadows: scene.goldLines ? null : shadows,
+      ),
+    );
+    if (!scene.goldLines) return text;
+    return ShaderMask(
+      blendMode: BlendMode.srcIn,
+      shaderCallback: (b) => const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFFFFF1C2), Color(0xFFF6DC98), Color(0xFFD9A94E), Color(0xFFFFE3A0)],
+      ).createShader(b),
+      child: text,
     );
   }
 }
@@ -421,12 +442,16 @@ class _DesertPainter extends CustomPainter {
 
     canvas.drawRect(
       rect,
-      Paint()..shader = ui.Gradient.linear(rect.topCenter, Offset(w / 2, h * 0.72), s.sky, const [0, 0.55, 1]),
+      Paint()
+        ..shader = ui.Gradient.linear(rect.topCenter, Offset(w / 2, h * 0.72), s.sky, [
+          for (var i = 0; i < s.sky.length; i++) i / (s.sky.length - 1),
+        ]),
     );
 
     switch (sky) {
       case TierSky.goldenHour:
-        _sun(canvas, Offset(w * 0.74, h * 0.47), a);
+        _rays(canvas, Offset(w * 0.72, h * 0.4), a);
+        _sun(canvas, Offset(w * 0.72, h * 0.4), a);
       case TierSky.moonlight:
         _starsLayer(canvas, size, 0.35, 18);
         _moon(canvas, Offset(w * 0.7, h * (0.3 + 0.015 * math.sin(a))), a);
@@ -443,6 +468,10 @@ class _DesertPainter extends CustomPainter {
       final path = _dune(w, h, h * crests[i], i, dx);
       canvas.drawPath(path, Paint()..color = s.dunes[i]);
       if (i == 0) _palms(canvas, w, h, dx);
+      if (s.goldLines) {
+        _contours(canvas, w, h * crests[i], i, dx);
+        continue;
+      }
       // The wind-lit crest along the top of each dune.
       canvas.drawPath(
         _duneTop(w, h * crests[i], i, dx),
@@ -458,22 +487,19 @@ class _DesertPainter extends CustomPainter {
       );
     }
 
-    // Light text gets a soft shade on the left and at the foot, so it reads on any part of the sky.
-    if (s.lightText) {
-      canvas.drawRect(
-        rect,
-        Paint()
-          ..shader = ui.Gradient.linear(Offset.zero, Offset(w * 0.7, 0), const [Color(0x59000000), Color(0x00000000)]),
-      );
-      canvas.drawRect(
-        Rect.fromLTWH(0, h * 0.62, w, h * 0.38),
-        Paint()
-          ..shader = ui.Gradient.linear(Offset(0, h * 0.62), Offset(0, h), const [
-            Color(0x00000000),
-            Color(0x4D000000),
-          ]),
-      );
-    }
+    if (s.goldLines) _dust(canvas, size);
+
+    // A soft shade on the left and at the foot, so the light text reads on any part of the sky.
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = ui.Gradient.linear(Offset.zero, Offset(w * 0.7, 0), const [Color(0x59000000), Color(0x00000000)]),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(0, h * 0.62, w, h * 0.38),
+      Paint()
+        ..shader = ui.Gradient.linear(Offset(0, h * 0.62), Offset(0, h), const [Color(0x00000000), Color(0x4D000000)]),
+    );
 
     // A thin inner rim, like a pressed card edge, kept faint so nothing glints.
     canvas.drawRRect(
@@ -481,7 +507,7 @@ class _DesertPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
-        ..color = Colors.white.withValues(alpha: s.lightText ? 0.12 : 0.3),
+        ..color = Colors.white.withValues(alpha: 0.12),
     );
   }
 
@@ -541,24 +567,93 @@ class _DesertPainter extends CustomPainter {
     }
   }
 
-  // The low sun: a warm disc and a glow that breathes.
+  // The dusk sun: a big glow that breathes, and a disc cut by bands that slide down slowly,
+  // like a sun setting through heat haze.
   void _sun(Canvas canvas, Offset c, double a) {
-    final glow = 58 + 6 * math.sin(a * 2);
+    final glow = 70 + 8 * math.sin(a * 2);
     canvas.drawCircle(
       c,
-      glow * 1.9,
-      Paint()..shader = ui.Gradient.radial(c, glow * 1.9, const [Color(0x55FFE2A6), Color(0x00FFE2A6)]),
+      glow * 1.8,
+      Paint()..shader = ui.Gradient.radial(c, glow * 1.8, const [Color(0x66FF8A3C), Color(0x00FF8A3C)]),
     );
     canvas.drawCircle(
       c,
       glow,
-      Paint()..shader = ui.Gradient.radial(c, glow, const [Color(0x99FFF1CC), Color(0x00FFF1CC)]),
+      Paint()..shader = ui.Gradient.radial(c, glow, const [Color(0x99FFD27A), Color(0x00FFD27A)]),
     );
-    canvas.drawCircle(
-      c,
-      27,
-      Paint()..shader = ui.Gradient.radial(c - const Offset(6, 6), 30, const [Color(0xFFFFF7E0), Color(0xFFFFE1A0)]),
+    const r = 34.0;
+    var disc = Path()..addOval(Rect.fromCircle(center: c, radius: r));
+    final slide = (t * 4 % 1) * 7;
+    for (var k = 0; k < 6; k++) {
+      final y = c.dy + 2 + k * 7 + slide;
+      final gap = 0.8 + k * 0.7;
+      disc = Path.combine(PathOperation.difference, disc, Path()..addRect(Rect.fromLTWH(c.dx - r, y, r * 2, gap)));
+    }
+    canvas.drawPath(
+      disc,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          c - const Offset(0, r),
+          c + const Offset(0, r),
+          const [Color(0xFFFFF6D2), Color(0xFFFFD27A), Color(0xFFFF8A3C)],
+          const [0, 0.5, 1],
+        ),
     );
+  }
+
+  // Soft light rays fanning out from the sun, turning very slowly.
+  void _rays(Canvas canvas, Offset c, double a) {
+    final paint = Paint()..color = const Color(0x14FFE2A6);
+    for (var k = 0; k < 14; k++) {
+      final ang = a / 6 + k * math.pi / 7;
+      final p = Path()
+        ..moveTo(c.dx, c.dy)
+        ..lineTo(c.dx + math.cos(ang - 0.05) * 260, c.dy + math.sin(ang - 0.05) * 260)
+        ..lineTo(c.dx + math.cos(ang + 0.05) * 260, c.dy + math.sin(ang + 0.05) * 260)
+        ..close();
+      canvas.drawPath(p, paint);
+    }
+  }
+
+  // Gold contour lines on a dark dune: a glowing crest, then fainter lines below it, like a
+  // topographic map lit from within.
+  void _contours(Canvas canvas, double w, double y, int i, double dx) {
+    final fade = ui.Gradient.linear(
+      Offset.zero,
+      Offset(w, 0),
+      [s.crest.withValues(alpha: 0.15), s.crest, s.crest.withValues(alpha: 0.35)],
+      const [0, 0.65, 1],
+    );
+    canvas.drawPath(
+      _duneTop(w, y, i, dx),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..shader = fade
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+    );
+    for (var k = 0; k < 4; k++) {
+      canvas.drawPath(
+        _duneTop(w, y + k * 6.0, i, dx * (1 - k * 0.1)),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = k == 0 ? 1.2 : 0.6
+          ..color = s.crest.withValues(alpha: (k == 0 ? 0.95 : 0.4 - k * 0.08) * (1 - i * 0.15)),
+      );
+    }
+  }
+
+  // Gold dust rising slowly through the warm air, each mote twinkling.
+  void _dust(Canvas canvas, Size size) {
+    final paint = Paint();
+    for (final st in _stars.take(28)) {
+      final rise = (st.phase + t * 2) % 1;
+      final x = st.x * size.width + 6 * math.sin(2 * math.pi * (t * 3 + st.phase));
+      final y = size.height * (1.02 - rise * 1.1);
+      final tw = 0.5 + 0.5 * math.sin(2 * math.pi * (t * 5 + st.phase));
+      paint.color = const Color(0xFFFFD98A).withValues(alpha: (0.25 + 0.6 * tw) * math.sin(math.pi * rise));
+      canvas.drawCircle(Offset(x, y), st.r * 0.9, paint);
+    }
   }
 
   // A crescent moon with a soft halo.
