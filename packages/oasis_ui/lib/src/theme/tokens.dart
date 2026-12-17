@@ -38,8 +38,8 @@ abstract final class OasisColors {
   static const champagne = Color(0xFFF3DFAE);
   static const bronze = Color(0xFF7A4E0E);
 
-  /// Idle icons on the black dock (about 5.5:1 on ink).
-  static const dockIdle = Color(0xFF8F8A80);
+  /// Idle icons on the white dock (about 4.8:1 on white).
+  static const dockIdle = Color(0xFF77726A);
 
   /// Switch track when off.
   static const switchOff = Color(0xFFE6E1D8);

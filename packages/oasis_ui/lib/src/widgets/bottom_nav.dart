@@ -14,8 +14,8 @@ class OasisNavItem {
   final int badge;
 }
 
-/// The black gold dock: a floating black capsule with a gold-foil edge. The active tab's icon
-/// turns gold, shows its label and a gold dot, and a soft gold glow springs across to it.
+/// The champagne dock: a floating white capsule with a gold-foil edge. A champagne pill springs
+/// to the active tab, whose icon turns bronze and shows its label and a gold dot.
 class OasisBottomNav extends StatelessWidget {
   const OasisBottomNav({super.key, required this.items, required this.index, required this.onTap});
 
@@ -35,20 +35,19 @@ class OasisBottomNav extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(_radius),
           gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [OasisColors.panelLift, OasisColors.ink, OasisColors.panel],
-            stops: [0, 0.5, 1],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [OasisColors.surface, OasisColors.champagneLight],
           ),
           boxShadow: const [
-            BoxShadow(color: Color(0x99000000), offset: Offset(0, 16), blurRadius: 30, spreadRadius: -12),
+            BoxShadow(color: Color(0x38000000), offset: Offset(0, 14), blurRadius: 30, spreadRadius: -12),
           ],
         ),
         child: SizedBox(
           height: _height,
           child: Stack(
             children: [
-              // The glow under the active tab, springing from tab to tab.
+              // The champagne pill under the active tab, springing from tab to tab.
               AnimatedAlign(
                 duration: const Duration(milliseconds: 550),
                 curve: OasisMotion.spring,
@@ -56,11 +55,13 @@ class OasisBottomNav extends StatelessWidget {
                 child: FractionallySizedBox(
                   widthFactor: 1 / n,
                   heightFactor: 1,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: RadialGradient(
-                        radius: 0.55,
-                        colors: [OasisColors.goldMid.withValues(alpha: 0.26), OasisColors.goldMid.withValues(alpha: 0)],
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: OasisGradients.champagne,
+                        borderRadius: BorderRadius.circular(_radius - 7),
+                        border: Border.all(color: OasisColors.goldMid.withValues(alpha: 0.35)),
                       ),
                     ),
                   ),
@@ -99,7 +100,7 @@ class _DockButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? OasisColors.goldLight : OasisColors.dockIdle;
+    final color = selected ? OasisColors.bronze : OasisColors.dockIdle;
     return Semantics(
       selected: selected,
       button: true,
@@ -137,7 +138,7 @@ class _DockButton extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: OasisColors.coral,
                             borderRadius: BorderRadius.circular(OasisRadius.pill),
-                            border: Border.all(color: OasisColors.ink, width: 1.5),
+                            border: Border.all(color: OasisColors.surface, width: 1.5),
                           ),
                           child: Text(
                             '${item.badge}',
@@ -163,7 +164,7 @@ class _DockButton extends StatelessWidget {
                                 maxLines: 1,
                                 softWrap: false,
                                 overflow: TextOverflow.fade,
-                                style: OasisText.micro.copyWith(color: OasisColors.goldLight, fontSize: 11),
+                                style: OasisText.micro.copyWith(color: OasisColors.bronze, fontSize: 11),
                               ),
                               const SizedBox(height: 3),
                               Container(

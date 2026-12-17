@@ -1,7 +1,7 @@
 # Graph Report - al-marmoom-oasis  (2026-12-17)
 
 ## Corpus Check
-- 93 files · ~48,359 words
+- 93 files · ~48,361 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 15 file(s) not represented in the graph (top: (none) 7, .ttf 7, .lock 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `29d3ec19`
+- Built from commit: `f5658ed9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -526,24 +526,24 @@ Cohesion: 0.50
 Nodes (3): formatter, page_width, include
 
 ## Knowledge Gaps
-- **964 isolated node(s):** `entry`, `build`, `balanceAed`, `points`, `toReward` (+959 more)
+- **964 isolated node(s):** `OasisColors`, `OasisGradients`, `OasisRadius`, `OasisSpace`, `OasisLayout` (+959 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1159 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `_place` connect `sessionProvider` to `review_order_screen.dart`, `cartProvider`?**
-  _High betweenness centrality (0.009) - this node is a cross-community bridge._
-- **What connects `entry`, `build`, `balanceAed` to the rest of the system?**
+- **Why does `AppConfig` connect `app_config.dart` to `providers.dart`?**
+  _High betweenness centrality (0.011) - this node is a cross-community bridge._
+- **What connects `OasisColors`, `OasisGradients`, `OasisRadius` to the rest of the system?**
   _964 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Paid Services and Tools` be split into smaller, more focused modules?**
   _Cohesion score 0.11904761904761904 - nodes in this community are weakly interconnected._
-- **Why does `WalletRepository` connect `WalletRepository` to `repositories.dart`, `providers.dart`, `static_backend.dart`?**
-  _High betweenness centrality (0.005) - this node is a cross-community bridge._
+- **Why does `_send` connect `sessionProvider` to `sign_in_screen.dart`?**
+  _High betweenness centrality (0.009) - this node is a cross-community bridge._
 - **Should `Open Business Decisions` be split into smaller, more focused modules?**
   _Cohesion score 0.11578947368421053 - nodes in this community are weakly interconnected._
+- **Why does `sessionProvider` connect `sessionProvider` to `session.dart`, `ConsumerState`, `cartProvider`, `sessionProvider`, `onboarding_screen.dart`, `sign_in_screen.dart`, `build`?**
+  _High betweenness centrality (0.002) - this node is a cross-community bridge._
 - **Should `package:material_ui/material_ui.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.13970588235294118 - nodes in this community are weakly interconnected._
-- **Should `order_placed_screen.dart` be split into smaller, more focused modules?**
-  _Cohesion score 0.125 - nodes in this community are weakly interconnected._
