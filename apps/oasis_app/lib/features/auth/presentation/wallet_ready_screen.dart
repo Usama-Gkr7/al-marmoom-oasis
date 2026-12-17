@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
 import '../../../core/providers/session.dart';
+import '../../../core/widgets/member_tier_card.dart';
 import '../../../core/widgets/page.dart';
 
 /// "Marhaba" screen after sign-up, inviting the first top-up.
@@ -62,7 +63,7 @@ class WalletReadyScreen extends ConsumerWidget {
           style: OasisText.caption.copyWith(fontSize: 14),
         ),
         const SizedBox(height: 24),
-        const WalletCard(balanceAed: 0, points: 0, rewardProgress: 0, pointsToNextReward: 500),
+        MemberTierCard(name: session.profile?.fullName ?? 'Guest', points: 0, balanceFils: 0),
         if (session.referralCode != null) ...[
           const SizedBox(height: 14),
           GoldTintCard(

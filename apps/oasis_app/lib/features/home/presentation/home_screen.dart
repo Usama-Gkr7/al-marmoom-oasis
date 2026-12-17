@@ -12,6 +12,7 @@ import '../../../core/providers/theme_mode.dart';
 import '../../../core/widgets/catalog_sheets.dart';
 import '../../../core/widgets/spotlight_carousel.dart';
 import '../../../core/widgets/fly_to_cart.dart';
+import '../../../core/widgets/member_tier_card.dart';
 import '../../../core/widgets/catalog_image.dart';
 import '../../../core/widgets/catalog_widgets.dart';
 import '../../../core/widgets/ledger_row.dart';
@@ -35,7 +36,6 @@ class HomeScreen extends ConsumerWidget {
     final wallet = ref.watch(walletSummaryProvider);
     final orders = (ref.watch(ordersProvider).value ?? const <Order>[]).where((o) => o.status.isActive).toList();
     final tier = LoyaltyRules.tierFor(wallet.points);
-    final toReward = LoyaltyRules.pointsToNextReward(wallet.points);
 
     void openTab(ExploreTab t) {
       ref.read(exploreFilterProvider.notifier).tab(t);
@@ -76,19 +76,25 @@ class HomeScreen extends ConsumerWidget {
       const SizedBox(height: 20),
       Tilt(
         maxDegrees: 3,
-        child: _WalletStage(
-          balanceAed: wallet.balanceFils ~/ 100,
-          points: wallet.points,
-          toReward: toReward,
-          tier: tier,
-          onOpen: () => context.go('/profile'),
-          actions: [
-            OrbAction(icon: Icons.add_rounded, label: 'Top up', onTap: () => context.push('/top-up')),
-            OrbAction(icon: Icons.restaurant_menu_rounded, label: 'Menu', onTap: () => openTab(ExploreTab.menu)),
-            OrbAction(icon: Icons.explore_outlined, label: 'Rides', onTap: () => openTab(ExploreTab.rides)),
-            OrbAction(icon: Icons.qr_code_2_rounded, label: 'My QR', onTap: () => context.push('/my-qr')),
-          ],
+        child: Pressable(
+          onTap: () => context.go('/profile'),
+          semanticLabel: 'Membership and wallet',
+          scale: 0.98,
+          child: MemberTierCard(
+            name: profile?.fullName ?? 'Guest',
+            points: wallet.points,
+            balanceFils: wallet.balanceFils,
+          ),
         ),
+      ),
+      const SizedBox(height: 14),
+      Row(
+        children: [
+          _QuickAction(icon: Icons.add_rounded, label: 'Top up', onTap: () => context.push('/top-up')),
+          _QuickAction(icon: Icons.restaurant_menu_rounded, label: 'Menu', onTap: () => openTab(ExploreTab.menu)),
+          _QuickAction(icon: Icons.explore_outlined, label: 'Rides', onTap: () => openTab(ExploreTab.rides)),
+          _QuickAction(icon: Icons.qr_code_2_rounded, label: 'My QR', onTap: () => context.push('/my-qr')),
+        ],
       ),
       const SizedBox(height: 14),
       _JourneyCard(points: wallet.points, tier: tier, onTap: () => context.go('/profile')),
@@ -355,103 +361,40 @@ class _ComingSoonRail extends ConsumerWidget {
   }
 }
 
-/// The wallet on its black stage: balance, tier, points and the four main actions.
-class _WalletStage extends StatelessWidget {
-  const _WalletStage({
-    required this.balanceAed,
-    required this.points,
-    required this.toReward,
-    required this.tier,
-    required this.onOpen,
-    required this.actions,
-  });
-
-  final int balanceAed;
-  final int points;
-  final int toReward;
-  final LoyaltyTier tier;
-  final VoidCallback onOpen;
-  final List<Widget> actions;
-
-  static String _group(int n) => n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+/// One of the four main actions under the card: a champagne tile and its name.
+class _QuickAction extends StatelessWidget {
+  const _QuickAction({required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return AuroraPanel(
-      padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        'Oasis wallet',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: OasisText.label.copyWith(fontSize: 12, color: OasisColors.onInkMuted),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    const LiveBadge(onDark: true),
-                  ],
-                ),
+    return Expanded(
+      child: Pressable(
+        onTap: onTap,
+        semanticLabel: label,
+        scale: 0.94,
+        child: Column(
+          children: [
+            ChampagneTile(icon: icon, size: 54),
+            const SizedBox(height: 6),
+            ExcludeSemantics(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: OasisText.label.copyWith(fontSize: 12),
               ),
-              TierChip(label: '${tier.label} member'),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Pressable(
-            onTap: onOpen,
-            semanticLabel: 'Wallet details',
-            scale: 0.98,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Text('AED', style: OasisText.number.copyWith(fontSize: 18, color: OasisColors.goldLight)),
-                const SizedBox(width: 8),
-                CountUpText(
-                  value: balanceAed,
-                  format: _group,
-                  semanticsFormat: (v) => 'Wallet balance AED ${_group(v)}',
-                  style: OasisText.number.copyWith(
-                    fontSize: 52,
-                    height: 1.05,
-                    letterSpacing: -1.6,
-                    color: OasisColors.onInk,
-                  ),
-                ),
-              ],
             ),
-          ),
-          const SizedBox(height: 6),
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: '${_group(points)} pts',
-                  style: OasisText.label.copyWith(fontSize: 13, color: OasisColors.goldLight),
-                ),
-                TextSpan(text: '  ·  $toReward pts to your next reward'),
-              ],
-            ),
-            style: OasisText.caption.copyWith(fontSize: 13, color: OasisColors.onInkMuted),
-          ),
-          const SizedBox(height: 18),
-          const Divider(height: 1, thickness: 1, color: OasisColors.onInkLine),
-          const SizedBox(height: 18),
-          Row(children: [for (final a in actions) Expanded(child: a)]),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-/// Where the guest stands on the tier journey: Sand, Dune, Falcon.
+/// Where the guest stands on the tier journey: Gold, Platinum, Diamond.
 class _JourneyCard extends StatelessWidget {
   const _JourneyCard({required this.points, required this.tier, required this.onTap});
 

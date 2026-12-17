@@ -1,8 +1,8 @@
 /// Loyalty tier. Thresholds are samples until the business decides (docs/decisions.md).
 enum LoyaltyTier {
-  sand('Sand', 0),
-  dune('Dune', 1000),
-  falcon('Falcon', 3000);
+  gold('Gold', 0),
+  platinum('Platinum', 1000),
+  diamond('Diamond', 3000);
 
   const LoyaltyTier(this.label, this.minPoints);
   final String label;

@@ -23,6 +23,6 @@ export 'src/widgets/pressable.dart';
 export 'src/widgets/selectors.dart';
 export 'src/widgets/side_nav.dart';
 export 'src/widgets/states.dart';
+export 'src/widgets/tier_card.dart';
 export 'src/widgets/surfaces.dart';
 export 'src/widgets/toast.dart';
-export 'src/widgets/wallet_card.dart';

@@ -8,6 +8,7 @@ import '../../../core/providers/providers.dart';
 import '../../../core/providers/session.dart';
 import '../../../core/widgets/catalog_image.dart';
 import '../../../core/widgets/ledger_row.dart';
+import '../../../core/widgets/member_tier_card.dart';
 import '../../../core/widgets/page.dart';
 
 /// Profile: loyalty, rewards, wallet, history and settings.
@@ -65,90 +66,56 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     return OasisPage(
       children: [
-        AuroraPanel(
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-          child: Column(
-            children: [
-              Row(
+        Row(
+          children: [
+            GoldRingAvatar(initial: profile?.initial ?? 'G', size: 56),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: TierChip(label: '${tier.label} member'),
-                    ),
+                  Text(
+                    profile?.fullName ?? 'Guest',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: OasisText.h2.copyWith(fontSize: 20, fontWeight: FontWeight.w800),
                   ),
-                  Pressable(
-                    onTap: () => context.go('/orders'),
-                    semanticLabel: 'Notifications',
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: OasisColors.onInk.withValues(alpha: 0.08),
-                        border: Border.all(color: OasisColors.onInkLine),
-                      ),
-                      child: const BrandIcon(Icons.notifications_none_rounded, size: 21, color: OasisColors.onInk),
-                    ),
+                  Text(
+                    (profile?.mobile?.isNotEmpty ?? false) ? profile!.mobile! : (profile?.email ?? ''),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: OasisText.caption,
                   ),
                 ],
               ),
-              GoldRingAvatar(initial: profile?.initial ?? 'G', size: 84),
-              const SizedBox(height: 12),
-              Text(
-                profile?.fullName ?? 'Guest',
-                textAlign: TextAlign.center,
-                style: OasisText.h2.copyWith(fontSize: 22, fontWeight: FontWeight.w800, color: OasisColors.onInk),
+            ),
+            OasisIconButton(
+              icon: Icons.notifications_none_rounded,
+              semanticLabel: 'Notifications',
+              onPressed: () => context.go('/orders'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        MemberTierCard(name: profile?.fullName ?? 'Guest', points: wallet.points, balanceFils: wallet.balanceFils),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _Stat(label: 'Spent', value: Money.format(spent)),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _Stat(label: 'Next reward', value: '$toReward pts'),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _Stat(
+                label: next == null ? 'Tier' : 'To ${next.label}',
+                value: next == null ? 'Top' : '${next.minPoints - wallet.points} pts',
               ),
-              Text(
-                (profile?.mobile?.isNotEmpty ?? false) ? profile!.mobile! : (profile?.email ?? ''),
-                textAlign: TextAlign.center,
-                style: OasisText.caption.copyWith(color: OasisColors.onInkMuted),
-              ),
-              const SizedBox(height: 14),
-              TierGauge(
-                size: 216,
-                progress: LoyaltyRules.tierProgress(wallet.points),
-                semanticLabel: next == null
-                    ? '${wallet.points} points, ${tier.label} tier, top tier reached'
-                    : '${wallet.points} points, ${next.minPoints - wallet.points} points to ${next.label}',
-                child: ExcludeSemantics(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CountUpText(
-                        value: wallet.points,
-                        format: (v) => '$v',
-                        style: OasisText.display.copyWith(fontSize: 48, color: OasisColors.onInk, letterSpacing: -1.5),
-                      ),
-                      Text('points', style: OasisText.label.copyWith(color: OasisColors.onInkMuted)),
-                      const SizedBox(height: 6),
-                      Text(
-                        next == null ? 'Top tier' : '${next.minPoints - wallet.points} to ${next.label}',
-                        style: OasisText.micro.copyWith(color: OasisColors.goldLight),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  Expanded(
-                    child: _HeroStat(label: 'Wallet', value: Money.format(wallet.balanceFils)),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _HeroStat(label: 'Spent', value: Money.format(spent)),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _HeroStat(label: 'Next reward', value: '$toReward pts'),
-                  ),
-                ],
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
         const SizedBox(height: 12),
         GoldTintCard(
@@ -201,13 +168,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           style: OasisText.caption.copyWith(fontSize: 12),
         ),
         const SectionHeader(title: 'Wallet'),
-        WalletCard(
-          balanceAed: wallet.balanceFils ~/ 100,
-          points: wallet.points,
-          rewardProgress: (wallet.points % LoyaltyRules.rewardStep) / LoyaltyRules.rewardStep,
-          pointsToNextReward: toReward,
-        ),
-        const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
@@ -301,29 +261,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 }
 
-/// A small figure on the black membership panel.
-class _HeroStat extends StatelessWidget {
-  const _HeroStat({required this.label, required this.value});
+/// A small figure under the membership card.
+class _Stat extends StatelessWidget {
+  const _Stat({required this.label, required this.value});
   final String label;
   final String value;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => GlassCard(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-    decoration: BoxDecoration(
-      color: OasisColors.onInk.withValues(alpha: 0.06),
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: OasisColors.onInkLine),
-    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: OasisText.micro.copyWith(color: OasisColors.onInkMuted)),
+        Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: OasisText.caption.copyWith(fontSize: 12)),
         const SizedBox(height: 2),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text(value, style: OasisText.number.copyWith(fontSize: 16, color: OasisColors.onInk)),
+          child: Text(value, style: OasisText.number.copyWith(fontSize: 16)),
         ),
       ],
     ),

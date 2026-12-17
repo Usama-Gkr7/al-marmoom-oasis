@@ -17,9 +17,11 @@ void main() {
   group('LoyaltyRules', () {
     test('1 point per AED', () => expect(LoyaltyRules.pointsFor(7950), 79));
     test('tiers by threshold', () {
-      expect(LoyaltyRules.tierFor(0), LoyaltyTier.sand);
-      expect(LoyaltyRules.tierFor(1000), LoyaltyTier.dune);
-      expect(LoyaltyRules.tierFor(5000), LoyaltyTier.falcon);
+      expect(LoyaltyRules.tierFor(0), LoyaltyTier.gold);
+      expect(LoyaltyRules.tierFor(1000), LoyaltyTier.platinum);
+      expect(Money.group(1840), '1,840');
+      expect(Money.group(260), '260');
+      expect(LoyaltyRules.tierFor(5000), LoyaltyTier.diamond);
     });
     test('points to next reward', () => expect(LoyaltyRules.pointsToNextReward(260), 240));
   });

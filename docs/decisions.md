@@ -13,5 +13,5 @@
 | Ride capacity per animal | Stage 2 | Set per station with the stable team |
 | Who writes and checks the Arabic text | Stage 2 | A native speaker checks every screen |
 | Reward values and points expiry | Stage 3 | Free karak 300 pts, pony ride 1,200 pts (samples) |
-| Tier levels | Stage 3 | Sand 0, Dune 1,000, Falcon 3,000 points (samples) |
+| Tier levels | Stage 3 | Gold 0, Platinum 1,000, Diamond 3,000 points (names and ranges chosen by the owner on 17 Dec 2026; rewards per tier still open) |
 | Time slots for activities | Stage 3 | Decide per activity with operations |
