@@ -1,0 +1,337 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui show Gradient;
+import 'dart:ui' show ImageFilter;
+
+import 'package:material_ui/material_ui.dart';
+
+/// A CSS-style shadow. Outer shadows are never painted under the box (as in CSS), so
+/// translucent glass stays clean instead of turning grey. Inset shadows draw the bright glass edges.
+class CssShadow {
+  const CssShadow(this.color, {this.dx = 0, this.dy = 0, this.blur = 0, this.spread = 0, this.inset = false});
+
+  final Color color;
+  final double dx;
+  final double dy;
+  final double blur;
+  final double spread;
+  final bool inset;
+}
+
+/// A CSS `linear-gradient(<angle>deg, …)`: the gradient line runs through the centre at [angle]
+/// and is long enough to touch the corners, exactly as browsers draw it.
+class CssLinear {
+  const CssLinear(this.angle, this.colors, [this.stops]);
+
+  final double angle;
+  final List<Color> colors;
+  final List<double>? stops;
+
+  Shader shader(Rect rect, {double shift = 0}) {
+    final a = angle * math.pi / 180;
+    final dir = Offset(math.sin(a), -math.cos(a));
+    final half = (rect.width * math.sin(a).abs() + rect.height * math.cos(a).abs()) / 2;
+    final c = rect.center + dir * (shift * half * 2);
+    final s = stops ?? [for (var i = 0; i < colors.length; i++) i / (colors.length - 1)];
+    return ui.Gradient.linear(c - dir * half, c + dir * half, colors, s);
+  }
+}
+
+/// Everything that describes a glass surface from the prototype.
+class GlassStyle {
+  const GlassStyle({this.fill, this.color, this.border, this.borderWidth = 1, this.shadows = const [], this.blur = 0});
+
+  final CssLinear? fill;
+  final Color? color;
+  final Color? border;
+  final double borderWidth;
+  final List<CssShadow> shadows;
+
+  /// Backdrop blur radius in CSS px (0 = none). Use only on floating layers.
+  final double blur;
+
+  GlassStyle copyWith({CssLinear? fill, Color? color, Color? border, List<CssShadow>? shadows, double? blur}) =>
+      GlassStyle(
+        fill: fill ?? this.fill,
+        color: color ?? this.color,
+        border: border ?? this.border,
+        borderWidth: borderWidth,
+        shadows: shadows ?? this.shadows,
+        blur: blur ?? this.blur,
+      );
+
+  static const _white90 = Color(0xE6FFFFFF);
+  static const _white35 = Color(0x59FFFFFF);
+  static const _edge = Color(0xD9FFFFFF);
+  static const _soft = CssShadow(Color(0x47281E0A), dy: 12, blur: 32, spread: -14);
+  static const _glassInsets = [
+    CssShadow(_white90, dy: 1, blur: 1, inset: true),
+    CssShadow(_white35, dy: -1, blur: 1, inset: true),
+  ];
+
+  /// Cards, rows, chips and quick actions (`.glass`, `.card`, `.chip`).
+  static const card = GlassStyle(
+    fill: CssLinear(145, [Color(0x94FFFFFF), Color(0x57FFFFFF)]),
+    border: _edge,
+    shadows: [..._glassInsets, _soft],
+  );
+
+  /// Floating frosted layers: nav, tabs, bell, points pill (`blur(24px)`).
+  static const frosted = GlassStyle(
+    fill: CssLinear(135, [Color(0xB8FFFFFF), Color(0x61FFFFFF)]),
+    border: _edge,
+    shadows: [..._glassInsets, _soft],
+    blur: 24,
+  );
+
+  /// Frosted look without the blur, for frosted controls that sit inside scrolling content.
+  static const frostedFlat = GlassStyle(
+    fill: CssLinear(135, [Color(0xB8FFFFFF), Color(0x61FFFFFF)]),
+    border: _edge,
+    shadows: [..._glassInsets, _soft],
+  );
+
+  /// Selected chip and other small black controls.
+  static const ink = GlassStyle(
+    fill: CssLinear(145, [Color(0xFF2B2B2B), Color(0xFF0D0D0D)]),
+    border: Color(0x29FFFFFF),
+    shadows: [
+      CssShadow(Color(0x38FFFFFF), dy: 1, inset: true),
+      CssShadow(Color(0x8C000000), dy: 12, blur: 26, spread: -12),
+    ],
+  );
+
+  /// Primary black button (`.btn.pri`).
+  static const primary = GlassStyle(
+    fill: CssLinear(135, [Color(0xFF3A3A3A), Color(0xFF111111), Color(0xFF0A0A0A)], [0, 0.55, 1]),
+    shadows: [
+      CssShadow(Color(0xA6000000), dy: 14, blur: 30, spread: -12),
+      CssShadow(Color(0x59FFFFFF), dy: 1, inset: true),
+    ],
+  );
+
+  /// Gold call to action (`Review order` in the cart bar).
+  static const gold = GlassStyle(
+    fill: CssLinear(135, [Color(0xFFFFE0A6), Color(0xFFF2C25F)]),
+    shadows: [CssShadow(Color(0x99E2B05A), dy: 8, blur: 20, spread: -8)],
+  );
+
+  /// Black wallet card.
+  static const wallet = GlassStyle(
+    fill: CssLinear(135, [Color(0xFF3A3A3A), Color(0xFF151515), Color(0xFF050505)], [0, 0.55, 1]),
+    shadows: [
+      CssShadow(Color(0x59FFFFFF), dy: 1, inset: true),
+      CssShadow(Color(0x1AFFFFFF), dy: -1, inset: true),
+      CssShadow(Color(0x8C000000), dy: 28, blur: 50, spread: -26),
+    ],
+  );
+
+  /// White pill that slides inside segmented tabs.
+  static const tabPill = GlassStyle(
+    color: Color(0xEBFFFFFF),
+    shadows: [
+      CssShadow(Color(0xFFFFFFFF), dy: 1, inset: true),
+      CssShadow(Color(0x4D281E0A), dy: 6, blur: 14, spread: -6),
+    ],
+  );
+
+  /// Liquid black pill under the active nav tab.
+  static const navPill = GlassStyle(
+    fill: CssLinear(135, [Color(0xFF2E2E2E), Color(0xFF0C0C0C)]),
+    shadows: [
+      CssShadow(Color(0x40FFFFFF), dy: 1, inset: true),
+      CssShadow(Color(0xB3000000), dy: 10, blur: 22, spread: -10),
+    ],
+  );
+
+  /// Smoky cart bar.
+  static const smoke = GlassStyle(
+    fill: CssLinear(135, [Color(0xD1181614), Color(0xB82A241E)]),
+    border: Color(0x2EFFFFFF),
+    shadows: [
+      CssShadow(Color(0x2EFFFFFF), dy: 1, inset: true),
+      CssShadow(Color(0x8C000000), dy: 20, blur: 40, spread: -14),
+    ],
+    blur: 22,
+  );
+
+  /// Bottom sheet glass.
+  static const sheet = GlassStyle(
+    fill: CssLinear(160, [Color(0xDBFFFCF6), Color(0xB8FFF8EE)]),
+    border: _edge,
+    shadows: [..._glassInsets, _soft],
+    blur: 24,
+  );
+
+  /// Soft gold invite card (`.refcard`).
+  static const goldTint = GlassStyle(
+    fill: CssLinear(135, [Color(0xEBFFF2CF), Color(0xB3FFE0A6)]),
+    border: Color(0x59C58A2A),
+    shadows: [..._glassInsets, _soft],
+  );
+
+  /// Coral-tinted info banner (`.banner`).
+  static const banner = GlassStyle(
+    fill: CssLinear(120, [Color(0xFFFFF0E8), Color(0xFFFFF8EF)]),
+    border: Color(0xFFF4CBB7),
+  );
+
+  /// White secondary button (`.btn.ghost`).
+  static const ghost = GlassStyle(
+    color: Color(0xFFFFFFFF),
+    border: Color(0x1A000000),
+    shadows: [
+      CssShadow(Color(0x0D000000), dy: 1, blur: 2),
+      CssShadow(Color(0x47000000), dy: 16, blur: 36, spread: -18),
+    ],
+  );
+
+  /// Solid white card that carries an animated glow border.
+  static const white = GlassStyle(
+    color: Color(0xFFFFFFFF),
+    shadows: [
+      CssShadow(Color(0x0D000000), dy: 1, blur: 2),
+      CssShadow(Color(0x47000000), dy: 16, blur: 36, spread: -18),
+    ],
+  );
+}
+
+RRect _grow(RRect r, double d) => RRect.fromRectAndCorners(
+  r.outerRect.inflate(d),
+  topLeft: Radius.circular(math.max(0, r.tlRadiusX + d)),
+  topRight: Radius.circular(math.max(0, r.trRadiusX + d)),
+  bottomLeft: Radius.circular(math.max(0, r.blRadiusX + d)),
+  bottomRight: Radius.circular(math.max(0, r.brRadiusX + d)),
+);
+
+double _sigma(double blur) => blur <= 0 ? 0 : blur / 2;
+
+/// Paints a [GlassStyle]. [outer] paints only the outer shadows; [body] paints fill, inset edges and border.
+class GlassPainter extends CustomPainter {
+  const GlassPainter(this.style, this.radius, {this.outer = true, this.body = true, this.fillShift = 0});
+
+  final GlassStyle style;
+  final BorderRadius radius;
+  final bool outer;
+  final bool body;
+  final double fillShift;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final rr = radius.toRRect(rect);
+    if (outer) {
+      for (final s in style.shadows.where((s) => !s.inset)) {
+        final reach = s.blur * 2 + s.spread.abs() + s.dx.abs() + s.dy.abs() + 4;
+        canvas.save();
+        canvas.clipPath(
+          Path()
+            ..fillType = PathFillType.evenOdd
+            ..addRect(rect.inflate(reach))
+            ..addRRect(rr),
+        );
+        final paint = Paint()..color = s.color;
+        if (s.blur > 0) paint.maskFilter = MaskFilter.blur(BlurStyle.normal, _sigma(s.blur));
+        canvas.drawRRect(_grow(rr.shift(Offset(s.dx, s.dy)), s.spread), paint);
+        canvas.restore();
+      }
+    }
+    if (!body) return;
+    if (style.color != null) canvas.drawRRect(rr, Paint()..color = style.color!);
+    if (style.fill != null) canvas.drawRRect(rr, Paint()..shader = style.fill!.shader(rect, shift: fillShift));
+    final insets = style.shadows.where((s) => s.inset).toList();
+    if (insets.isNotEmpty) {
+      canvas.save();
+      canvas.clipRRect(rr);
+      for (final s in insets) {
+        final hole = _grow(rr.shift(Offset(s.dx, s.dy)), -s.spread);
+        final paint = Paint()..color = s.color;
+        if (s.blur > 0) paint.maskFilter = MaskFilter.blur(BlurStyle.normal, _sigma(s.blur));
+        canvas.drawPath(
+          Path()
+            ..fillType = PathFillType.evenOdd
+            ..addRect(rect.inflate(s.blur * 2 + 4))
+            ..addRRect(hole),
+          paint,
+        );
+      }
+      canvas.restore();
+    }
+    if (style.border != null && style.borderWidth > 0) {
+      canvas.drawRRect(
+        rr.deflate(style.borderWidth / 2),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = style.borderWidth
+          ..color = style.border!,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(GlassPainter old) =>
+      old.style != style ||
+      old.radius != radius ||
+      old.outer != outer ||
+      old.body != body ||
+      old.fillShift != fillShift;
+}
+
+/// A box drawn with a [GlassStyle], exactly like the prototype's CSS surfaces.
+class GlassBox extends StatelessWidget {
+  const GlassBox({
+    super.key,
+    required this.style,
+    this.child,
+    this.radius = 22,
+    this.borderRadius,
+    this.padding,
+    this.width,
+    this.height,
+    this.alignment,
+  });
+
+  final GlassStyle style;
+  final Widget? child;
+  final double radius;
+  final BorderRadius? borderRadius;
+  final EdgeInsetsGeometry? padding;
+  final double? width;
+  final double? height;
+  final AlignmentGeometry? alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final br = borderRadius ?? BorderRadius.circular(radius);
+    Widget content = child ?? const SizedBox.shrink();
+    if (alignment != null) {
+      content = Align(
+        alignment: alignment!,
+        widthFactor: width == null ? 1 : null,
+        heightFactor: height == null ? 1 : null,
+        child: content,
+      );
+    }
+    if (padding != null) content = Padding(padding: padding!, child: content);
+    if (style.blur <= 0) {
+      return SizedBox(
+        width: width,
+        height: height,
+        child: CustomPaint(painter: GlassPainter(style, br), child: content),
+      );
+    }
+    return SizedBox(
+      width: width,
+      height: height,
+      child: CustomPaint(
+        painter: GlassPainter(style, br, body: false),
+        child: ClipRRect(
+          borderRadius: br,
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: _sigma(style.blur), sigmaY: _sigma(style.blur)),
+            child: CustomPaint(painter: GlassPainter(style, br, outer: false), child: content),
+          ),
+        ),
+      ),
+    );
+  }
+}

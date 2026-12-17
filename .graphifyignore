@@ -1,0 +1,12 @@
+prototype/
+build/
+.dart_tool/
+apps/oasis_app/ios/
+apps/oasis_app/android/
+apps/oasis_app/web/
+assets/
+.claude/
+blueprint/
+AGENTS.md
+CLAUDE.md
+README.md

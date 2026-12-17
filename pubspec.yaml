@@ -1,0 +1,10 @@
+name: al_marmoom_oasis_workspace
+publish_to: none
+environment:
+  sdk: ^3.14.3
+workspace:
+  - apps/oasis_app
+  - packages/oasis_core
+  - packages/oasis_ui
+dev_dependencies:
+  lints: ^6.0.0

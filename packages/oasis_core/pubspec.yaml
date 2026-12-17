@@ -1,0 +1,10 @@
+name: oasis_core
+description: Shared models, repositories, static fixtures, errors and config for the Al Marmoom Oasis apps.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+environment:
+  sdk: ^3.14.3
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

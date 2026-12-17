@@ -1,0 +1,81 @@
+enum OrderType { food, activity }
+
+enum OrderStatus {
+  paid('Paid', 'Paid · in the kitchen queue'),
+  cooking('Cooking', 'Cooking now'),
+  ready('Ready', 'Ready to collect'),
+  served('Served', 'Served');
+
+  const OrderStatus(this.label, this.description);
+  final String label;
+  final String description;
+
+  bool get isActive => this != served;
+}
+
+class OrderLine {
+  const OrderLine({
+    required this.itemId,
+    required this.name,
+    required this.unitPriceFils,
+    required this.quantity,
+    required this.art,
+    this.photo,
+    this.unitName,
+    this.minutes,
+  });
+
+  final String itemId;
+  final String name;
+  final int unitPriceFils;
+  final int quantity;
+  final String art;
+  final String? photo;
+  final String? unitName;
+  final int? minutes;
+
+  int get totalFils => unitPriceFils * quantity;
+}
+
+/// A paid food order or activity ticket.
+class Order {
+  const Order({
+    required this.id,
+    required this.number,
+    required this.type,
+    required this.lines,
+    required this.status,
+    required this.placedAt,
+    required this.points,
+    this.station,
+    this.queuePosition = 0,
+  });
+
+  final String id;
+
+  /// Short number shown to guests, for example `A214`.
+  final String number;
+  final OrderType type;
+  final List<OrderLine> lines;
+  final OrderStatus status;
+  final DateTime placedAt;
+  final int points;
+  final String? station;
+
+  /// Activity tickets only: guests ahead in line (0 means "your turn").
+  final int queuePosition;
+
+  int get totalFils => lines.fold(0, (sum, l) => sum + l.totalFils);
+
+  Order copyWith({OrderStatus? status, int? queuePosition}) => Order(
+    id: id,
+    number: number,
+    type: type,
+    lines: lines,
+    status: status ?? this.status,
+    placedAt: placedAt,
+    points: points,
+    station: station,
+    queuePosition: queuePosition ?? this.queuePosition,
+  );
+}

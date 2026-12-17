@@ -1,0 +1,7 @@
+{
+  "APP_ENV": "staging",
+  "USE_STATIC_DATA": false,
+  "SUPABASE_URL": "https://YOUR-STAGING-PROJECT.supabase.co",
+  "SUPABASE_ANON_KEY": "your-staging-anon-key",
+  "DEMO_SEED": false
+}

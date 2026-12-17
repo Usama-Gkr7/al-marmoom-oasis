@@ -1,0 +1,2078 @@
+{
+  ".claude/settings.json": {
+    "mtime": 1797406216.6218536,
+    "seen": 1797420521.3858407,
+    "ast_hash": "0a0ef578e59e2bb38c69f1dcb49a0e1a",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/scripts/check-refs.mjs": {
+    "mtime": 1797413814.916097,
+    "seen": 1797420521.3858492,
+    "ast_hash": "8295de16f1657b05fb3ec5ed2c2eb6f5",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/scripts/contrast.mjs": {
+    "mtime": 1797413814.9160743,
+    "seen": 1797420521.3858523,
+    "ast_hash": "661e956dd4d1377942d57ec913c9cf13",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/scripts/pull-hig.mjs": {
+    "mtime": 1797413814.9161115,
+    "seen": 1797420521.3858542,
+    "ast_hash": "be2e6b3cbc927b6bdb5ff0212680c09b",
+    "semantic_hash": ""
+  },
+  ".claude/skills/blueprint-doctor/scripts/run-state.mjs": {
+    "mtime": 1797412070.5132952,
+    "seen": 1797420521.3858562,
+    "ast_hash": "095336e8a21d471263daa951a5cc6de2",
+    "semantic_hash": ""
+  },
+  ".claude/skills/debug/agents/openai.yaml": {
+    "mtime": 1797412070.5250356,
+    "seen": 1797420521.3858573,
+    "ast_hash": "f5aefc2476baa06a2cb826bf1858b4ba",
+    "semantic_hash": ""
+  },
+  ".claude/skills/discovery/agents/openai.yaml": {
+    "mtime": 1797412070.5266526,
+    "seen": 1797420521.3858593,
+    "ast_hash": "462d4bf810d4a2df1e1c4871ce933af6",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ui-ux-pro-max/data/catalog-summary.json": {
+    "mtime": 1797413279.7108464,
+    "seen": 1797420521.3858607,
+    "ast_hash": "8f21e9c8b393b2870bfdd2d23bb88038",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ui-ux-pro-max/data/data-provenance.json": {
+    "mtime": 1797413279.7110138,
+    "seen": 1797420521.3858616,
+    "ast_hash": "04e9f13a3ac3d5b3b8324eacb8951b23",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ui-ux-pro-max/data/google-font-licenses.json": {
+    "mtime": 1797413279.7110953,
+    "seen": 1797420521.3858628,
+    "ast_hash": "c6f70c775c4b6ac26441cf1b0022ad71",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ui-ux-pro-max/data/phosphor-icons-upstream.json": {
+    "mtime": 1797413279.7154715,
+    "seen": 1797420521.3858643,
+    "ast_hash": "933217ce321daf2458d12c41e5f19cb1",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ui-ux-pro-max/scripts/core.py": {
+    "mtime": 1797413279.7179363,
+    "seen": 1797420521.3858657,
+    "ast_hash": "61fecdec99e9a855b21a0ab963a5319c",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ui-ux-pro-max/scripts/design_system.py": {
+    "mtime": 1797413279.7180047,
+    "seen": 1797420521.3858666,
+    "ast_hash": "3674e6220081ecdbd100e7301eb67eef",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ui-ux-pro-max/scripts/preview.py": {
+    "mtime": 1797413279.7180903,
+    "seen": 1797420521.385868,
+    "ast_hash": "8adb449b1d3bb9f0863167b5de073a55",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ui-ux-pro-max/scripts/reasoning_contract.py": {
+    "mtime": 1797413279.7181065,
+    "seen": 1797420521.3858693,
+    "ast_hash": "e03944fe11a921f4c13687774c97b09a",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ui-ux-pro-max/scripts/search.py": {
+    "mtime": 1797413279.7181344,
+    "seen": 1797420521.3858702,
+    "ast_hash": "ac31e77ff1009cf60fc8db360d8c6d86",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ui-ux-pro-max/scripts/validate_data.py": {
+    "mtime": 1797413279.7188714,
+    "seen": 1797420521.3858712,
+    "ast_hash": "742f3dd245aa76205ac387a327423609",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/agents/openai.yaml": {
+    "mtime": 1797409717.9796476,
+    "seen": 1797420521.3858726,
+    "ast_hash": "b28669f1ffe36b073e4eef1d8520ba83",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/scripts/snapshot.mjs": {
+    "mtime": 1797409717.9802768,
+    "seen": 1797420521.3858736,
+    "ast_hash": "b3f21ecd67258ffae7f7ec924b255d4d",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/scripts/story-path.mjs": {
+    "mtime": 1797409717.9802976,
+    "seen": 1797420521.3858747,
+    "ast_hash": "30a0b4535b9d4c83009ccbdf641ee644",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/scripts/story.mjs": {
+    "mtime": 1797409717.9803114,
+    "seen": 1797420521.3858757,
+    "ast_hash": "68411c091abcbb7e4067693b96098cb9",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/analysis_options.yaml": {
+    "mtime": 1797419900.3235025,
+    "seen": 1797420521.3858767,
+    "ast_hash": "eceb373e10b9050410c22bbc8c461eb7",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/app/app.dart": {
+    "mtime": 1797419900.4275026,
+    "seen": 1797420521.3858786,
+    "ast_hash": "225cd6623157acb663d6b5a4df2ed768",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/app/demo_seed.dart": {
+    "mtime": 1797419900.4315026,
+    "seen": 1797420521.3858795,
+    "ast_hash": "741d0dda177ae051272755a739c56aaa",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/app/router.dart": {
+    "mtime": 1797419868.0115006,
+    "seen": 1797420521.3858805,
+    "ast_hash": "7ec9bc6ba168dd8b5a93d6fd104d2aab",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/app/shell.dart": {
+    "mtime": 1797419900.4395025,
+    "seen": 1797420521.3858817,
+    "ast_hash": "5ae18e2d91b20e3b91c50fce42671256",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/core/providers/cart.dart": {
+    "mtime": 1797419900.4515026,
+    "seen": 1797420521.3858826,
+    "ast_hash": "bbb4f8e1f3072fae42811d3ed2b66a19",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/core/providers/explore_filter.dart": {
+    "mtime": 1797419455.6580446,
+    "seen": 1797420521.3858836,
+    "ast_hash": "1de30e2050f10d30214969473658ed21",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/core/providers/providers.dart": {
+    "mtime": 1797419900.4555025,
+    "seen": 1797420521.3858848,
+    "ast_hash": "a703b4fa5e91ae0893f0da1176a3f0d9",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/core/providers/session.dart": {
+    "mtime": 1797419900.4555025,
+    "seen": 1797420521.385886,
+    "ast_hash": "1f98e607778d98aa78c63b5ea166b506",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/core/widgets/catalog_image.dart": {
+    "mtime": 1797419291.1028028,
+    "seen": 1797420521.385887,
+    "ast_hash": "f5373633cc59da90339f4e19dafcaf09",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/core/widgets/catalog_sheets.dart": {
+    "mtime": 1797420322.833581,
+    "seen": 1797420521.385888,
+    "ast_hash": "4ed01d90089645f9caf25041710a11f0",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/core/widgets/catalog_widgets.dart": {
+    "mtime": 1797419900.4755025,
+    "seen": 1797420521.385889,
+    "ast_hash": "ffe8c5750d51de80170500f7cb0b67bd",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/core/widgets/item_grid.dart": {
+    "mtime": 1797419900.4795027,
+    "seen": 1797420521.3858898,
+    "ast_hash": "fb3afa37599e35bd366d589a7f3af7d2",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/core/widgets/ledger_row.dart": {
+    "mtime": 1797419868.0835006,
+    "seen": 1797420521.3858907,
+    "ast_hash": "dccdf07f6633aadbea0cdb127b557956",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/core/widgets/page.dart": {
+    "mtime": 1797419900.4875026,
+    "seen": 1797420521.3858929,
+    "ast_hash": "47afcf740c0126e869f720ae51415bea",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/core/widgets/points_strip.dart": {
+    "mtime": 1797419868.0915008,
+    "seen": 1797420521.3858943,
+    "ast_hash": "78f019787c8386bfa95fc6e235acb028",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/features/auth/presentation/sign_in_screen.dart": {
+    "mtime": 1797419868.0995007,
+    "seen": 1797420521.3858962,
+    "ast_hash": "ba127bf2731753ecedf5f054ed1830ac",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/features/auth/presentation/sign_up_details_screen.dart": {
+    "mtime": 1797419900.4995027,
+    "seen": 1797420521.3858984,
+    "ast_hash": "446fff1f761a24f0e98affa81955a153",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/features/auth/presentation/verify_code_screen.dart": {
+    "mtime": 1797419900.5035026,
+    "seen": 1797420521.3858998,
+    "ast_hash": "34829333493416c9542d2dabbd7ea9de",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/features/auth/presentation/wallet_ready_screen.dart": {
+    "mtime": 1797419900.5075026,
+    "seen": 1797420521.3859012,
+    "ast_hash": "04339f7794b36e5d4abf237133f26045",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/features/cart/presentation/order_placed_screen.dart": {
+    "mtime": 1797419900.5275025,
+    "seen": 1797420521.3859034,
+    "ast_hash": "7f8f78efbf9e4d0e8753abb32e9196c8",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/features/cart/presentation/review_order_screen.dart": {
+    "mtime": 1797419900.5355027,
+    "seen": 1797420521.3859048,
+    "ast_hash": "99b607f8992abfff8144a059d4fe31e5",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/features/explore/presentation/explore_screen.dart": {
+    "mtime": 1797419900.5475025,
+    "seen": 1797420521.3859081,
+    "ast_hash": "2fc6536255fad17b7005579b4b5b1047",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/features/explore/presentation/promo_carousel.dart": {
+    "mtime": 1797420415.2235332,
+    "seen": 1797420521.38591,
+    "ast_hash": "5aa8155b264aed2d04d66feb6182d4fd",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/features/home/presentation/home_screen.dart": {
+    "mtime": 1797419900.5715027,
+    "seen": 1797420521.3859117,
+    "ast_hash": "f161f8e98f1cd64add0c0bf3b82a6fcf",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/features/onboarding/presentation/onboarding_screen.dart": {
+    "mtime": 1797419900.5795026,
+    "seen": 1797420521.3859582,
+    "ast_hash": "980f536b47312346614b7f813d0ca41e",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/features/onboarding/presentation/splash_screen.dart": {
+    "mtime": 1797419900.5875027,
+    "seen": 1797420521.385961,
+    "ast_hash": "56b45c727ce8d2ddb914f4780aa9dc07",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/features/orders/presentation/orders_screen.dart": {
+    "mtime": 1797419900.5995026,
+    "seen": 1797420521.3859632,
+    "ast_hash": "3941c71c6cc2ecc003c6dee860b97f34",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/features/profile/presentation/invite_screen.dart": {
+    "mtime": 1797420232.363441,
+    "seen": 1797420521.3859656,
+    "ast_hash": "42dbf45a73a0439ebc155ece349cddb0",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/features/profile/presentation/profile_screen.dart": {
+    "mtime": 1797419900.6235025,
+    "seen": 1797420521.3859673,
+    "ast_hash": "eee22c6d40ac013d9f0609a1f78601e5",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/features/wallet/presentation/my_qr_screen.dart": {
+    "mtime": 1797419900.6315026,
+    "seen": 1797420521.3859692,
+    "ast_hash": "1ab61fac415655de412beda5f2aa5e83",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/features/wallet/presentation/payment_screen.dart": {
+    "mtime": 1797419900.6355026,
+    "seen": 1797420521.3859708,
+    "ast_hash": "fadcc1df295e66073f10abbbdfaf28a6",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/features/wallet/presentation/top_up_screen.dart": {
+    "mtime": 1797419900.6395025,
+    "seen": 1797420521.3859727,
+    "ast_hash": "e083b38b90a7017045623eed6025f3e6",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/main.dart": {
+    "mtime": 1797419710.4173322,
+    "seen": 1797420521.3859746,
+    "ast_hash": "566065e973841ef430214d6fdd8627f9",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/pubspec.yaml": {
+    "mtime": 1797419276.8759687,
+    "seen": 1797420521.3859766,
+    "ast_hash": "4f46df31e12ede1b0d8f7724800c63b3",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/test/guest_flow_test.dart": {
+    "mtime": 1797420000.8315086,
+    "seen": 1797420521.3859785,
+    "ast_hash": "9781a1a7b6554f74b219dabd5d3b719d",
+    "semantic_hash": ""
+  },
+  "blueprint/config.json": {
+    "mtime": 1797412070.5418468,
+    "seen": 1797420521.3859806,
+    "ast_hash": "a21e2219fbc4c5acdd4f50d83a73ff2a",
+    "semantic_hash": ""
+  },
+  "env/dev.example.json": {
+    "mtime": 1797420510.0132473,
+    "seen": 1797420521.3859825,
+    "ast_hash": "31b50efae25cf204fd171859dc1c4a19",
+    "semantic_hash": ""
+  },
+  "env/prod.example.json": {
+    "mtime": 1797420510.0188715,
+    "seen": 1797420521.3859844,
+    "ast_hash": "0e55bc1ea25800f4712ff3535d48a0cf",
+    "semantic_hash": ""
+  },
+  "env/staging.example.json": {
+    "mtime": 1797420510.0167205,
+    "seen": 1797420521.3859863,
+    "ast_hash": "c6fec993c0ae6f5c4e05ac259677422e",
+    "semantic_hash": ""
+  },
+  "packages/oasis_core/analysis_options.yaml": {
+    "mtime": 1797419900.3315027,
+    "seen": 1797420521.385988,
+    "ast_hash": "03d3ac3b76139498068d6366582d00bf",
+    "semantic_hash": ""
+  },
+  "packages/oasis_core/lib/oasis_core.dart": {
+    "mtime": 1797419049.6883843,
+    "seen": 1797420521.38599,
+    "ast_hash": "7ee8b64ce59327d18cb08c4e6df12d4c",
+    "semantic_hash": ""
+  },
+  "packages/oasis_core/lib/src/config/app_config.dart": {
+    "mtime": 1797419900.7035027,
+    "seen": 1797420521.3859925,
+    "ast_hash": "8e93f338fca4d21cbc80e60124edbf44",
+    "semantic_hash": ""
+  },
+  "packages/oasis_core/lib/src/domain/cart.dart": {
+    "mtime": 1797419007.9154496,
+    "seen": 1797420521.3859942,
+    "ast_hash": "f399dc50adbc1773a80ef8bd2556fdf5",
+    "semantic_hash": ""
+  },
+  "packages/oasis_core/lib/src/domain/loyalty.dart": {
+    "mtime": 1797419868.3315008,
+    "seen": 1797420521.3859959,
+    "ast_hash": "b3e8259381146e9df5adc5438ce32348",
+    "semantic_hash": ""
+  },
+  "packages/oasis_core/lib/src/domain/money.dart": {
+    "mtime": 1797418974.540469,
+    "seen": 1797420521.385997,
+    "ast_hash": "39525c17f3dfe3f1517164857b2d3729",
+    "semantic_hash": ""
+  },
+  "packages/oasis_core/lib/src/errors/app_failure.dart": {
+    "mtime": 1797419900.7075026,
+    "seen": 1797420521.385999,
+    "ast_hash": "33218b2a3dbb816e868e60bd91da1a3c",
+    "semantic_hash": ""
+  },
+  "packages/oasis_core/lib/src/fixtures/catalog_fixtures.dart": {
+    "mtime": 1797419868.3675008,
+    "seen": 1797420521.3860004,
+    "ast_hash": "4da4b474afb0eab8fcddd631ee05d58e",
+    "semantic_hash": ""
+  },
+  "packages/oasis_core/lib/src/models/catalog.dart": {
+    "mtime": 1797418974.5434813,
+    "seen": 1797420521.3860025,
+    "ast_hash": "9a7a34440e54f1efd0f5a0520d4074ec",
+    "semantic_hash": ""
+  },
+  "packages/oasis_core/lib/src/models/order.dart": {
+    "mtime": 1797419868.3715007,
+    "seen": 1797420521.386004,
+    "ast_hash": "db4ec4126f9563685801df8e387ac19d",
+    "semantic_hash": ""
+  },
+  "packages/oasis_core/lib/src/models/user.dart": {
+    "mtime": 1797419900.7235026,
+    "seen": 1797420521.3860052,
+    "ast_hash": "2c9bcd17945abeaf7465220e019f7547",
+    "semantic_hash": ""
+  },
+  "packages/oasis_core/lib/src/models/wallet.dart": {
+    "mtime": 1797419900.7235026,
+    "seen": 1797420521.3860068,
+    "ast_hash": "1fb4113ce70d04ef173673bf9a25edf2",
+    "semantic_hash": ""
+  },
+  "packages/oasis_core/lib/src/repositories/repositories.dart": {
+    "mtime": 1797419900.7275026,
+    "seen": 1797420521.3860083,
+    "ast_hash": "847d7037f3eb471c32f5d64971154da2",
+    "semantic_hash": ""
+  },
+  "packages/oasis_core/lib/src/static/static_backend.dart": {
+    "mtime": 1797419900.7355027,
+    "seen": 1797420521.38601,
+    "ast_hash": "6ce60290ca2ce0e86607c63ddd707299",
+    "semantic_hash": ""
+  },
+  "packages/oasis_core/pubspec.yaml": {
+    "mtime": 1797418858.2658763,
+    "seen": 1797420521.386029,
+    "ast_hash": "da2a7d97e4982e5de0935d8cd3503731",
+    "semantic_hash": ""
+  },
+  "packages/oasis_core/test/core_test.dart": {
+    "mtime": 1797419900.7395027,
+    "seen": 1797420521.3860323,
+    "ast_hash": "d6396f440c10f9933cfc1bdd862bd3f7",
+    "semantic_hash": ""
+  },
+  "packages/oasis_ui/analysis_options.yaml": {
+    "mtime": 1797419900.3275025,
+    "seen": 1797420521.3860345,
+    "ast_hash": "37d4306342c16c6b15ff41c415e49e9c",
+    "semantic_hash": ""
+  },
+  "packages/oasis_ui/lib/oasis_ui.dart": {
+    "mtime": 1797419217.823462,
+    "seen": 1797420521.3860362,
+    "ast_hash": "9591bbbeccffd1808de4efc970780ee4",
+    "semantic_hash": ""
+  },
+  "packages/oasis_ui/lib/src/theme/oasis_theme.dart": {
+    "mtime": 1797419900.6475027,
+    "seen": 1797420521.3860383,
+    "ast_hash": "7f374ecbccd431b3c8254e9ee86cf83a",
+    "semantic_hash": ""
+  },
+  "packages/oasis_ui/lib/src/theme/tokens.dart": {
+    "mtime": 1797419900.6515026,
+    "seen": 1797420521.3860397,
+    "ast_hash": "9cdd2923b9d125efce5d9a24fdc2f4dc",
+    "semantic_hash": ""
+  },
+  "packages/oasis_ui/lib/src/theme/typography.dart": {
+    "mtime": 1797419900.6555026,
+    "seen": 1797420521.3860412,
+    "ast_hash": "cce904710754613b6748876d1ada9e71",
+    "semantic_hash": ""
+  },
+  "packages/oasis_ui/lib/src/widgets/badges.dart": {
+    "mtime": 1797419900.6595025,
+    "seen": 1797420521.3860426,
+    "ast_hash": "159bcb82c326666dcf0f95d260a620ee",
+    "semantic_hash": ""
+  },
+  "packages/oasis_ui/lib/src/widgets/bottom_nav.dart": {
+    "mtime": 1797419900.6635027,
+    "seen": 1797420521.3860438,
+    "ast_hash": "d122d65ddafba7c75709a5b8515109de",
+    "semantic_hash": ""
+  },
+  "packages/oasis_ui/lib/src/widgets/brand.dart": {
+    "mtime": 1797420000.9035087,
+    "seen": 1797420521.3860452,
+    "ast_hash": "7ff6a90cb5a6efcd90290d9de087fab9",
+    "semantic_hash": ""
+  },
+  "packages/oasis_ui/lib/src/widgets/buttons.dart": {
+    "mtime": 1797419900.6675026,
+    "seen": 1797420521.3860464,
+    "ast_hash": "ac171110017b7868908901f81104b437",
+    "semantic_hash": ""
+  },
+  "packages/oasis_ui/lib/src/widgets/inputs.dart": {
+    "mtime": 1797419900.6715026,
+    "seen": 1797420521.3860497,
+    "ast_hash": "4736a10fe78977dd7f0cc1e24ac1ea90",
+    "semantic_hash": ""
+  },
+  "packages/oasis_ui/lib/src/widgets/numbers.dart": {
+    "mtime": 1797419192.745071,
+    "seen": 1797420521.3860512,
+    "ast_hash": "1ca5d40d57a426311847031d7f1dd9f5",
+    "semantic_hash": ""
+  },
+  "packages/oasis_ui/lib/src/widgets/pressable.dart": {
+    "mtime": 1797419126.5539572,
+    "seen": 1797420521.3860524,
+    "ast_hash": "12b02308788de4c20d8794cfe7d6533f",
+    "semantic_hash": ""
+  },
+  "packages/oasis_ui/lib/src/widgets/selectors.dart": {
+    "mtime": 1797419900.6795027,
+    "seen": 1797420521.3860533,
+    "ast_hash": "821dc2cb0f1e01028c49b6b7f533c984",
+    "semantic_hash": ""
+  },
+  "packages/oasis_ui/lib/src/widgets/states.dart": {
+    "mtime": 1797419900.6835027,
+    "seen": 1797420521.3860545,
+    "ast_hash": "aebe08ec1343cd33f2ecdedd68c49cf5",
+    "semantic_hash": ""
+  },
+  "packages/oasis_ui/lib/src/widgets/surfaces.dart": {
+    "mtime": 1797419900.6835027,
+    "seen": 1797420521.3860557,
+    "ast_hash": "bf326052dda647a15ef5909d4f0e315c",
+    "semantic_hash": ""
+  },
+  "packages/oasis_ui/lib/src/widgets/toast.dart": {
+    "mtime": 1797420028.9897687,
+    "seen": 1797420521.3860567,
+    "ast_hash": "181ce3788d16800b7e15f46bc3198f9b",
+    "semantic_hash": ""
+  },
+  "packages/oasis_ui/lib/src/widgets/wallet_card.dart": {
+    "mtime": 1797419900.6955025,
+    "seen": 1797420521.386058,
+    "ast_hash": "6cba251f008c2f009912b938597dbfdc",
+    "semantic_hash": ""
+  },
+  "packages/oasis_ui/pubspec.yaml": {
+    "mtime": 1797418858.2680533,
+    "seen": 1797420521.3860593,
+    "ast_hash": "d3095b460a8271d11e25faae68b96ddb",
+    "semantic_hash": ""
+  },
+  "pubspec.yaml": {
+    "mtime": 1797418858.2621806,
+    "seen": 1797420521.3860607,
+    "ast_hash": "cdcdc402baa86f3969c21bc5f461c412",
+    "semantic_hash": ""
+  },
+  ".claude/CLAUDE.md": {
+    "mtime": 1797406216.6251009,
+    "seen": 1797420521.3860621,
+    "ast_hash": "9b31786b637be3c13978bec4c2330752",
+    "semantic_hash": ""
+  },
+  ".claude/agents/a11y-architect.md": {
+    "mtime": 1797410141.2465706,
+    "seen": 1797420521.3860633,
+    "ast_hash": "433a410df8f6d78ead64e81ee0cbaff0",
+    "semantic_hash": ""
+  },
+  ".claude/agents/architect.md": {
+    "mtime": 1797410141.2469642,
+    "seen": 1797420521.3860643,
+    "ast_hash": "a8dcd07cd92648603779677f85b8b289",
+    "semantic_hash": ""
+  },
+  ".claude/agents/code-reviewer.md": {
+    "mtime": 1797410141.2472866,
+    "seen": 1797420521.3860655,
+    "ast_hash": "276663c8f0315350ddd1b8c45d1ba7c9",
+    "semantic_hash": ""
+  },
+  ".claude/agents/dart-build-resolver.md": {
+    "mtime": 1797410141.2475853,
+    "seen": 1797420521.3860664,
+    "ast_hash": "fee8b2f093cc9ef112f24d90145da9fe",
+    "semantic_hash": ""
+  },
+  ".claude/agents/database-reviewer.md": {
+    "mtime": 1797410141.247797,
+    "seen": 1797420521.3860674,
+    "ast_hash": "4c3f0d57f67f86844b6ccb96d037e1b7",
+    "semantic_hash": ""
+  },
+  ".claude/agents/flutter-reviewer.md": {
+    "mtime": 1797410141.247968,
+    "seen": 1797420521.3860686,
+    "ast_hash": "5027b15027bb0ad2ac2dbb02be0ab34a",
+    "semantic_hash": ""
+  },
+  ".claude/agents/planner.md": {
+    "mtime": 1797410141.248196,
+    "seen": 1797420521.38607,
+    "ast_hash": "6f43d4f8fb7bca0e92bb6f428797ac10",
+    "semantic_hash": ""
+  },
+  ".claude/agents/security-reviewer.md": {
+    "mtime": 1797410141.2484143,
+    "seen": 1797420521.386071,
+    "ast_hash": "29f0de27c69ea4ffcde3e6817e571801",
+    "semantic_hash": ""
+  },
+  ".claude/agents/silent-failure-hunter.md": {
+    "mtime": 1797410141.248612,
+    "seen": 1797420521.3860722,
+    "ast_hash": "af53b89a9eb1d8de0689e2083636b1c1",
+    "semantic_hash": ""
+  },
+  ".claude/agents/tdd-guide.md": {
+    "mtime": 1797410141.248801,
+    "seen": 1797420521.3860734,
+    "ast_hash": "f855e05f7c7953be147800108d0b676a",
+    "semantic_hash": ""
+  },
+  ".claude/rules/ecc/common/code-review.md": {
+    "mtime": 1797410127.479567,
+    "seen": 1797420521.386074,
+    "ast_hash": "b8a0e29c24d87432261c7448ab5328fc",
+    "semantic_hash": ""
+  },
+  ".claude/rules/ecc/common/coding-style.md": {
+    "mtime": 1797410127.4741802,
+    "seen": 1797420521.386075,
+    "ast_hash": "85ec4f3a6aa2ab76bb036dc045970782",
+    "semantic_hash": ""
+  },
+  ".claude/rules/ecc/common/development-workflow.md": {
+    "mtime": 1797410127.4836135,
+    "seen": 1797420521.3860765,
+    "ast_hash": "2e31b1fcc3b8e67b6b186453a2ed39bb",
+    "semantic_hash": ""
+  },
+  ".claude/rules/ecc/common/patterns.md": {
+    "mtime": 1797410127.485624,
+    "seen": 1797420521.3860774,
+    "ast_hash": "e61e94728bacd07313977c92d9ae7ddb",
+    "semantic_hash": ""
+  },
+  ".claude/rules/ecc/common/security.md": {
+    "mtime": 1797410127.476569,
+    "seen": 1797420521.3860788,
+    "ast_hash": "ea5b34deaf44ab30e09af389379d47dd",
+    "semantic_hash": ""
+  },
+  ".claude/rules/ecc/common/testing.md": {
+    "mtime": 1797410127.478087,
+    "seen": 1797420521.3860805,
+    "ast_hash": "ea9ccf39d26e0ee26ceb118db5a78c4d",
+    "semantic_hash": ""
+  },
+  ".claude/rules/ecc/dart/coding-style.md": {
+    "mtime": 1797410127.4874544,
+    "seen": 1797420521.3860815,
+    "ast_hash": "1f48dc4ba8f68ee56f234105ac7de395",
+    "semantic_hash": ""
+  },
+  ".claude/rules/ecc/dart/patterns.md": {
+    "mtime": 1797410141.2490046,
+    "seen": 1797420521.386083,
+    "ast_hash": "1c32156738357f7d1d346eed7c1f0945",
+    "semantic_hash": ""
+  },
+  ".claude/rules/ecc/dart/security.md": {
+    "mtime": 1797410127.4909594,
+    "seen": 1797420521.3860838,
+    "ast_hash": "8eb012feedc5bc94aea9422a69c0def3",
+    "semantic_hash": ""
+  },
+  ".claude/rules/ecc/dart/testing.md": {
+    "mtime": 1797410127.4923987,
+    "seen": 1797420521.386085,
+    "ast_hash": "42756c0ba75f4cf6e17923b15ff3c1fd",
+    "semantic_hash": ""
+  },
+  ".claude/skills/adopt/SKILL.md": {
+    "mtime": 1797412070.5070157,
+    "seen": 1797420521.3860862,
+    "ast_hash": "606e7b30d6bbd9f5ebbefe5ad2cc83f6",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/NOTICE.md": {
+    "mtime": 1797413814.9115226,
+    "seen": 1797420521.3860872,
+    "ast_hash": "0585b5903fe15d23d3612ed34e85f0fd",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/SKILL.md": {
+    "mtime": 1797413814.9114888,
+    "seen": 1797420521.3860881,
+    "ast_hash": "d2e9f2808bcea2156e9e34d5657820ce",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/code-audit.md": {
+    "mtime": 1797413814.911584,
+    "seen": 1797420521.3860903,
+    "ast_hash": "34a98047cf259ab5e892aaf9f19ef5ef",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/cross-platform.md": {
+    "mtime": 1797413814.9116042,
+    "seen": 1797420521.3860912,
+    "ast_hash": "01d7b2c77ce61975e8566262ae1d3152",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/heritage.md": {
+    "mtime": 1797413814.9116156,
+    "seen": 1797420521.3860927,
+    "ast_hash": "b7c3ca04c32b62023488b970ffa99942",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig-lookup.md": {
+    "mtime": 1797413814.9116313,
+    "seen": 1797420521.3860939,
+    "ast_hash": "4e6e6c33082f833e31bcd7a6a4cc53be",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/accessibility.md": {
+    "mtime": 1797413814.9117215,
+    "seen": 1797420521.3860948,
+    "ast_hash": "3ff1f740776af9e9fa761fa33e7c6528",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/action-sheets.md": {
+    "mtime": 1797413814.911738,
+    "seen": 1797420521.3860962,
+    "ast_hash": "1ceae25e21ed0c73dfb0db4a20ef0094",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/activity-views.md": {
+    "mtime": 1797413814.9117472,
+    "seen": 1797420521.3860972,
+    "ast_hash": "e6d7e09a13e3b850d2e88e5a404c22c1",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/airplay.md": {
+    "mtime": 1797413814.9117577,
+    "seen": 1797420521.3860984,
+    "ast_hash": "4346747f645d8b020ecdd25d27f39cc4",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/alerts.md": {
+    "mtime": 1797413814.911771,
+    "seen": 1797420521.3860993,
+    "ast_hash": "e0427a774b964c70fa0932b7aa7fc223",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/app-clips.md": {
+    "mtime": 1797413814.9117827,
+    "seen": 1797420521.3861005,
+    "ast_hash": "bebfa64221e40bf2364d324193d9a87a",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/app-icons.md": {
+    "mtime": 1797413814.911801,
+    "seen": 1797420521.3861015,
+    "ast_hash": "c54223bad272442546a8f66442c03e29",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/app-shortcuts.md": {
+    "mtime": 1797413814.9118197,
+    "seen": 1797420521.3861027,
+    "ast_hash": "cc5f132987ad971a1c1149058abf54b2",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/apple-in-app-purchase.md": {
+    "mtime": 1797413814.9118598,
+    "seen": 1797420521.3861039,
+    "ast_hash": "1d1ab890ac81545fb4f981166cec62a7",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/apple-pay.md": {
+    "mtime": 1797413814.9118752,
+    "seen": 1797420521.386105,
+    "ast_hash": "8a5251ba45826c46cdd825533c647cd2",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/apple-pencil-and-scribble.md": {
+    "mtime": 1797413814.9119008,
+    "seen": 1797420521.3861063,
+    "ast_hash": "303b837164df9f9bf9a3a315ce6fbd8c",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/augmented-reality.md": {
+    "mtime": 1797413814.9119153,
+    "seen": 1797420521.3861072,
+    "ast_hash": "e8ff7cd57cadffa72816d3f8bd679b5f",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/boxes.md": {
+    "mtime": 1797413814.9119303,
+    "seen": 1797420521.3861082,
+    "ast_hash": "bf222765d5d91605fc4e3d8926055402",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/branding.md": {
+    "mtime": 1797413814.91194,
+    "seen": 1797420521.386109,
+    "ast_hash": "9e24f4fb5c389f954a14957b82ffa804",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/buttons.md": {
+    "mtime": 1797413814.9119508,
+    "seen": 1797420521.38611,
+    "ast_hash": "eabdf8cc9a40869652a3b08a3c114de6",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/charting-data.md": {
+    "mtime": 1797413814.911965,
+    "seen": 1797420521.386111,
+    "ast_hash": "620c6045cf193a826ce2913f8cffe3f9",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/charts.md": {
+    "mtime": 1797413814.9119766,
+    "seen": 1797420521.386112,
+    "ast_hash": "1c415bf85c8f688e9b6a7b1e518e88bf",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/collaboration-and-sharing.md": {
+    "mtime": 1797413814.9119897,
+    "seen": 1797420521.3861127,
+    "ast_hash": "da7bdece39f4f9910a6701c06728a8f5",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/collections.md": {
+    "mtime": 1797413814.9120004,
+    "seen": 1797420521.386114,
+    "ast_hash": "acc4d22e056e39dda35dd6b8e3068b89",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/color-wells.md": {
+    "mtime": 1797413814.9120095,
+    "seen": 1797420521.3861148,
+    "ast_hash": "778b00763f0bf09a4f21858f2e0d2319",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/color.md": {
+    "mtime": 1797413814.9120188,
+    "seen": 1797420521.3861158,
+    "ast_hash": "fb1a339a223e227a8371b6eb631fc9fb",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/column-views.md": {
+    "mtime": 1797413814.9120412,
+    "seen": 1797420521.386117,
+    "ast_hash": "22a74e0f799c1672a0e0d03c93acbe72",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/combo-boxes.md": {
+    "mtime": 1797413814.9120517,
+    "seen": 1797420521.3861182,
+    "ast_hash": "a06b5e41f208e1509fc8ee76d10d4738",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/context-menus.md": {
+    "mtime": 1797413814.912061,
+    "seen": 1797420521.3861194,
+    "ast_hash": "97e269b7dc1f4f63fe2bc8c68a2daa93",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/controls.md": {
+    "mtime": 1797413814.9120712,
+    "seen": 1797420521.3861206,
+    "ast_hash": "43d096944dbb0703503ee52aed1ef654",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/dark-mode.md": {
+    "mtime": 1797413814.9120824,
+    "seen": 1797420521.3861215,
+    "ast_hash": "0ceb3b4c5912fb01cc9a37d8fab30a88",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/design-principles.md": {
+    "mtime": 1797413814.9120934,
+    "seen": 1797420521.3861225,
+    "ast_hash": "7966e5183b08bb75f9d9e785cff36b7e",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/designing-for-games.md": {
+    "mtime": 1797413814.9121053,
+    "seen": 1797420521.3861237,
+    "ast_hash": "7e1b27e7fa41380b7e8129b09a67681b",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/designing-for-ios.md": {
+    "mtime": 1797413814.9121184,
+    "seen": 1797420521.3861248,
+    "ast_hash": "65cfe2abd7e468aa1777dfea817cc275",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/designing-for-ipados.md": {
+    "mtime": 1797413814.9121287,
+    "seen": 1797420521.3861258,
+    "ast_hash": "e4dd9bedbe9fbc4f06db3c7e0c5d79eb",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/designing-for-iphone-duo.md": {
+    "mtime": 1797413814.9121377,
+    "seen": 1797420521.3861268,
+    "ast_hash": "63c74dab0c03caecdfdb26b7ee3ea1bb",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/designing-for-macos.md": {
+    "mtime": 1797413814.9121542,
+    "seen": 1797420521.3861277,
+    "ast_hash": "63deafbb86e5a7a1b0f950c5724d685f",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/disclosure-controls.md": {
+    "mtime": 1797413814.9121702,
+    "seen": 1797420521.3861287,
+    "ast_hash": "35594076fe0926db440337a9622d58f6",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/dock-menus.md": {
+    "mtime": 1797413814.91218,
+    "seen": 1797420521.3861299,
+    "ast_hash": "2bfb69544db8ea11b386c4f03b64da0a",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/drag-and-drop.md": {
+    "mtime": 1797413814.9121897,
+    "seen": 1797420521.3861313,
+    "ast_hash": "1c5bc994267bf5c779b667a1018005e2",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/edit-menus.md": {
+    "mtime": 1797413814.912207,
+    "seen": 1797420521.3861325,
+    "ast_hash": "87fbd521581a8621c211e7ddc0db7737",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/entering-data.md": {
+    "mtime": 1797413814.912218,
+    "seen": 1797420521.3861334,
+    "ast_hash": "3771196d0d60fb8bd9d8eb7e3215f3fc",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/feedback.md": {
+    "mtime": 1797413814.9122293,
+    "seen": 1797420521.3861346,
+    "ast_hash": "49e00ae8def668250e1a0d7a1465b08f",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/file-management.md": {
+    "mtime": 1797413814.9122388,
+    "seen": 1797420521.3861356,
+    "ast_hash": "9ae67fa800d7d9a0065a51e9e761a360",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/focus-and-selection.md": {
+    "mtime": 1797413814.9122503,
+    "seen": 1797420521.3861365,
+    "ast_hash": "efc6839045ac6d30da75353faea5c644",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/game-controls.md": {
+    "mtime": 1797413814.9122658,
+    "seen": 1797420521.386138,
+    "ast_hash": "c90490dd6367b7d8961433e6f61a0cc6",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/gauges.md": {
+    "mtime": 1797413814.9122782,
+    "seen": 1797420521.386139,
+    "ast_hash": "ad35ece572c6349d5877b7100a4a5501",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/generative-ai.md": {
+    "mtime": 1797413814.9122872,
+    "seen": 1797420521.38614,
+    "ast_hash": "03ad7d96f1a404da56c5107e04aced31",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/gestures.md": {
+    "mtime": 1797413814.9123018,
+    "seen": 1797420521.3861413,
+    "ast_hash": "4c99a1360e54ae303d9aee0ccf62b3d7",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/going-full-screen.md": {
+    "mtime": 1797413814.9123158,
+    "seen": 1797420521.386142,
+    "ast_hash": "fb01586f5da33d3a0a955dc4b1be35fd",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/gyro-and-accelerometer.md": {
+    "mtime": 1797413814.9123263,
+    "seen": 1797420521.3861432,
+    "ast_hash": "26e9af6514d2ea677d87b66db3af312b",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/home-screen-quick-actions.md": {
+    "mtime": 1797413814.9123356,
+    "seen": 1797420521.3861442,
+    "ast_hash": "066538cff4e9e4e8c3a961ca560819a7",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/icloud.md": {
+    "mtime": 1797413814.9123456,
+    "seen": 1797420521.386147,
+    "ast_hash": "eabc949c5f31b32b089541d1a9c193d9",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/icons.md": {
+    "mtime": 1797413814.9123576,
+    "seen": 1797420521.3861482,
+    "ast_hash": "3805372bbe627555acf55034c59a5b61",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/image-views.md": {
+    "mtime": 1797413814.9123743,
+    "seen": 1797420521.3861492,
+    "ast_hash": "d8cac7fb16b0752869dc2ed8efc77b23",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/image-wells.md": {
+    "mtime": 1797413814.912383,
+    "seen": 1797420521.3861501,
+    "ast_hash": "fae5230c3bd1b7a9d78f46d502d67a04",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/images.md": {
+    "mtime": 1797413814.9123921,
+    "seen": 1797420521.3861518,
+    "ast_hash": "fc0886d6b63e8badac980b7f129f5115",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/inclusion.md": {
+    "mtime": 1797413814.9124026,
+    "seen": 1797420521.3861525,
+    "ast_hash": "dc40c424e0cdeb439795a01e1889cdbd",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/keyboards.md": {
+    "mtime": 1797413814.9124167,
+    "seen": 1797420521.3861537,
+    "ast_hash": "bc1dfc91a526574b65229a291741b878",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/labels.md": {
+    "mtime": 1797413814.9124506,
+    "seen": 1797420521.3861544,
+    "ast_hash": "9247ce2683dd123a19ab591169b55ae2",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/launching.md": {
+    "mtime": 1797413814.9124613,
+    "seen": 1797420521.3861558,
+    "ast_hash": "377db319f04535d2bd805de8b044de1e",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/layout.md": {
+    "mtime": 1797413814.9124742,
+    "seen": 1797420521.3861568,
+    "ast_hash": "f36d81ad388e0ee2d9bdfa547ce85df8",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/liquid-glass.md": {
+    "mtime": 1797413814.9124918,
+    "seen": 1797420521.3861628,
+    "ast_hash": "7ac4598cdff1eaa8028fa6444a4bc36c",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/lists-and-tables.md": {
+    "mtime": 1797413814.912509,
+    "seen": 1797420521.3861647,
+    "ast_hash": "8b45f5e0606e518ac75a535c6752de97",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/live-activities.md": {
+    "mtime": 1797413814.912521,
+    "seen": 1797420521.3861659,
+    "ast_hash": "8c66f5650e0bda9046cc7dd531ba9db2",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/live-viewing-apps.md": {
+    "mtime": 1797413814.9125392,
+    "seen": 1797420521.3861668,
+    "ast_hash": "e54fbe5a13e7bd77ce0451ea9a104f4b",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/loading.md": {
+    "mtime": 1797413814.91255,
+    "seen": 1797420521.3861678,
+    "ast_hash": "00a170e156a758872d5580d9d8e4460e",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/machine-learning.md": {
+    "mtime": 1797413814.9125602,
+    "seen": 1797420521.3861687,
+    "ast_hash": "817b0df8149928a5d225a5ed8dd34cd8",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/managing-accounts.md": {
+    "mtime": 1797413814.9125834,
+    "seen": 1797420521.38617,
+    "ast_hash": "c7ef0e29d098d030fa4612e9e286b36e",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/managing-notifications.md": {
+    "mtime": 1797413814.9125946,
+    "seen": 1797420521.3861709,
+    "ast_hash": "89ebe00f82f1ed96f16e95a046853668",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/maps.md": {
+    "mtime": 1797413814.9126096,
+    "seen": 1797420521.3861718,
+    "ast_hash": "81562d6f7ec46bdf6ea18c19b8ee7eee",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/materials.md": {
+    "mtime": 1797413814.912625,
+    "seen": 1797420521.386173,
+    "ast_hash": "904fdc950a1d6212df521e7b1172097a",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/menus.md": {
+    "mtime": 1797413814.912639,
+    "seen": 1797420521.386174,
+    "ast_hash": "1a461b9d89e34445e07b69e611264086",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/modality.md": {
+    "mtime": 1797413814.9126558,
+    "seen": 1797420521.386175,
+    "ast_hash": "4d66496c05b21bbd3c8e4f2191a68518",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/motion.md": {
+    "mtime": 1797413814.912669,
+    "seen": 1797420521.3861756,
+    "ast_hash": "5f7a26319b126009505b1963dcbccf74",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/multitasking.md": {
+    "mtime": 1797413814.9126806,
+    "seen": 1797420521.3861768,
+    "ast_hash": "3147fcc0722ae5d855e8b183b393a105",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/nfc.md": {
+    "mtime": 1797413814.912692,
+    "seen": 1797420521.3861778,
+    "ast_hash": "79d962eab0218a6376a303d4f56c5825",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/notifications.md": {
+    "mtime": 1797413814.912702,
+    "seen": 1797420521.3861787,
+    "ast_hash": "4072b0c6cd08bf49f804134be10df1f5",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/offering-help.md": {
+    "mtime": 1797413814.9127173,
+    "seen": 1797420521.38618,
+    "ast_hash": "80acaf7afd481bb6dfe7044cae00123a",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/onboarding.md": {
+    "mtime": 1797413814.9127288,
+    "seen": 1797420521.3862016,
+    "ast_hash": "98919a4907b202e47c74dc6c89fc8186",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/outline-views.md": {
+    "mtime": 1797413814.912741,
+    "seen": 1797420521.3862057,
+    "ast_hash": "f021216f8626f0db836e11693e37380a",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/page-controls.md": {
+    "mtime": 1797413814.9127524,
+    "seen": 1797420521.3862088,
+    "ast_hash": "b536fb2ff478cf95b255819999b4866a",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/panels.md": {
+    "mtime": 1797413814.9127665,
+    "seen": 1797420521.3862119,
+    "ast_hash": "1ce233e3040c7bfedfa95a90726fa4cd",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/path-controls.md": {
+    "mtime": 1797413814.9127772,
+    "seen": 1797420521.3862145,
+    "ast_hash": "36f32b00af8910947e2bcb641c55df02",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/pickers.md": {
+    "mtime": 1797413814.9127877,
+    "seen": 1797420521.3862166,
+    "ast_hash": "9df7cc4de651711ac2a1d3096aff8258",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/playing-audio.md": {
+    "mtime": 1797413814.912799,
+    "seen": 1797420521.3862185,
+    "ast_hash": "65c0d23f3f418e2e93d51fb0152285b0",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/playing-haptics.md": {
+    "mtime": 1797413814.9128144,
+    "seen": 1797420521.3862202,
+    "ast_hash": "a6c08e676e13a398352bd64b4491071b",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/playing-video.md": {
+    "mtime": 1797413814.9128268,
+    "seen": 1797420521.3862224,
+    "ast_hash": "634d490a15fbd66a2629db6ad7717689",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/pointing-devices.md": {
+    "mtime": 1797413814.9128401,
+    "seen": 1797420521.3862243,
+    "ast_hash": "d3bed7bf380c176cb5db65eaac393e2d",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/pop-up-buttons.md": {
+    "mtime": 1797413814.912859,
+    "seen": 1797420521.3862264,
+    "ast_hash": "312a2a1465535a9d9d9ecc0197c222d1",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/popovers.md": {
+    "mtime": 1797413814.9128695,
+    "seen": 1797420521.3862283,
+    "ast_hash": "d61d1b715467d322b2c16f7d2afa2452",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/printing.md": {
+    "mtime": 1797413814.9128819,
+    "seen": 1797420521.3862298,
+    "ast_hash": "ac430a4c4eb98a418db159b139fb91d3",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/privacy.md": {
+    "mtime": 1797413814.9128919,
+    "seen": 1797420521.3862317,
+    "ast_hash": "555aff8a86a9c0ea4479451554484c65",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/progress-indicators.md": {
+    "mtime": 1797413814.9129057,
+    "seen": 1797420521.3862329,
+    "ast_hash": "4cd527fc7d3b24ae44dcac1ff0bffd3c",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/pull-down-buttons.md": {
+    "mtime": 1797413814.9129179,
+    "seen": 1797420521.386234,
+    "ast_hash": "da15c76950e5ddd8ab2bd0a8168c947f",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/rating-indicators.md": {
+    "mtime": 1797413814.9129295,
+    "seen": 1797420521.386235,
+    "ast_hash": "1bf18f63975ecb8a637fea06040fb576",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/ratings-and-reviews.md": {
+    "mtime": 1797413814.9129436,
+    "seen": 1797420521.3862362,
+    "ast_hash": "64eef67d6958ac55b5dcb0d3cb038fc1",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/right-to-left.md": {
+    "mtime": 1797413814.9129536,
+    "seen": 1797420521.3862371,
+    "ast_hash": "b42e77f77921047548e2a6fcdab998b7",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/scroll-views.md": {
+    "mtime": 1797413814.9129674,
+    "seen": 1797420521.386238,
+    "ast_hash": "7b5061a4fa1e495739d2421dfc0a0ee2",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/search-fields.md": {
+    "mtime": 1797413814.9129803,
+    "seen": 1797420521.3862393,
+    "ast_hash": "e974c2959c6f19374c88538130265819",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/searching.md": {
+    "mtime": 1797413814.9129946,
+    "seen": 1797420521.38624,
+    "ast_hash": "baed16e2afa448c105790a745cc930f2",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/segmented-controls.md": {
+    "mtime": 1797413814.913007,
+    "seen": 1797420521.3862414,
+    "ast_hash": "38ed1f8fef70141246f5c6f1f6245cdd",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/settings.md": {
+    "mtime": 1797413814.9130187,
+    "seen": 1797420521.3862429,
+    "ast_hash": "a16226301a614febe8df8eab673e1555",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/sf-symbols.md": {
+    "mtime": 1797413814.9130306,
+    "seen": 1797420521.386244,
+    "ast_hash": "f76c00c83836827fec115be6a11ebaf8",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/sheets.md": {
+    "mtime": 1797413814.9130502,
+    "seen": 1797420521.386245,
+    "ast_hash": "50c5b35ed8ccad2db61c90ca6ed1c842",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/sidebars.md": {
+    "mtime": 1797413814.9130666,
+    "seen": 1797420521.3862462,
+    "ast_hash": "417fb529c6bf9c0bee0b6ac6cc4d8704",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/sign-in-with-apple.md": {
+    "mtime": 1797413814.9130793,
+    "seen": 1797420521.3862472,
+    "ast_hash": "10ee48d2849e97963c0aa7c2a9de0d57",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/siri.md": {
+    "mtime": 1797413814.913096,
+    "seen": 1797420521.386248,
+    "ast_hash": "fcab957ba16cf7a066250f2bec4004f8",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/sliders.md": {
+    "mtime": 1797413814.9131112,
+    "seen": 1797420521.3862493,
+    "ast_hash": "0b547d66b7292abb90b5a4ff9812efba",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/snippets.md": {
+    "mtime": 1797413814.9131238,
+    "seen": 1797420521.3862503,
+    "ast_hash": "9d227decd0e6b840ada4069953a66753",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/split-views.md": {
+    "mtime": 1797413814.9131382,
+    "seen": 1797420521.3862517,
+    "ast_hash": "315af543289b232acd9015e02ed1a012",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/status-bars.md": {
+    "mtime": 1797413814.9131503,
+    "seen": 1797420521.3862529,
+    "ast_hash": "d05f411623fa65054aa0eb1d871af78d",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/steppers.md": {
+    "mtime": 1797413814.9131665,
+    "seen": 1797420521.3862538,
+    "ast_hash": "562e27d70f8ee3c1ccbb72d2ac012033",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/tab-bars.md": {
+    "mtime": 1797413814.9131773,
+    "seen": 1797420521.386255,
+    "ast_hash": "5c1cf04a1bccb1042608ef41f9fd0db5",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/tab-views.md": {
+    "mtime": 1797413814.913191,
+    "seen": 1797420521.3862562,
+    "ast_hash": "42f0f25833f02f2c13c500666fd52ace",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/text-fields.md": {
+    "mtime": 1797413814.9132018,
+    "seen": 1797420521.3862572,
+    "ast_hash": "27be41bc070e21b1f9dd567fd2edf00e",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/text-views.md": {
+    "mtime": 1797413814.913214,
+    "seen": 1797420521.3862581,
+    "ast_hash": "f2c7babdf05e6777891dbe422b7cbb54",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/the-menu-bar.md": {
+    "mtime": 1797413814.9132252,
+    "seen": 1797420521.3862593,
+    "ast_hash": "64e0dc918f5f3b29023d4055422c6849",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/toggles.md": {
+    "mtime": 1797413814.9132442,
+    "seen": 1797420521.3862603,
+    "ast_hash": "9f9443c2df457286f3eb8ccc34f68467",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/token-fields.md": {
+    "mtime": 1797413814.9132571,
+    "seen": 1797420521.3862615,
+    "ast_hash": "177f3c1c736247e5ca770e5f3d2bdd4c",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/toolbars.md": {
+    "mtime": 1797413814.9132683,
+    "seen": 1797420521.3862622,
+    "ast_hash": "30ebcf4be470e6e72007e8177792131e",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/typography.md": {
+    "mtime": 1797413814.913287,
+    "seen": 1797420521.3862636,
+    "ast_hash": "59fa23bc6efb91835e55b2036fc6e1f7",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/undo-and-redo.md": {
+    "mtime": 1797413814.9133074,
+    "seen": 1797420521.3862646,
+    "ast_hash": "d19b34e4d0405a15994367708e6cd7b6",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/virtual-keyboards.md": {
+    "mtime": 1797413814.913318,
+    "seen": 1797420521.3862655,
+    "ast_hash": "fa0f0929d845a68014e9d72c181df80f",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/voiceover.md": {
+    "mtime": 1797413814.9133377,
+    "seen": 1797420521.3862667,
+    "ast_hash": "27ccb4b3132db5910bd71148ebeec7c0",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/web-views.md": {
+    "mtime": 1797413814.9133496,
+    "seen": 1797420521.3862681,
+    "ast_hash": "2c80dcdb2a055682c61a317e6618387e",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/widgets.md": {
+    "mtime": 1797413814.91336,
+    "seen": 1797420521.386269,
+    "ast_hash": "0caaad13f9747b6e1e80e70199df93b7",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/windows.md": {
+    "mtime": 1797413814.9133804,
+    "seen": 1797420521.3862703,
+    "ast_hash": "c68533fae476af83255eb9091db07e8c",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/hig/writing.md": {
+    "mtime": 1797413814.9133935,
+    "seen": 1797420521.386272,
+    "ast_hash": "fe212c71531b4570f783add0410c6145",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/pt-br-copy.md": {
+    "mtime": 1797413814.9134068,
+    "seen": 1797420521.386273,
+    "ast_hash": "bcd12928844b480baa9f481943144be1",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/tokens.md": {
+    "mtime": 1797413814.913415,
+    "seen": 1797420521.386274,
+    "ast_hash": "0d84694d76d0866e38f41a13a6f866e3",
+    "semantic_hash": ""
+  },
+  ".claude/skills/apple-design/references/web-build.md": {
+    "mtime": 1797413814.9134257,
+    "seen": 1797420521.3862753,
+    "ast_hash": "84558bf46b7ae1d67bfd869ec67213b5",
+    "semantic_hash": ""
+  },
+  ".claude/skills/audit/SKILL.md": {
+    "mtime": 1797412070.5084965,
+    "seen": 1797420521.3862762,
+    "ast_hash": "8ebc991f25b85a838ad83eb3ae64013a",
+    "semantic_hash": ""
+  },
+  ".claude/skills/audit/reference/independent-review.md": {
+    "mtime": 1797412070.5085716,
+    "seen": 1797420521.3862774,
+    "ast_hash": "e14754ecd7ec161e41403ef3d76592f4",
+    "semantic_hash": ""
+  },
+  ".claude/skills/autopilot/SKILL.md": {
+    "mtime": 1797412070.510116,
+    "seen": 1797420521.3862784,
+    "ast_hash": "d46393b8cf46aef3edcaee5990a9be44",
+    "semantic_hash": ""
+  },
+  ".claude/skills/blueprint-doctor/SKILL.md": {
+    "mtime": 1797412070.5132573,
+    "seen": 1797420521.3862796,
+    "ast_hash": "b09da9849475f6eed897571f5b2f7ea0",
+    "semantic_hash": ""
+  },
+  ".claude/skills/blueprint-status/SKILL.md": {
+    "mtime": 1797412070.515049,
+    "seen": 1797420521.386281,
+    "ast_hash": "1f0da6ba2f458c55aa62e96473cfe7df",
+    "semantic_hash": ""
+  },
+  ".claude/skills/brief/SKILL.md": {
+    "mtime": 1797412070.5173693,
+    "seen": 1797420521.3862822,
+    "ast_hash": "efc82bbc487a1eb5b6f99f2f7eda6d97",
+    "semantic_hash": ""
+  },
+  ".claude/skills/check/SKILL.md": {
+    "mtime": 1797412070.5188527,
+    "seen": 1797420521.386283,
+    "ast_hash": "05ce284d6755a448ad9fb8d9a9459f51",
+    "semantic_hash": ""
+  },
+  ".claude/skills/check/reference/demo.md": {
+    "mtime": 1797412070.5188966,
+    "seen": 1797420521.386284,
+    "ast_hash": "02eb6359de3fea81ce1b3dbaeefd66b1",
+    "semantic_hash": ""
+  },
+  ".claude/skills/check/reference/guide.md": {
+    "mtime": 1797412070.5189126,
+    "seen": 1797420521.386285,
+    "ast_hash": "14257e9396609887c53836d10824abde",
+    "semantic_hash": ""
+  },
+  ".claude/skills/check/reference/try-it-now.md": {
+    "mtime": 1797412070.5189254,
+    "seen": 1797420521.3862865,
+    "ast_hash": "9963c2ab4b463b634c9f88cc93651f19",
+    "semantic_hash": ""
+  },
+  ".claude/skills/check/reference/verify.md": {
+    "mtime": 1797412070.5189352,
+    "seen": 1797420521.3862875,
+    "ast_hash": "6506ac4cdb3b57e06867a78385d89803",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ci/SKILL.md": {
+    "mtime": 1797412070.5203907,
+    "seen": 1797420521.386289,
+    "ast_hash": "5b3650dd613a6bc9d09153174499e9d1",
+    "semantic_hash": ""
+  },
+  ".claude/skills/complete/SKILL.md": {
+    "mtime": 1797412070.5219429,
+    "seen": 1797420521.3862898,
+    "ast_hash": "e575fbf5e6114d906719a3b517318259",
+    "semantic_hash": ""
+  },
+  ".claude/skills/complete/reference/completion-archive.md": {
+    "mtime": 1797412070.5219948,
+    "seen": 1797420521.386291,
+    "ast_hash": "22dca7ac6a4d1160e7febb55e820a0bf",
+    "semantic_hash": ""
+  },
+  ".claude/skills/complete/reference/completion-recovery.md": {
+    "mtime": 1797412070.5220144,
+    "seen": 1797420521.3862917,
+    "ast_hash": "a6d3edfa779cf6bac871d07c3914e11e",
+    "semantic_hash": ""
+  },
+  ".claude/skills/complete/reference/completion-screen.md": {
+    "mtime": 1797412070.522028,
+    "seen": 1797420521.3862927,
+    "ast_hash": "10e6cb0d4ca842500ff9c004788ee4dc",
+    "semantic_hash": ""
+  },
+  ".claude/skills/continuous/SKILL.md": {
+    "mtime": 1797412070.5235112,
+    "seen": 1797420521.3862936,
+    "ast_hash": "049df119a1d334b95c4979c7b1e5b539",
+    "semantic_hash": ""
+  },
+  ".claude/skills/debug/SKILL.md": {
+    "mtime": 1797412070.524994,
+    "seen": 1797420521.3862946,
+    "ast_hash": "ffb3d0637fe55210b7767358e42f1322",
+    "semantic_hash": ""
+  },
+  ".claude/skills/discovery/SKILL.md": {
+    "mtime": 1797412070.5265985,
+    "seen": 1797420521.3862956,
+    "ast_hash": "a6791b1d1db0baaed448bbfb05c64055",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ecc-accessibility/SKILL.md": {
+    "mtime": 1797410127.4408944,
+    "seen": 1797420521.3862965,
+    "ast_hash": "372d2bcbb493d57ec875c292e75b550b",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ecc-api-design/SKILL.md": {
+    "mtime": 1797410127.4450195,
+    "seen": 1797420521.3862977,
+    "ast_hash": "8eb07aef49177db3fe41b8d7c083ee0e",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ecc-architecture-decision-records/SKILL.md": {
+    "mtime": 1797410127.4524305,
+    "seen": 1797420521.3862987,
+    "ast_hash": "e16f4d6ce3934a9bb4866639e904bc39",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ecc-dart-flutter-patterns/SKILL.md": {
+    "mtime": 1797410127.4106712,
+    "seen": 1797420521.3862996,
+    "ast_hash": "53bca96d5f5728f97eb25127eb09a60f",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ecc-database-migrations/SKILL.md": {
+    "mtime": 1797410127.4240327,
+    "seen": 1797420521.3863006,
+    "ast_hash": "7a8047558c76fb64c8777a57b6473557",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ecc-e2e-testing/SKILL.md": {
+    "mtime": 1797410127.4566877,
+    "seen": 1797420521.3863015,
+    "ast_hash": "66860181556acd8d395ba123bd542f3b",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ecc-flutter-dart-code-review/SKILL.md": {
+    "mtime": 1797410127.4153051,
+    "seen": 1797420521.3863025,
+    "ast_hash": "eb565975d7326d4d59f970dac85c1bd7",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ecc-postgres-patterns/SKILL.md": {
+    "mtime": 1797410127.419521,
+    "seen": 1797420521.3863037,
+    "ast_hash": "e244842238b58afbe32057a6c39899c0",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ecc-security-review/SKILL.md": {
+    "mtime": 1797410127.428247,
+    "seen": 1797420521.3863046,
+    "ast_hash": "c4d1b857337953cd14904c3b53b58438",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ecc-security-review/cloud-infrastructure-security.md": {
+    "mtime": 1797410127.4267924,
+    "seen": 1797420521.3863056,
+    "ast_hash": "53d13b6d9a0076ff4f1cf44fcaf629fa",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ecc-tdd-workflow/SKILL.md": {
+    "mtime": 1797410127.4323614,
+    "seen": 1797420521.3863065,
+    "ast_hash": "38c340e8f2508c80b3d93b9b7b2df70c",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ecc-verification-loop/SKILL.md": {
+    "mtime": 1797410127.4368784,
+    "seen": 1797420521.3863075,
+    "ast_hash": "b4718efe9f58c7e5c4ecc975349f2aed",
+    "semantic_hash": ""
+  },
+  ".claude/skills/explore/SKILL.md": {
+    "mtime": 1797412070.5280342,
+    "seen": 1797420521.3863087,
+    "ast_hash": "29b622b6649ff49916acf6182470ba7c",
+    "semantic_hash": ""
+  },
+  ".claude/skills/feature/SKILL.md": {
+    "mtime": 1797412070.5295959,
+    "seen": 1797420521.38631,
+    "ast_hash": "ab87a64d62ad13ae9a9aae8d86773d63",
+    "semantic_hash": ""
+  },
+  ".claude/skills/feature/reference/build-history.md": {
+    "mtime": 1797412070.5296597,
+    "seen": 1797420521.3863118,
+    "ast_hash": "44d357a8db05720602948981f7113260",
+    "semantic_hash": ""
+  },
+  ".claude/skills/feature/reference/feature-spec-template.md": {
+    "mtime": 1797412070.5296721,
+    "seen": 1797420521.3863127,
+    "ast_hash": "40e7010f64bc67e35e4d732e7b427db3",
+    "semantic_hash": ""
+  },
+  ".claude/skills/feature/reference/spec-check.md": {
+    "mtime": 1797412070.5296812,
+    "seen": 1797420521.3863137,
+    "ast_hash": "72672c9ebe741d0fd01a628d2ec0481a",
+    "semantic_hash": ""
+  },
+  ".claude/skills/fix/SKILL.md": {
+    "mtime": 1797412070.5311604,
+    "seen": 1797420521.3863149,
+    "ast_hash": "36d3b228e49d0155bf7e2ca5e073a828",
+    "semantic_hash": ""
+  },
+  ".claude/skills/implement/SKILL.md": {
+    "mtime": 1797412070.532644,
+    "seen": 1797420521.3863158,
+    "ast_hash": "366feadd264cfee7c7a73f58e999d308",
+    "semantic_hash": ""
+  },
+  ".claude/skills/karpathy-guidelines/SKILL.md": {
+    "mtime": 1797410607.5561607,
+    "seen": 1797420521.3863168,
+    "ast_hash": "568fe33228692e85543530ce376f695f",
+    "semantic_hash": ""
+  },
+  ".claude/skills/onboard/SKILL.md": {
+    "mtime": 1797412070.5342677,
+    "seen": 1797420521.3863177,
+    "ast_hash": "0f8270ce4492a9189eda26583ff83e99",
+    "semantic_hash": ""
+  },
+  ".claude/skills/overview/SKILL.md": {
+    "mtime": 1797412070.5357885,
+    "seen": 1797420521.386319,
+    "ast_hash": "9a5682f2b30b08de96cac8fa8bc32f4d",
+    "semantic_hash": ""
+  },
+  ".claude/skills/overview/reference/project-overview-template.md": {
+    "mtime": 1797412070.5358398,
+    "seen": 1797420521.3863199,
+    "ast_hash": "b56721cb4f81e8ab893851f9f1715ba7",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ponytail-audit/SKILL.md": {
+    "mtime": 1797406764.6051028,
+    "seen": 1797420521.386321,
+    "ast_hash": "4a8ec0358488fe552500e549503771b4",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ponytail-debt/SKILL.md": {
+    "mtime": 1797406764.607916,
+    "seen": 1797420521.3863223,
+    "ast_hash": "f5ddc8835fd59d3df8eedef0e1228348",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ponytail-review/SKILL.md": {
+    "mtime": 1797406764.602322,
+    "seen": 1797420521.386323,
+    "ast_hash": "603d5d48a1bc2039dafa60c0cb5ff06a",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ponytail-task-to-pr/SKILL.md": {
+    "mtime": 1797406764.6105442,
+    "seen": 1797420521.386324,
+    "ast_hash": "b92dbfcbf7473ef543f64e182c809657",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ponytail/SKILL.md": {
+    "mtime": 1797406764.5996692,
+    "seen": 1797420521.386325,
+    "ast_hash": "546be8ebd490e5b8d3b291c33442641a",
+    "semantic_hash": ""
+  },
+  ".claude/skills/tests/SKILL.md": {
+    "mtime": 1797412070.5387979,
+    "seen": 1797420521.386326,
+    "ast_hash": "950418759df746588af1807f041db8ca",
+    "semantic_hash": ""
+  },
+  ".claude/skills/tests/reference/browser.md": {
+    "mtime": 1797412070.5388367,
+    "seen": 1797420521.3863273,
+    "ast_hash": "c24073b23c09a534bdfbb20094689a74",
+    "semantic_hash": ""
+  },
+  ".claude/skills/tests/reference/unit.md": {
+    "mtime": 1797412070.5388517,
+    "seen": 1797420521.386328,
+    "ast_hash": "f97024dbb684f5991e3e86ee5d838dc5",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ui-ux-pro-max/SKILL.md": {
+    "mtime": 1797413279.710648,
+    "seen": 1797420521.3863292,
+    "ast_hash": "ba5d58bbf816fba2cc1b967f37d0723b",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ui-ux-pro-max/references/pro-rules.md": {
+    "mtime": 1797413279.7174866,
+    "seen": 1797420521.3863304,
+    "ast_hash": "55e8dd71540f228f2292f713c291d481",
+    "semantic_hash": ""
+  },
+  ".claude/skills/ui-ux-pro-max/references/quick-reference.md": {
+    "mtime": 1797413279.7175407,
+    "seen": 1797420521.3863313,
+    "ast_hash": "46da3c15c942fc09cb338238e9533bf8",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/SKILL.md": {
+    "mtime": 1797409717.9795449,
+    "seen": 1797420521.3863323,
+    "ast_hash": "691b6678a3d4cd3346c7064abdb42007",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/cjk.md": {
+    "mtime": 1797409717.9796784,
+    "seen": 1797420521.3863332,
+    "ast_hash": "2e36cd25be0ddf85f8bf723de2651f6a",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/effects.md": {
+    "mtime": 1797409717.9796903,
+    "seen": 1797420521.3863342,
+    "ast_hash": "f28ea257c37d458e40c850888359249c",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/refs.md": {
+    "mtime": 1797409717.9797015,
+    "seen": 1797420521.3863351,
+    "ast_hash": "f3f9d8f9ef207555cb54db6475c33db9",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/rtl.md": {
+    "mtime": 1797409717.9802015,
+    "seen": 1797420521.386336,
+    "ast_hash": "50285b3b5cda7901e373e51f4a73d51a",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/signs.md": {
+    "mtime": 1797409717.9802153,
+    "seen": 1797420521.386337,
+    "ast_hash": "4a965a2582555ae55b1509d6982ea90e",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/tokens.md": {
+    "mtime": 1797409717.980233,
+    "seen": 1797420521.3863382,
+    "ast_hash": "c8cc0b2140aefdfb196cc9a51358984c",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/visuals.md": {
+    "mtime": 1797409717.9802449,
+    "seen": 1797420521.3863392,
+    "ast_hash": "0dd8bec25e719f1a2f864cb7adbdd27b",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1797415090.10017,
+    "seen": 1797420521.3863401,
+    "ast_hash": "26eccd6f2b5887fbaf8b046f0c9967c4",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1797415090.0987105,
+    "seen": 1797420521.386341,
+    "ast_hash": "24ba517b101adee40fbec96ab82f4041",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1797414132.9379241,
+    "seen": 1797420521.386342,
+    "ast_hash": "57db93b198402dd1789e1686a72a385c",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/README.md": {
+    "mtime": 1797420510.026265,
+    "seen": 1797420521.3863432,
+    "ast_hash": "e8f7b294c403f0050b1af308b05adb17",
+    "semantic_hash": ""
+  },
+  "blueprint/build-plan.md": {
+    "mtime": 1797420510.0654724,
+    "seen": 1797420521.3863442,
+    "ast_hash": "5e73c7e9878a6e27cd8b0b15378936e5",
+    "semantic_hash": ""
+  },
+  "blueprint/context/ai-interaction.md": {
+    "mtime": 1797412070.5419288,
+    "seen": 1797420521.3863451,
+    "ast_hash": "baf2fc61391a497ed713b9886fbfe059",
+    "semantic_hash": ""
+  },
+  "blueprint/context/coding-standards.md": {
+    "mtime": 1797415090.101509,
+    "seen": 1797420521.3863463,
+    "ast_hash": "a8acd67b0dccd5c43dad18ff11c71f0f",
+    "semantic_hash": ""
+  },
+  "blueprint/context/current-feature.md": {
+    "mtime": 1797412070.541964,
+    "seen": 1797420521.3863473,
+    "ast_hash": "0d63380405b57dcb135cade181a93b6e",
+    "semantic_hash": ""
+  },
+  "blueprint/context/findings.md": {
+    "mtime": 1797412070.5419729,
+    "seen": 1797420521.3863482,
+    "ast_hash": "ee483c2b88702c1ca471145512408a38",
+    "semantic_hash": ""
+  },
+  "blueprint/context/project-overview.md": {
+    "mtime": 1797412070.5419812,
+    "seen": 1797420521.3863492,
+    "ast_hash": "73fe9251b8671ef77cfd3e1ad1b0560e",
+    "semantic_hash": ""
+  },
+  "blueprint/context/review.md": {
+    "mtime": 1797412070.5419893,
+    "seen": 1797420521.3863504,
+    "ast_hash": "21ce1f70d6c59c24bc5dde4439ec67de",
+    "semantic_hash": ""
+  },
+  "blueprint/history/features/README.md": {
+    "mtime": 1797412070.542034,
+    "seen": 1797420521.386351,
+    "ast_hash": "7967a2b106bfbc1062e85f85fe508a36",
+    "semantic_hash": ""
+  },
+  "blueprint/history/fixes/README.md": {
+    "mtime": 1797412070.5420513,
+    "seen": 1797420521.386352,
+    "ast_hash": "86f5ddc401d3c87ed43fe280b0fe3269",
+    "semantic_hash": ""
+  },
+  "blueprint/project-plan.md": {
+    "mtime": 1797412105.4036674,
+    "seen": 1797420521.3863533,
+    "ast_hash": "061f764e466e5ed4d9d6c83212653239",
+    "semantic_hash": ""
+  },
+  "blueprint/workflow.md": {
+    "mtime": 1797412070.5420754,
+    "seen": 1797420521.3863542,
+    "ast_hash": "555fc346e98a146c53e7646e950cfeb2",
+    "semantic_hash": ""
+  },
+  "docs/architecture.md": {
+    "mtime": 1797420510.0195389,
+    "seen": 1797420521.386355,
+    "ast_hash": "e639225f1e54266120cf1b46eb648eb3",
+    "semantic_hash": ""
+  },
+  "docs/brand-guide.md": {
+    "mtime": 1797415065.2701702,
+    "seen": 1797420521.3863559,
+    "ast_hash": "1b55006a3e0aa88a57d967d4b998c30c",
+    "semantic_hash": ""
+  },
+  "docs/decisions.md": {
+    "mtime": 1797406075.5138304,
+    "seen": 1797420521.386357,
+    "ast_hash": "17d419e09bba411f3d45a79204ca7cd7",
+    "semantic_hash": ""
+  },
+  "docs/development-standards.md": {
+    "mtime": 1797414605.168164,
+    "seen": 1797420521.3863578,
+    "ast_hash": "51f1818d346701e6772a356eb9adb522",
+    "semantic_hash": ""
+  },
+  "docs/paid-services.md": {
+    "mtime": 1797406086.5142822,
+    "seen": 1797420521.3863587,
+    "ast_hash": "8218751b68a05d987386fbfe5affa8e9",
+    "semantic_hash": ""
+  },
+  "docs/prototype-guide.md": {
+    "mtime": 1797406111.1422837,
+    "seen": 1797420521.3863597,
+    "ast_hash": "ac7a95a50f4edcf74744fa1e263a95ef",
+    "semantic_hash": ""
+  },
+  "docs/roadmap.md": {
+    "mtime": 1797406075.5102816,
+    "seen": 1797420521.3863606,
+    "ast_hash": "592d7fdd41a9e606450fbf0753977293",
+    "semantic_hash": ""
+  },
+  "docs/staged-flows.md": {
+    "mtime": 1797406046.004711,
+    "seen": 1797420521.3863616,
+    "ast_hash": "5331e5c3f87629fb5d715588e80568d1",
+    "semantic_hash": ""
+  },
+  "packages/oasis_core/README.md": {
+    "mtime": 1797420510.0275388,
+    "seen": 1797420521.3863628,
+    "ast_hash": "cad34162ebd8f456b7b1eb0c83ac93e6",
+    "semantic_hash": ""
+  },
+  "packages/oasis_ui/README.md": {
+    "mtime": 1797420510.03347,
+    "seen": 1797420521.3863637,
+    "ast_hash": "ce391ed848fb2eb4a69ae7a07a6d73b9",
+    "semantic_hash": ""
+  },
+  "packages/oasis_ui/fonts/OFL-PlusJakartaSans.txt": {
+    "mtime": 1797418858.2790883,
+    "seen": 1797420521.386365,
+    "ast_hash": "028e355944f58645eb2a8d190e6b24f6",
+    "semantic_hash": ""
+  },
+  "packages/oasis_ui/fonts/OFL-ReemKufi.txt": {
+    "mtime": 1797418858.2795846,
+    "seen": 1797420521.386366,
+    "ast_hash": "fc06ffd3792fc8e51cc8a573c22698d0",
+    "semantic_hash": ""
+  },
+  "docs/project-brief.pdf": {
+    "mtime": 1797406045.3888292,
+    "seen": 1797420521.3863711,
+    "ast_hash": "76d9299132ef3c494e3a8f730c0f6bf4",
+    "semantic_hash": ""
+  },
+  "docs/staged-plan-and-flows.pdf": {
+    "mtime": 1797406045.7537458,
+    "seen": 1797420521.3863726,
+    "ast_hash": "3d6d71e2c124a21c0a4b7f4a996b659b",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/refs/beacon-engraving.webp": {
+    "mtime": 1797409717.9797225,
+    "seen": 1797420521.3863733,
+    "ast_hash": "ac6688bae1e993ff49ddaa889b59f973",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/refs/meadow-3d.webp": {
+    "mtime": 1797409717.9798918,
+    "seen": 1797420521.3863776,
+    "ast_hash": "c61db8a0d26de70ad03bc508979fd381",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/refs/story-dashboard-frames.webp": {
+    "mtime": 1797409717.9799814,
+    "seen": 1797420521.3863833,
+    "ast_hash": "f85a4421e03df9ecdb96acd5f54c509b",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/refs/unslop-dashboard-after.webp": {
+    "mtime": 1797409717.9800503,
+    "seen": 1797420521.386385,
+    "ast_hash": "7d6a37ef7c3d47ab0146921153e104d7",
+    "semantic_hash": ""
+  },
+  ".claude/skills/unslop/references/refs/unslop-hero-after.webp": {
+    "mtime": 1797409717.980079,
+    "seen": 1797420521.386386,
+    "ast_hash": "455f26af08824bfb90641eeda7b7a0ce",
+    "semantic_hash": ""
+  }
+}
