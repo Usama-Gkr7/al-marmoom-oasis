@@ -49,8 +49,11 @@ void main() {
 
     await t.tap(find.descendant(of: find.byType(OasisBottomNav), matching: find.bySemanticsLabel('Explore')));
     await _settle(t);
+    final visit = find.byWidgetPredicate((w) => w is Hero && w.tag == 'grid/visit');
+    await t.ensureVisible(visit);
+    await _settle(t);
     // Tap the photo itself; the cart bar floats over the card's name on a phone.
-    await t.tap(find.byWidgetPredicate((w) => w is Hero && w.tag == 'grid/visit'));
+    await t.tap(visit);
     await t.pump();
     await t.pump(const Duration(milliseconds: 120));
     // Mid-flight the photo travels in the overlay between the grid and the sheet.
@@ -76,6 +79,8 @@ void main() {
     await _settle(t);
     expect(find.text('Search dishes and rides'), findsOneWidget);
 
+    await t.ensureVisible(find.text('Pizza Margherita').first);
+    await _settle(t);
     await t.tap(find.text('Pizza Margherita').first);
     await _settle(t);
     // On big screens the detail opens as a card in the middle, not a bottom sheet.
@@ -84,5 +89,12 @@ void main() {
     final card = t.getRect(find.ancestor(of: add, matching: find.byType(GlassBox)).last);
     expect(card.width, lessThanOrEqualTo(OasisLayout.dialog));
     expect(card.center.dx, closeTo(590, 2));
+
+    // Adding turns the button into a gold "Added" for a beat, then the card closes.
+    await t.tap(add);
+    await t.pump(const Duration(milliseconds: 100));
+    expect(find.text('Added to order'), findsOneWidget);
+    await _settle(t);
+    expect(find.textContaining('Add to order'), findsNothing);
   });
 }

@@ -53,10 +53,12 @@ void main() {
     expect(find.text('Explore'), findsWidgets);
     expect(find.text('The Visit Meal'), findsOneWidget);
 
+    await t.ensureVisible(find.bySemanticsLabel('Add The Visit Meal'));
+    await _settle(t);
     await t.tap(find.bySemanticsLabel('Add The Visit Meal'));
     await t.pump(const Duration(milliseconds: 50));
     await t.pump(const Duration(milliseconds: 200));
-    // A gold coin flies from the card into the cart bar.
+    // The dish's plate flies from the card into the cart bar.
     expect(find.byWidgetPredicate((w) => w.runtimeType.toString() == '_Flyer'), findsOneWidget);
     await _settle(t);
     expect(find.byWidgetPredicate((w) => w.runtimeType.toString() == '_Flyer'), findsNothing);

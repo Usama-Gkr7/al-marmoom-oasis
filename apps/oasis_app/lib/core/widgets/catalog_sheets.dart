@@ -313,23 +313,19 @@ class _ItemSheetState extends ConsumerState<_ItemSheet> {
           ),
         ),
         const SizedBox(height: 16),
-        Builder(
-          builder: (buttonContext) => OasisButton(
-            label: widget.soldOut ? 'Sold out right now' : 'Add to order · ${Money.format(total)}',
-            onPressed: widget.soldOut
-                ? null
-                : () {
-                    ref.read(cartProvider.notifier).addItem(item, quantity: _qty);
-                    flyToCart(context, globalCenterOf(buttonContext));
-                    Navigator.of(context).pop();
-                    showOasisToast(
-                      context,
-                      title: 'Added to your order',
-                      message: '${item.name} · +${LoyaltyRules.pointsFor(total)} pts when you order',
-                      icon: Icons.add_rounded,
-                    );
-                  },
-          ),
+        _AddButton(
+          label: widget.soldOut ? 'Sold out right now' : 'Add to order · ${Money.format(total)}',
+          thumb: CatalogImage(art: item.art, photo: item.photo),
+          onAdd: widget.soldOut ? null : () => ref.read(cartProvider.notifier).addItem(item, quantity: _qty),
+          onDone: () {
+            Navigator.of(context).pop();
+            showOasisToast(
+              context,
+              title: 'Added to your order',
+              message: '${item.name} · +${LoyaltyRules.pointsFor(total)} pts when you order',
+              icon: Icons.add_rounded,
+            );
+          },
         ),
       ],
     );
@@ -412,21 +408,19 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
           style: OasisText.caption.copyWith(fontSize: 12),
         ),
         const SizedBox(height: 14),
-        Builder(
-          builder: (buttonContext) => OasisButton(
-            label: 'Add to order · ${Money.format(total)}',
-            onPressed: () {
-              ref.read(cartProvider.notifier).addActivity(a, option, quantity: _qty);
-              flyToCart(context, globalCenterOf(buttonContext));
-              Navigator.of(context).pop();
-              showOasisToast(
-                context,
-                title: 'Added to your order',
-                message: '${a.name} · +${LoyaltyRules.pointsFor(total)} pts when you order',
-                icon: Icons.add_rounded,
-              );
-            },
-          ),
+        _AddButton(
+          label: 'Add to order · ${Money.format(total)}',
+          thumb: CatalogImage(art: a.art, photo: a.photo),
+          onAdd: () => ref.read(cartProvider.notifier).addActivity(a, option, quantity: _qty),
+          onDone: () {
+            Navigator.of(context).pop();
+            showOasisToast(
+              context,
+              title: 'Added to your order',
+              message: '${a.name} · +${LoyaltyRules.pointsFor(total)} pts when you order',
+              icon: Icons.add_rounded,
+            );
+          },
         ),
       ],
     );
@@ -469,6 +463,61 @@ class _OptionTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// "Add to order" that turns into a gold "Added" check for a beat, then sends the plate flying
+/// into the cart and calls [onDone] (close the sheet, show the toast).
+class _AddButton extends StatefulWidget {
+  const _AddButton({required this.label, required this.thumb, required this.onAdd, required this.onDone});
+
+  final String label;
+  final Widget thumb;
+
+  /// Puts the item in the cart; null disables the button (sold out).
+  final VoidCallback? onAdd;
+  final VoidCallback onDone;
+
+  @override
+  State<_AddButton> createState() => _AddButtonState();
+}
+
+class _AddButtonState extends State<_AddButton> {
+  bool _added = false;
+
+  Future<void> _press() async {
+    widget.onAdd?.call();
+    setState(() => _added = true);
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    if (!reduce) await Future<void>.delayed(const Duration(milliseconds: 520));
+    if (!mounted) return;
+    flyToCart(context, globalCenterOf(context), thumb: widget.thumb);
+    widget.onDone();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 320),
+      switchInCurve: OasisMotion.spring,
+      transitionBuilder: (child, a) => FadeTransition(
+        opacity: a,
+        child: ScaleTransition(scale: Tween(begin: 0.9, end: 1.0).animate(a), child: child),
+      ),
+      child: _added
+          ? OasisButton(
+              key: const ValueKey('added'),
+              label: 'Added to order',
+              icon: Icons.check_rounded,
+              style: OasisButtonStyle.gold,
+              onPressed: () {},
+            )
+          : OasisButton(
+              key: const ValueKey('add'),
+              label: widget.label,
+              onPressed: widget.onAdd == null ? null : _press,
+            ),
     );
   }
 }

@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oasis_ui/oasis_ui.dart';
 
 /// Marks the cart bar's count badge so items can fly into it.
 abstract final class CartBadgeKey {
@@ -13,9 +16,10 @@ Offset? globalCenterOf(BuildContext context) {
   return box.localToGlobal(box.size.center(Offset.zero));
 }
 
-/// A gold coin arcs from [from] into the cart badge (prototype `flyToCart`, 650 ms).
+/// A gold coin, or the dish's own plate when [thumb] is given, arcs from [from] into the cart
+/// badge (prototype `flyToCart`, 650 ms); a plate spins once on the way.
 /// If the cart bar is not on screen yet, it waits a frame for it to appear.
-void flyToCart(BuildContext context, Offset? from) {
+void flyToCart(BuildContext context, Offset? from, {Widget? thumb}) {
   if (from == null || (MediaQuery.maybeDisableAnimationsOf(context) ?? false)) return;
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   if (overlay == null) return;
@@ -29,7 +33,7 @@ void flyToCart(BuildContext context, Offset? from) {
     }
     late OverlayEntry entry;
     entry = OverlayEntry(
-      builder: (_) => _Flyer(from: from, to: to, onDone: () => entry.remove()),
+      builder: (_) => _Flyer(from: from, to: to, thumb: thumb, onDone: () => entry.remove()),
     );
     overlay.insert(entry);
   }
@@ -38,9 +42,10 @@ void flyToCart(BuildContext context, Offset? from) {
 }
 
 class _Flyer extends StatefulWidget {
-  const _Flyer({required this.from, required this.to, required this.onDone});
+  const _Flyer({required this.from, required this.to, required this.onDone, this.thumb});
   final Offset from;
   final Offset to;
+  final Widget? thumb;
   final VoidCallback onDone;
 
   @override
@@ -70,6 +75,27 @@ class _FlyerState extends State<_Flyer> with SingleTickerProviderStateMixin {
           final lift = -80 * 4 * t * (1 - t);
           final p = widget.from + d * t + Offset(0, lift);
           final scale = t < 0.5 ? 1 + 0.4 * t : 1.2 - 1.6 * (t - 0.5);
+          final thumb = widget.thumb;
+          if (thumb != null) {
+            return Stack(
+              children: [
+                Positioned(
+                  left: p.dx - 26,
+                  top: p.dy - 26,
+                  child: Opacity(
+                    opacity: t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4 * 0.7,
+                    child: Transform.rotate(
+                      angle: 2 * math.pi * t,
+                      child: Transform.scale(
+                        scale: scale,
+                        child: Plate(size: 52, child: thumb),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          }
           return Stack(
             children: [
               Positioned(

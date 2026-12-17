@@ -162,11 +162,15 @@ class _ReviewOrderScreenState extends ConsumerState<ReviewOrderScreen> {
           ),
         ],
         const SizedBox(height: 16),
-        OasisButton(
-          label: short ? 'Top up to place order' : 'Place order · ${Money.format(cart.totalFils)}',
-          loading: _busy,
-          onPressed: short ? () => context.push('/top-up') : _place,
-        ),
+        if (short)
+          OasisButton(label: 'Top up to place order', onPressed: () => context.push('/top-up'))
+        else
+          SlideToConfirm(
+            label: 'Slide to pay ${Money.format(cart.totalFils)}',
+            busyLabel: 'Placing your order…',
+            busy: _busy,
+            onConfirmed: _place,
+          ),
         const SizedBox(height: 8),
         Text(
           'Paid from your wallet. Food goes straight to the kitchen; rides to the station.',

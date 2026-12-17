@@ -17,6 +17,7 @@ export 'src/widgets/icons.dart';
 export 'src/widgets/inputs.dart';
 export 'src/widgets/motion.dart';
 export 'src/widgets/numbers.dart';
+export 'src/widgets/plates.dart';
 export 'src/widgets/premium.dart';
 export 'src/widgets/pressable.dart';
 export 'src/widgets/selectors.dart';

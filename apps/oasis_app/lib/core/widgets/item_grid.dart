@@ -4,20 +4,17 @@ import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
 import '../providers/cart.dart';
+import 'catalog_image.dart';
 import 'catalog_sheets.dart';
 import 'catalog_widgets.dart';
 import 'fly_to_cart.dart';
 
 /// Grid of menu item cards with add-to-cart: two columns on phones, as many as fit on bigger screens.
 class ItemGrid extends ConsumerWidget {
-  const ItemGrid({super.key, required this.items, required this.soldOut, this.maxColumns = 8, this.heroScope = 'grid'});
+  const ItemGrid({super.key, required this.items, required this.soldOut});
 
-  /// Keeps photo-flight tags unique when two grids show the same dish (Home and Explore).
-  final String heroScope;
   final List<MenuItem> items;
 
-  /// Caps the column count, e.g. Home's two-by-two dish preview.
-  final int maxColumns;
   final Set<String> soldOut;
 
   @override
@@ -29,7 +26,7 @@ class ItemGrid extends ConsumerWidget {
         padding: EdgeInsets.zero,
         itemCount: items.length,
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: OasisLayout.gridColumns(c.maxWidth).clamp(2, maxColumns),
+          crossAxisCount: OasisLayout.gridColumns(c.maxWidth).clamp(2, 8),
           mainAxisSpacing: 12,
           crossAxisSpacing: 12,
           mainAxisExtent: 252,
@@ -41,13 +38,17 @@ class ItemGrid extends ConsumerWidget {
             builder: (cardContext) => ItemCard(
               item: item,
               soldOut: out,
-              heroTag: '$heroScope/${item.id}',
-              onOpen: () => showItemSheet(context, item, soldOut: out, heroTag: '$heroScope/${item.id}'),
+              heroTag: 'grid/${item.id}',
+              onOpen: () => showItemSheet(context, item, soldOut: out, heroTag: 'grid/${item.id}'),
               onAdd: () {
                 final box = cardContext.findRenderObject() as RenderBox?;
                 final from = box?.localToGlobal(box.size.bottomRight(const Offset(-28, -28)));
                 ref.read(cartProvider.notifier).addItem(item);
-                flyToCart(context, from);
+                flyToCart(
+                  context,
+                  from,
+                  thumb: CatalogImage(art: item.art, photo: item.photo),
+                );
                 showOasisToast(
                   context,
                   title: 'Added · +${LoyaltyRules.pointsFor(item.priceFils)} pts when you order',

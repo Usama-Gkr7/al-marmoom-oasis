@@ -5,11 +5,14 @@ import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
 import '../../../core/providers/explore_filter.dart';
+import '../../../core/providers/cart.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/providers/session.dart';
 import '../../../core/widgets/catalog_sheets.dart';
+import '../../../core/widgets/spotlight_carousel.dart';
+import '../../../core/widgets/fly_to_cart.dart';
+import '../../../core/widgets/catalog_image.dart';
 import '../../../core/widgets/catalog_widgets.dart';
-import '../../../core/widgets/item_grid.dart';
 import '../../../core/widgets/ledger_row.dart';
 import '../../../core/widgets/page.dart';
 
@@ -270,7 +273,36 @@ class _PopularGrid extends ConsumerWidget {
     return menu.when(
       loading: () => const LoadingView(),
       error: (e, _) => ErrorView(message: friendlyMessage(e), onRetry: () => ref.invalidate(menuProvider)),
-      data: (items) => ItemGrid(items: items.take(4).toList(), soldOut: sold, maxColumns: 2, heroScope: 'home'),
+      data: (items) => SpotlightCarousel(
+        entries: [
+          for (final item in items.take(5))
+            SpotlightEntry(
+              tag: item.tags.firstOrNull ?? item.category.label,
+              title: item.name,
+              meta: item.description,
+              price: Money.format(item.priceFils),
+              image: CatalogImage(art: item.art, photo: item.photo),
+              heroTag: 'spot/${item.id}',
+              onOpen: () => showItemSheet(context, item, soldOut: sold.contains(item.id), heroTag: 'spot/${item.id}'),
+              onAdd: sold.contains(item.id)
+                  ? null
+                  : (from) {
+                      ref.read(cartProvider.notifier).addItem(item);
+                      flyToCart(
+                        context,
+                        from,
+                        thumb: CatalogImage(art: item.art, photo: item.photo),
+                      );
+                      showOasisToast(
+                        context,
+                        title: 'Added · +${LoyaltyRules.pointsFor(item.priceFils)} pts when you order',
+                        message: item.name,
+                        icon: Icons.add_rounded,
+                      );
+                    },
+            ),
+        ],
+      ),
     );
   }
 }
@@ -282,22 +314,20 @@ class _RidesRail extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final acts = ref.watch(activitiesProvider).value ?? const <Activity>[];
     final rides = acts.where((a) => a.kind != ActivityKind.henna).toList();
-    return SizedBox(
-      height: 230,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        itemCount: rides.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 12),
-        itemBuilder: (context, i) => FeatureCard(
-          title: rides[i].name,
-          subtitle: 'from ${Money.format(rides[i].fromPriceFils)}',
-          tag: rides[i].station,
-          art: rides[i].art,
-          photo: rides[i].photo,
-          onTap: () => showActivitySheet(context, rides[i]),
-        ),
-      ),
+    if (rides.isEmpty) return const SizedBox.shrink();
+    return SpotlightCarousel(
+      entries: [
+        for (final r in rides)
+          SpotlightEntry(
+            tag: r.station,
+            title: r.name,
+            meta: r.description,
+            price: 'from ${Money.format(r.fromPriceFils)}',
+            image: CatalogImage(art: r.art, photo: r.photo),
+            heroTag: 'spot/${r.id}',
+            onOpen: () => showActivitySheet(context, r, heroTag: 'spot/${r.id}'),
+          ),
+      ],
     );
   }
 }
