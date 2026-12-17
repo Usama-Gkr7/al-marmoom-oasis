@@ -24,7 +24,7 @@ class LedgerRow extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         child: Row(
           children: [
-            ChampagneTile(icon: icon),
+            PorcelainTile(icon: icon),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

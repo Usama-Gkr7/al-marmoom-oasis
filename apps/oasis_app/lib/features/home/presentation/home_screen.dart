@@ -171,7 +171,7 @@ class HomeScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(12),
               child: Row(
                 children: [
-                  ChampagneTile(icon: o.type == OrderType.food ? Icons.receipt_long_rounded : Icons.schedule_rounded),
+                  PorcelainTile(icon: o.type == OrderType.food ? Icons.receipt_long_rounded : Icons.schedule_rounded),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -210,7 +210,7 @@ class HomeScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            const ChampagneTile(icon: Icons.place_outlined),
+            const PorcelainTile(icon: Icons.place_outlined),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -361,7 +361,7 @@ class _ComingSoonRail extends ConsumerWidget {
   }
 }
 
-/// One of the four main actions under the card: a champagne tile and its name.
+/// One of the four main actions under the card: a porcelain tile and its name.
 class _QuickAction extends StatelessWidget {
   const _QuickAction({required this.icon, required this.label, required this.onTap});
   final IconData icon;
@@ -377,7 +377,7 @@ class _QuickAction extends StatelessWidget {
         scale: 0.94,
         child: Column(
           children: [
-            ChampagneTile(icon: icon, size: 54),
+            PorcelainTile(icon: icon, size: 54),
             const SizedBox(height: 6),
             ExcludeSemantics(
               child: Text(

@@ -248,9 +248,10 @@ class GlassGroup extends StatelessWidget {
   }
 }
 
-/// A champagne icon tile: soft gold tint, bronze icon. [danger] turns it red for destructive rows.
-class ChampagneTile extends StatelessWidget {
-  const ChampagneTile({super.key, required this.icon, this.size = 44, this.danger = false});
+/// A raised porcelain tile with a gold icon: white with a lit top edge and a soft drop shadow
+/// in light, a lifted warm-black tile in dark. [danger] gives the icon the danger colour.
+class PorcelainTile extends StatelessWidget {
+  const PorcelainTile({super.key, required this.icon, this.size = 44, this.danger = false});
 
   final IconData icon;
   final double size;
@@ -258,16 +259,55 @@ class ChampagneTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = OasisColors.isDark;
+    final glyph = BrandIcon(icon, size: size * 0.46, color: danger ? OasisColors.danger : Colors.white);
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        gradient: danger ? null : OasisGradients.champagne,
-        color: danger ? OasisColors.dangerTint : null,
         borderRadius: BorderRadius.circular(size * 0.32),
-        border: Border.all(color: danger ? Colors.transparent : OasisColors.goldMid.withValues(alpha: 0.25)),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: dark ? const [Color(0xFF34302A), Color(0xFF1F1D19)] : const [Colors.white, Color(0xFFF3EFE7)],
+        ),
+        border: Border.all(color: dark ? const Color(0x1FFFFFFF) : const Color(0x14000000), width: 0.5),
+        boxShadow: dark
+            ? const [
+                BoxShadow(color: Color(0x66000000), offset: Offset(0, 2), blurRadius: 4),
+                BoxShadow(color: Color(0x80000000), offset: Offset(0, 10), blurRadius: 18, spreadRadius: -8),
+              ]
+            : const [
+                BoxShadow(color: Color(0x1A000000), offset: Offset(0, 1), blurRadius: 2),
+                BoxShadow(color: Color(0x663C2A0E), offset: Offset(0, 10), blurRadius: 18, spreadRadius: -10),
+              ],
       ),
-      child: BrandIcon(icon, size: size * 0.46, color: danger ? OasisColors.danger : OasisColors.bronze),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(size * 0.32),
+        // The lit top edge of the glaze.
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.center,
+          colors: [
+            Colors.white.withValues(alpha: dark ? 0.08 : 0.9),
+            Colors.white.withValues(alpha: 0),
+          ],
+          stops: const [0, 0.08],
+        ),
+      ),
+      alignment: Alignment.center,
+      child: danger
+          ? glyph
+          : ShaderMask(
+              blendMode: BlendMode.srcIn,
+              // The deeper end of the gold, so the icon stays clear on white (WCAG 3:1 for icons).
+              shaderCallback: (b) => const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [OasisColors.goldMid, OasisColors.goldDeep, Color(0xFF94621A)],
+              ).createShader(b),
+              child: glyph,
+            ),
     );
   }
 }

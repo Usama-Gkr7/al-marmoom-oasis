@@ -371,7 +371,7 @@ class _Toggle extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
         child: Row(
           children: [
-            ChampagneTile(icon: icon),
+            PorcelainTile(icon: icon),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -405,7 +405,7 @@ class _InfoRow extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       child: Row(
         children: [
-          ChampagneTile(icon: icon, danger: danger),
+          PorcelainTile(icon: icon, danger: danger),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

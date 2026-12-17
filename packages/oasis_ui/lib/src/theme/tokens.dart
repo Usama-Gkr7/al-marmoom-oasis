@@ -36,9 +36,7 @@ abstract final class OasisColors {
   static Color get warningTint => _pick(const Color(0xFFFFF1D2), const Color(0xFF2B2418));
   static Color get dangerTint => _pick(const Color(0xFFFDECEA), const Color(0xFF34191A));
 
-  /// Champagne icon tiles: soft gold tint with a bronze icon (about 6.5:1 either way).
-  static Color get champagneLight => _pick(const Color(0xFFFFF6DF), const Color(0xFF332A1B));
-  static Color get champagne => _pick(const Color(0xFFF3DFAE), const Color(0xFF2A2216));
+  /// Bronze text and icons on light gold (about 6.5:1 either way).
   static Color get bronze => _pick(const Color(0xFF7A4E0E), const Color(0xFFEACB8A));
 
   /// Solid champagne for the nav's active pill, light to deep (the same in both themes).
@@ -110,11 +108,6 @@ abstract final class OasisGradients {
     colors: OasisColors.isDark
         ? const [Color(0xFF2E2617), Color(0xFF3B2E19)]
         : const [Color(0xFFFFF2CF), Color(0xFFFFE0A6)],
-  );
-  static LinearGradient get champagne => LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [OasisColors.champagneLight, OasisColors.champagne],
   );
 }
 
