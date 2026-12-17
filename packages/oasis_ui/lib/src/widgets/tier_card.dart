@@ -12,7 +12,8 @@ import 'numbers.dart';
 /// The metal of a membership card, one per loyalty tier.
 enum TierMetal { gold, platinum, diamond }
 
-/// Colours of one metal: the polished bands, the engraved ink, and its lit and shaded edges.
+/// Colours of one metal: the polished bands, the engraved ink, its lit and shaded edges, and the
+/// darker edge that shows the card's thickness.
 class _Metal {
   const _Metal({
     required this.bands,
@@ -22,6 +23,7 @@ class _Metal {
     required this.highlight,
     required this.shade,
     required this.track,
+    required this.edge,
     this.dark = false,
   });
 
@@ -32,6 +34,7 @@ class _Metal {
   final Color highlight;
   final Color shade;
   final Color track;
+  final Color edge;
   final bool dark;
 
   static const gold = _Metal(
@@ -50,6 +53,7 @@ class _Metal {
     highlight: Color(0x8CFFFFFF),
     shade: Color(0xBF785010),
     track: Color(0x383C2406),
+    edge: Color(0xFF6B4210),
   );
 
   static const platinum = _Metal(
@@ -68,24 +72,32 @@ class _Metal {
     highlight: Color(0xB3FFFFFF),
     shade: Color(0x99232832),
     track: Color(0x3314171C),
+    edge: Color(0xFF4A4F57),
   );
 
   static const diamond = _Metal(
-    bands: [Color(0xFF0E1622), Color(0xFF1C2B40), Color(0xFF0B111A)],
+    bands: [Color(0xFF101A2A), Color(0xFF223652), Color(0xFF0C1320)],
     ink: Color(0xFFEAF4FF),
-    soft: Color(0xFFA9C2E2),
-    engrave: Color(0xFFBFD6F5),
-    highlight: Color(0x40FFFFFF),
-    shade: Color(0x80000000),
+    soft: Color(0xFFB4CBEA),
+    engrave: Color(0xFFCFE2FF),
+    highlight: Color(0x59FFFFFF),
+    shade: Color(0xCC142850),
     track: Color(0x24FFFFFF),
+    edge: Color(0xFF050A12),
     dark: true,
   );
 }
 
 /// A solid metal membership card in the offers carousel's shape: Gold, Platinum or Diamond.
-/// Engraved guilloche lines, a rosette, dune contours and microtext sit under the guest's points,
-/// wallet balance and progress; the palm mark sits unchanged in a black enamel medallion, and a
-/// slow shine passes across the metal.
+///
+/// It is built like a real card: a darker edge shows its thickness and two shadows lift it off
+/// the page. Engraved guilloche lines, a rosette, dune contours and microtext sit under the
+/// guest's points; Diamond is cut into crystal facets with a prism of colour that turns slowly.
+/// The palm mark sits unchanged in a black enamel medallion.
+///
+/// Motion: the card flips up into place, then floats and tilts a little, a light moves over the
+/// metal, glints twinkle and a shine sweeps across. All of it holds still while scrolling and when
+/// the phone asks for less motion.
 class TierCard extends StatefulWidget {
   const TierCard({
     super.key,
@@ -115,13 +127,16 @@ class TierCard extends StatefulWidget {
   static const height = 178.0;
   static const radius = 24.0;
 
+  /// How thick the card looks: the edge below its face.
+  static const thickness = 4.0;
+
   @override
   State<TierCard> createState() => _TierCardState();
 }
 
 class _TierCardState extends State<TierCard> with SingleTickerProviderStateMixin, AmbientLoop {
   @override
-  Duration get loopDuration => const Duration(seconds: 5);
+  Duration get loopDuration => const Duration(seconds: 8);
 
   _Metal get _m => switch (widget.metal) {
     TierMetal.gold => _Metal.gold,
@@ -129,153 +144,213 @@ class _TierCardState extends State<TierCard> with SingleTickerProviderStateMixin
     TierMetal.diamond => _Metal.diamond,
   };
 
-  static String _group(int n) => n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
-
   @override
   Widget build(BuildContext context) {
     final m = _m;
     final r = BorderRadius.circular(TierCard.radius);
-    final engraved = m.dark ? null : [Shadow(color: m.highlight, offset: const Offset(0, 1))];
+    final still = MediaQuery.disableAnimationsOf(context);
+
+    final face = ClipRRect(
+      borderRadius: r,
+      child: SizedBox(
+        height: TierCard.height,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: RepaintBoundary(child: CustomPaint(painter: _MetalPainter(m))),
+            ),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: RepaintBoundary(
+                  child: AnimatedBuilder(
+                    animation: loop,
+                    builder: (context, _) => CustomPaint(painter: _LightPainter(loop.value, m)),
+                  ),
+                ),
+              ),
+            ),
+            _Face(card: widget, metal: m),
+          ],
+        ),
+      ),
+    );
+
+    // The card itself: its edge peeks out below the face, and two shadows lift it.
+    final card = Padding(
+      padding: const EdgeInsets.only(bottom: TierCard.thickness),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            top: TierCard.thickness,
+            bottom: -TierCard.thickness,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: m.edge,
+                borderRadius: r,
+                boxShadow: [
+                  const BoxShadow(color: Color(0x40000000), offset: Offset(0, 3), blurRadius: 6),
+                  BoxShadow(color: m.shade, offset: const Offset(0, 22), blurRadius: 36, spreadRadius: -16),
+                ],
+              ),
+            ),
+          ),
+          face,
+        ],
+      ),
+    );
+
+    // Float and tilt in 3D on the loop; the face is not rebuilt, only moved.
+    final floating = AnimatedBuilder(
+      animation: loop,
+      child: card,
+      builder: (context, child) {
+        final a = 2 * math.pi * loop.value;
+        return Transform(
+          alignment: Alignment.center,
+          transform: Matrix4.identity()
+            ..setEntry(3, 2, 0.0012)
+            ..translateByDouble(0, -2.5 * math.sin(a), 0, 1)
+            ..rotateX(0.035 * math.sin(a))
+            ..rotateY(0.05 * math.sin(a * 2 + 1)),
+          child: child,
+        );
+      },
+    );
+
     return Semantics(
       container: true,
       label:
           '${widget.tierLabel} member card. ${widget.name}. ${_group(widget.points)} points. '
           'Wallet AED ${_group(widget.walletAed)}. ${widget.nextLabel}.',
       child: ExcludeSemantics(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: r,
-            boxShadow: [
-              BoxShadow(
-                color: m.dark ? const Color(0xCC142850) : m.shade,
-                offset: const Offset(0, 20),
-                blurRadius: 34,
-                spreadRadius: -18,
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: r,
-            child: SizedBox(
-              height: TierCard.height,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: RepaintBoundary(child: CustomPaint(painter: _MetalPainter(m))),
-                  ),
-                  // The shine: a soft band that crosses the card in the last part of each loop.
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: AnimatedBuilder(
-                        animation: loop,
-                        builder: (context, _) {
-                          final t = ((loop.value - 0.6) / 0.4).clamp(0.0, 1.0);
-                          if (t <= 0 || t >= 1) return const SizedBox.shrink();
-                          return CustomPaint(painter: _ShinePainter(Curves.easeInOut.transform(t), m.dark));
-                        },
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _TierName(label: widget.tierLabel.toUpperCase(), metal: m, shadows: engraved),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    'AL MARMOOM OASIS · MEMBER',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: OasisText.micro.copyWith(color: m.soft, letterSpacing: 1.4, fontSize: 10),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const _Medallion(),
-                          ],
-                        ),
-                        const Spacer(),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Expanded(
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.baseline,
-                                textBaseline: TextBaseline.alphabetic,
-                                children: [
-                                  Flexible(
-                                    child: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      alignment: Alignment.centerLeft,
-                                      child: CountUpText(
-                                        value: widget.points,
-                                        format: _group,
-                                        style: OasisText.number.copyWith(
-                                          fontSize: 34,
-                                          height: 1,
-                                          letterSpacing: -0.8,
-                                          color: m.ink,
-                                          shadows: engraved,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text('pts', style: OasisText.label.copyWith(fontSize: 12, color: m.soft)),
-                                ],
-                              ),
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  'WALLET',
-                                  style: OasisText.micro.copyWith(color: m.soft, fontSize: 10, letterSpacing: 0.8),
-                                ),
-                                Text(
-                                  'AED ${_group(widget.walletAed)}',
-                                  style: OasisText.number.copyWith(fontSize: 15, color: m.ink),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        _Progress(value: widget.progress, metal: m),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                widget.name.toUpperCase(),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: OasisText.micro.copyWith(color: m.soft, fontSize: 10, letterSpacing: 0.6),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              widget.nextLabel.toUpperCase(),
-                              style: OasisText.micro.copyWith(color: m.soft, fontSize: 10, letterSpacing: 0.6),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+        // It flips up into place when it first appears.
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: still ? 1 : 0, end: 1),
+          duration: const Duration(milliseconds: 950),
+          curve: Curves.easeOutBack,
+          child: floating,
+          builder: (context, t, child) => Opacity(
+            opacity: t.clamp(0.0, 1.0),
+            child: Transform(
+              alignment: Alignment.bottomCenter,
+              transform: Matrix4.identity()
+                ..setEntry(3, 2, 0.0015)
+                ..rotateX((1 - t) * 0.9)
+                ..scaleByDouble(0.92 + 0.08 * t, 0.92 + 0.08 * t, 1, 1),
+              child: child,
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+String _group(int n) => n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+
+/// Everything printed on the card: tier, medallion, points, wallet, progress and name.
+class _Face extends StatelessWidget {
+  const _Face({required this.card, required this.metal});
+  final TierCard card;
+  final _Metal metal;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = metal;
+    final engraved = m.dark
+        ? const [Shadow(color: Color(0x99000000), offset: Offset(0, 1), blurRadius: 2)]
+        : [Shadow(color: m.highlight, offset: const Offset(0, 1))];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _TierName(label: card.tierLabel.toUpperCase(), metal: m, shadows: engraved),
+                    const SizedBox(height: 2),
+                    Text(
+                      'AL MARMOOM OASIS · MEMBER',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: OasisText.micro.copyWith(color: m.soft, letterSpacing: 1.4, fontSize: 10),
+                    ),
+                  ],
+                ),
+              ),
+              _Medallion(diamond: m.dark),
+            ],
+          ),
+          const Spacer(),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: CountUpText(
+                          value: card.points,
+                          format: _group,
+                          style: OasisText.number.copyWith(
+                            fontSize: 34,
+                            height: 1,
+                            letterSpacing: -0.8,
+                            color: m.ink,
+                            shadows: engraved,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Text('pts', style: OasisText.label.copyWith(fontSize: 12, color: m.soft)),
+                  ],
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text('WALLET', style: OasisText.micro.copyWith(color: m.soft, fontSize: 10, letterSpacing: 0.8)),
+                  Text(
+                    'AED ${_group(card.walletAed)}',
+                    style: OasisText.number.copyWith(fontSize: 15, color: m.ink, shadows: engraved),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _Progress(value: card.progress, metal: m),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  card.name.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: OasisText.micro.copyWith(color: m.soft, fontSize: 10, letterSpacing: 0.6),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                card.nextLabel.toUpperCase(),
+                style: OasisText.micro.copyWith(color: m.soft, fontSize: 10, letterSpacing: 0.6),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -285,7 +360,7 @@ class _TierName extends StatelessWidget {
   const _TierName({required this.label, required this.metal, required this.shadows});
   final String label;
   final _Metal metal;
-  final List<Shadow>? shadows;
+  final List<Shadow> shadows;
 
   @override
   Widget build(BuildContext context) {
@@ -298,16 +373,16 @@ class _TierName extends StatelessWidget {
         fontWeight: FontWeight.w800,
         letterSpacing: 4.4,
         color: metal.dark ? Colors.white : metal.ink,
-        shadows: shadows,
+        shadows: metal.dark ? null : shadows,
       ),
     );
     if (!metal.dark) return text;
-    // Diamond: an icy rainbow running through the letters.
+    // Diamond: an icy prism running through the letters.
     return ShaderMask(
       blendMode: BlendMode.srcIn,
-      shaderCallback: (b) =>
-          const LinearGradient(colors: [Color(0xFFDDEBFF), Color(0xFFFFFFFF), Color(0xFFE7D8FF), Color(0xFFCFF6F6)])
-              .createShader(b),
+      shaderCallback: (b) => const LinearGradient(
+        colors: [Color(0xFFCFE4FF), Color(0xFFFFFFFF), Color(0xFFE3D2FF), Color(0xFFC6F4F4), Color(0xFFFFFFFF)],
+      ).createShader(b),
       child: text,
     );
   }
@@ -315,7 +390,8 @@ class _TierName extends StatelessWidget {
 
 /// The palm mark, unchanged, in a small black enamel medallion with a bright rim.
 class _Medallion extends StatelessWidget {
-  const _Medallion();
+  const _Medallion({required this.diamond});
+  final bool diamond;
 
   @override
   Widget build(BuildContext context) {
@@ -330,8 +406,11 @@ class _Medallion extends StatelessWidget {
           colors: [Color(0xFF3A3A3A), OasisColors.panel],
           stops: [0, 0.7],
         ),
-        border: Border.all(color: const Color(0x8CFFFFFF), width: 2),
-        boxShadow: const [BoxShadow(color: Color(0x2E000000), spreadRadius: 1.5)],
+        border: Border.all(color: diamond ? const Color(0xB3CFE2FF) : const Color(0x8CFFFFFF), width: 2),
+        boxShadow: const [
+          BoxShadow(color: Color(0x33000000), spreadRadius: 1.5),
+          BoxShadow(color: Color(0x59000000), offset: Offset(0, 3), blurRadius: 6),
+        ],
       ),
       child: const OasisLogoMark(size: 30, onDark: true),
     );
@@ -375,8 +454,8 @@ class _Progress extends StatelessWidget {
   }
 }
 
-/// The metal itself, painted once: polished bands, brushed grain, the iridescence on diamond,
-/// engraved watermarks and a fine double rim.
+/// The metal itself, painted once: polished bands, brushed grain (crystal facets on Diamond),
+/// engraved watermarks, a fine double rim and a bevel.
 class _MetalPainter extends CustomPainter {
   const _MetalPainter(this.m);
   final _Metal m;
@@ -396,25 +475,14 @@ class _MetalPainter extends CustomPainter {
         ]),
     );
     if (m.dark) {
-      canvas.drawRect(
-        rect,
-        Paint()
-          ..blendMode = BlendMode.screen
-          ..shader = ui.Gradient.sweep(
-            Offset(size.width * 0.78, size.height * 0.22),
-            const [Color(0x598CBEFF), Color(0x4DC896FF), Color(0x4D78E6E6), Color(0x66FFFFFF), Color(0x598CBEFF)],
-            null,
-            TileMode.clamp,
-            200 * math.pi / 180,
-            200 * math.pi / 180 + 2 * math.pi,
-          ),
-      );
-    }
-    // Brushed grain: fine near-vertical lines.
-    final grain = Paint()..strokeWidth = 1;
-    for (var x = -size.height * 0.4; x < size.width; x += 3) {
-      grain.color = ((x / 3).round().isEven) ? const Color(0x0FFFFFFF) : const Color(0x09000000);
-      canvas.drawLine(Offset(x, size.height), Offset(x + size.height * 0.36, 0), grain);
+      _facets(canvas, size);
+    } else {
+      // Brushed grain: fine near-vertical lines.
+      final grain = Paint()..strokeWidth = 1;
+      for (var x = -size.height * 0.4; x < size.width; x += 3) {
+        grain.color = ((x / 3).round().isEven) ? const Color(0x0FFFFFFF) : const Color(0x09000000);
+        canvas.drawLine(Offset(x, size.height), Offset(x + size.height * 0.36, 0), grain);
+      }
     }
     _watermarks(canvas, size);
     // A fine double rim, inset like a stamped edge.
@@ -426,33 +494,78 @@ class _MetalPainter extends CustomPainter {
         ..strokeWidth = 1
         ..color = m.dark ? const Color(0x8CBEDCFF) : m.highlight,
     );
-    if (!m.dark) {
-      canvas.drawRRect(
-        inner.deflate(1),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..color = m.engrave.withValues(alpha: 0.22),
-      );
-    }
-    // Lit top edge, shaded bottom edge.
-    final outer = RRect.fromRectAndRadius(rect.deflate(0.5), const Radius.circular(TierCard.radius));
+    canvas.drawRRect(
+      inner.deflate(1),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = m.engrave.withValues(alpha: m.dark ? 0.16 : 0.22),
+    );
+    // Lit top edge, shaded bottom edge: a bevel round the face.
+    final outer = RRect.fromRectAndRadius(rect.deflate(0.75), const Radius.circular(TierCard.radius));
     canvas.drawRRect(
       outer,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
+        ..strokeWidth = 1.5
         ..shader = ui.Gradient.linear(
           rect.topCenter,
           rect.bottomCenter,
-          [m.highlight, const Color(0x00FFFFFF), m.shade.withValues(alpha: 0.5)],
-          [0, 0.5, 1],
+          [
+            m.dark ? const Color(0x99DCEBFF) : const Color(0xE6FFFFFF),
+            const Color(0x00FFFFFF),
+            m.shade.withValues(alpha: 0.6),
+          ],
+          [0, 0.45, 1],
         ),
     );
   }
 
+  /// Diamond: the face cut into crystal facets, each catching a little more or less light.
+  void _facets(Canvas canvas, Size size) {
+    final rnd = math.Random(11);
+    const cols = 9;
+    const rows = 4;
+    final cw = size.width / cols;
+    final rh = size.height / rows;
+    final pts = [
+      for (var y = 0; y <= rows; y++)
+        [
+          for (var x = 0; x <= cols; x++)
+            Offset(
+              x * cw + ((x > 0 && x < cols) ? (rnd.nextDouble() - 0.5) * cw * 0.7 : 0),
+              y * rh + ((y > 0 && y < rows) ? (rnd.nextDouble() - 0.5) * rh * 0.7 : 0),
+            ),
+        ],
+    ];
+    const tints = [Color(0xFFBFD8FF), Color(0xFFE6D6FF), Color(0xFFC8F2F2), Color(0xFFFFFFFF)];
+    final fill = Paint();
+    final edge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.8
+      ..color = const Color(0x2ECFE2FF);
+    for (var y = 0; y < rows; y++) {
+      for (var x = 0; x < cols; x++) {
+        final p00 = pts[y][x], p10 = pts[y][x + 1], p01 = pts[y + 1][x], p11 = pts[y + 1][x + 1];
+        for (final tri in [
+          [p00, p10, p11],
+          [p00, p11, p01],
+        ]) {
+          // Brighter towards the top right, where the light comes from.
+          final c = (tri[0] + tri[1] + tri[2]) / 3;
+          final lit = 0.35 + 0.65 * (c.dx / size.width) * (1 - c.dy / size.height);
+          final alpha = (0.03 + rnd.nextDouble() * 0.11) * (0.5 + lit);
+          fill.color = tints[rnd.nextInt(tints.length)].withValues(alpha: alpha);
+          final path = Path()..addPolygon(tri, true);
+          canvas.drawPath(path, fill);
+          canvas.drawPath(path, edge);
+        }
+      }
+    }
+  }
+
   void _watermarks(Canvas canvas, Size size) {
-    final k = m.dark ? 0.42 : 0.32;
+    final k = m.dark ? 0.5 : 0.32;
     final w = size.width;
     final h = size.height;
     final line = Paint()
@@ -519,32 +632,105 @@ class _MetalPainter extends CustomPainter {
   bool shouldRepaint(_MetalPainter old) => old.m != m;
 }
 
-class _ShinePainter extends CustomPainter {
-  const _ShinePainter(this.t, this.dark);
+/// The living light on the metal, from the loop's value [t]: a soft light that drifts over the
+/// face, glints that twinkle, a shine that sweeps across once a loop, and on Diamond a prism of
+/// colour that turns slowly.
+class _LightPainter extends CustomPainter {
+  const _LightPainter(this.t, this.m);
   final double t;
-  final bool dark;
+  final _Metal m;
+
+  // (x, y, size, phase) of the glints; Diamond gets them all, the metals the first three.
+  static const _glints = [
+    (0.86, 0.18, 7.0, 0.0),
+    (0.18, 0.30, 5.0, 0.4),
+    (0.62, 0.78, 6.0, 0.7),
+    (0.42, 0.14, 4.5, 0.2),
+    (0.94, 0.62, 5.5, 0.55),
+    (0.08, 0.70, 4.0, 0.85),
+    (0.70, 0.36, 3.5, 0.3),
+  ];
 
   @override
   void paint(Canvas canvas, Size size) {
-    final x = -0.4 * size.width + t * 1.7 * size.width;
-    final band = size.width * 0.28;
-    canvas.save();
-    canvas.translate(x, 0);
-    canvas.skew(-0.36, 0);
-    final glint = dark ? const Color(0x8CC8E6FF) : const Color(0x99FFFFFF);
-    canvas.drawRect(
-      Rect.fromLTWH(0, -size.height * 0.2, band, size.height * 1.4),
+    final rect = Offset.zero & size;
+    final a = 2 * math.pi * t;
+    if (m.dark) {
+      // The prism: a ring of soft colour that turns once a loop.
+      canvas.drawRect(
+        rect,
+        Paint()
+          ..blendMode = BlendMode.screen
+          ..shader = ui.Gradient.sweep(
+            Offset(size.width * (0.7 + 0.08 * math.sin(a)), size.height * 0.25),
+            const [
+              Color(0x668CBEFF),
+              Color(0x59C896FF),
+              Color(0x5978E6E6),
+              Color(0x73FFFFFF),
+              Color(0x59FFC8E6),
+              Color(0x668CBEFF),
+            ],
+            null,
+            TileMode.clamp,
+            a,
+            a + 2 * math.pi,
+          ),
+      );
+    }
+    // A soft light drifting over the face in a slow figure of eight.
+    final light = Offset(size.width * (0.5 + 0.38 * math.sin(a)), size.height * (0.35 + 0.25 * math.sin(2 * a)));
+    final r = size.width * 0.55;
+    canvas.drawCircle(
+      light,
+      r,
       Paint()
-        ..shader = ui.Gradient.linear(
-          Offset.zero,
-          Offset(band, 0),
-          [glint.withValues(alpha: 0), glint, glint.withValues(alpha: 0)],
-          [0, 0.5, 1],
-        ),
+        ..blendMode = BlendMode.softLight
+        ..shader = ui.Gradient.radial(light, r, [
+          Colors.white.withValues(alpha: m.dark ? 0.35 : 0.55),
+          Colors.white.withValues(alpha: 0),
+        ]),
     );
-    canvas.restore();
+    // Glints: four-point stars, two slow twinkles each per loop.
+    final count = m.dark ? _glints.length : 3;
+    for (var i = 0; i < count; i++) {
+      final (x, y, s, phase) = _glints[i];
+      final k = math.max(0.0, math.sin(2 * math.pi * (t * 2 + phase)));
+      if (k < 0.05) continue;
+      final c = Offset(size.width * x, size.height * y);
+      final len = s * (0.5 + 0.8 * k);
+      final star = Path()
+        ..moveTo(c.dx, c.dy - len)
+        ..quadraticBezierTo(c.dx, c.dy, c.dx + len, c.dy)
+        ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy + len)
+        ..quadraticBezierTo(c.dx, c.dy, c.dx - len, c.dy)
+        ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy - len);
+      canvas.drawPath(star, Paint()..color = Colors.white.withValues(alpha: 0.85 * k));
+      canvas.drawCircle(c, len * 0.9, Paint()..color = Colors.white.withValues(alpha: 0.18 * k));
+    }
+    // The shine: a bright band that crosses the card in the last third of each loop.
+    final s = ((t - 0.66) / 0.34).clamp(0.0, 1.0);
+    if (s > 0 && s < 1) {
+      final x = -0.4 * size.width + Curves.easeInOut.transform(s) * 1.8 * size.width;
+      final band = size.width * 0.3;
+      canvas.save();
+      canvas.translate(x, 0);
+      canvas.skew(-0.36, 0);
+      final glint = m.dark ? const Color(0x99C8E6FF) : const Color(0xB3FFFFFF);
+      canvas.drawRect(
+        Rect.fromLTWH(0, -size.height * 0.2, band, size.height * 1.4),
+        Paint()
+          ..shader = ui.Gradient.linear(
+            Offset.zero,
+            Offset(band, 0),
+            [glint.withValues(alpha: 0), glint, glint.withValues(alpha: 0)],
+            [0, 0.5, 1],
+          ),
+      );
+      canvas.restore();
+    }
   }
 
   @override
-  bool shouldRepaint(_ShinePainter old) => old.t != t;
+  bool shouldRepaint(_LightPainter old) => old.t != t || old.m != m;
 }

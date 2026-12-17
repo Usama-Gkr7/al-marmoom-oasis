@@ -78,15 +78,27 @@ class GlassStyle {
 
   /// Cards, rows, chips and quick actions (`.glass`, `.card`, `.chip`).
   static GlassStyle get card => OasisColors.isDark ? _cardDark : _cardLight;
+  // Cards sit lifted off the page: a lit top edge, a soft bevel at the foot, a tight contact
+  // shadow and a long key shadow below.
   static const _cardDark = GlassStyle(
-    fill: CssLinear(145, [Color(0xF0231F1B), Color(0xE01A1815)]),
-    border: _darkEdge,
-    shadows: [..._darkInsets, _darkSoft],
+    fill: CssLinear(160, [Color(0xFF2A2621), Color(0xF21C1A17)]),
+    border: Color(0x24FFFFFF),
+    shadows: [
+      CssShadow(Color(0x2EFFFFFF), dy: 1, blur: 1, inset: true),
+      CssShadow(Color(0x40000000), dy: -2, blur: 3, inset: true),
+      CssShadow(Color(0x73000000), dy: 2, blur: 4),
+      CssShadow(Color(0xB3000000), dy: 18, blur: 34, spread: -14),
+    ],
   );
   static const _cardLight = GlassStyle(
-    fill: CssLinear(145, [Color(0x94FFFFFF), Color(0x57FFFFFF)]),
+    fill: CssLinear(160, [Color(0xF7FFFFFF), Color(0xE6FFFBF3)]),
     border: _edge,
-    shadows: [..._glassInsets, _soft],
+    shadows: [
+      CssShadow(_white90, dy: 1, blur: 1, inset: true),
+      CssShadow(Color(0x146B4A12), dy: -2, blur: 3, inset: true),
+      CssShadow(Color(0x1A281E0A), dy: 2, blur: 4),
+      CssShadow(Color(0x4D3C2A0E), dy: 18, blur: 34, spread: -16),
+    ],
   );
 
   /// Floating frosted layers: nav, tabs, bell, points pill (`blur(24px)`).
@@ -212,9 +224,14 @@ class GlassStyle {
     shadows: [..._darkInsets, _darkSoft],
   );
   static const _goldTintLight = GlassStyle(
-    fill: CssLinear(135, [Color(0xEBFFF2CF), Color(0xB3FFE0A6)]),
+    fill: CssLinear(135, [Color(0xFFFFF4D6), Color(0xFFFCE3AE)]),
     border: Color(0x59C58A2A),
-    shadows: [..._glassInsets, _soft],
+    shadows: [
+      CssShadow(_white90, dy: 1, blur: 1, inset: true),
+      CssShadow(Color(0x1F8A5A12), dy: -2, blur: 3, inset: true),
+      CssShadow(Color(0x1F6B4A12), dy: 2, blur: 4),
+      CssShadow(Color(0x597A5212), dy: 18, blur: 34, spread: -16),
+    ],
   );
 
   /// Coral-tinted info banner (`.banner`).
