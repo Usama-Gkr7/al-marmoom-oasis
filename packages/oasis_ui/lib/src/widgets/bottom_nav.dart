@@ -14,8 +14,8 @@ class OasisNavItem {
   final int badge;
 }
 
-/// The champagne dock: a floating white capsule with a gold-foil edge. A champagne pill springs
-/// to the active tab, whose icon turns bronze and shows its label and a gold dot.
+/// The champagne dock: a floating solid champagne capsule with a gold-foil edge. A pearl-white pill
+/// springs to the active tab, whose icon turns bronze and shows its label and a gold dot.
 class OasisBottomNav extends StatelessWidget {
   const OasisBottomNav({super.key, required this.items, required this.index, required this.onTap});
 
@@ -37,17 +37,17 @@ class OasisBottomNav extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [OasisColors.surface, OasisColors.champagneLight],
+            colors: [OasisColors.champagneSolid, OasisColors.champagneDeep],
           ),
           boxShadow: const [
-            BoxShadow(color: Color(0x38000000), offset: Offset(0, 14), blurRadius: 30, spreadRadius: -12),
+            BoxShadow(color: Color(0x667A4E0E), offset: Offset(0, 14), blurRadius: 30, spreadRadius: -12),
           ],
         ),
         child: SizedBox(
           height: _height,
           child: Stack(
             children: [
-              // The champagne pill under the active tab, springing from tab to tab.
+              // The white pill under the active tab, springing from tab to tab.
               AnimatedAlign(
                 duration: const Duration(milliseconds: 550),
                 curve: OasisMotion.spring,
@@ -59,9 +59,13 @@ class OasisBottomNav extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        gradient: OasisGradients.champagne,
+                        gradient: const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [OasisColors.surface, OasisColors.champagneLight],
+                        ),
                         borderRadius: BorderRadius.circular(_radius - 7),
-                        border: Border.all(color: OasisColors.goldMid.withValues(alpha: 0.35)),
+                        boxShadow: const [BoxShadow(color: Color(0x2E7A4E0E), offset: Offset(0, 4), blurRadius: 10)],
                       ),
                     ),
                   ),
@@ -138,7 +142,7 @@ class _DockButton extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: OasisColors.coral,
                             borderRadius: BorderRadius.circular(OasisRadius.pill),
-                            border: Border.all(color: OasisColors.surface, width: 1.5),
+                            border: Border.all(color: OasisColors.champagneSolid, width: 1.5),
                           ),
                           child: Text(
                             '${item.badge}',

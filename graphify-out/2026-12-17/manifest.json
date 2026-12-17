@@ -348,9 +348,9 @@
     "semantic_hash": ""
   },
   "packages/oasis_ui/lib/src/theme/tokens.dart": {
-    "mtime": 1797494226.7797577,
-    "seen": 1797494407.7648745,
-    "ast_hash": "48540fc40009d2c4d0b536112bd12d23",
+    "mtime": 1797494745.9376652,
+    "seen": 1797494893.373023,
+    "ast_hash": "0e4f730b0a389efd804f962122eb1f47",
     "semantic_hash": ""
   },
   "packages/oasis_ui/lib/src/theme/typography.dart": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "packages/oasis_ui/lib/src/widgets/bottom_nav.dart": {
-    "mtime": 1797494226.7917576,
-    "seen": 1797494407.7648778,
-    "ast_hash": "6e320f8179a5495bd56b0573812de7fd",
+    "mtime": 1797494745.9373806,
+    "seen": 1797494893.373027,
+    "ast_hash": "dca33fb77d51400efeb898d193e8d2bd",
     "semantic_hash": ""
   },
   "packages/oasis_ui/lib/src/widgets/brand.dart": {
