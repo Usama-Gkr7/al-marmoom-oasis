@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/tokens.dart';
 import '../theme/typography.dart';
 import 'buttons.dart';
+import 'desert_scene.dart';
 import 'icons.dart';
 
 /// Shown when a list has nothing yet.
@@ -14,8 +15,11 @@ class EmptyState extends StatelessWidget {
     required this.message,
     this.actionLabel,
     this.onAction,
+    this.scene = false,
   });
 
+  /// Show a small living desert scene (a camel wandering past) instead of the icon tile.
+  final bool scene;
   final IconData icon;
   final String title;
   final String message;
@@ -28,12 +32,18 @@ class EmptyState extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 8),
       child: Column(
         children: [
-          Container(
-            width: 76,
-            height: 76,
-            decoration: BoxDecoration(gradient: OasisGradients.goldTint, borderRadius: BorderRadius.circular(24)),
-            child: BrandIcon(icon, size: 34, color: OasisColors.gold),
-          ),
+          if (scene)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(OasisRadius.card),
+              child: const SizedBox(height: 150, child: DesertScene(cast: DesertSceneCast.quiet, rise: false)),
+            )
+          else
+            Container(
+              width: 76,
+              height: 76,
+              decoration: BoxDecoration(gradient: OasisGradients.goldTint, borderRadius: BorderRadius.circular(24)),
+              child: BrandIcon(icon, size: 34, color: OasisColors.gold),
+            ),
           const SizedBox(height: 16),
           Text(title, style: OasisText.h2, textAlign: TextAlign.center),
           const SizedBox(height: 6),

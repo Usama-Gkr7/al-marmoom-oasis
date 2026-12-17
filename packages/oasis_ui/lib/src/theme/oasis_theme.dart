@@ -75,20 +75,24 @@ class OasisPageTransitions extends PageTransitionsBuilder {
     final page = route.isFirst || !route.popGestureEnabled || Theme.of(context).platform != TargetPlatform.iOS
         ? child
         : _EdgeSwipeBack(route: route, child: child);
-    return AnimatedBuilder(
-      animation: Listenable.merge([a, out]),
-      child: page,
-      builder: (context, child) {
-        final inT = 1 - a.value;
-        final outT = out.value;
-        return Opacity(
-          opacity: (a.value * (1 - outT * 0.6)).clamp(0.0, 1.0),
-          child: Transform.translate(
-            offset: Offset(40 * inT - 40 * outT, 0),
-            child: Transform.scale(scale: 1 - 0.02 * inT - 0.02 * outT, child: child),
-          ),
-        );
-      },
+    // Fades are composited (no full repaint per frame); the page itself is cached in a repaint boundary.
+    return FadeTransition(
+      opacity: a,
+      child: FadeTransition(
+        opacity: Tween(begin: 1.0, end: 0.4).animate(out),
+        child: AnimatedBuilder(
+          animation: Listenable.merge([a, out]),
+          child: RepaintBoundary(child: page),
+          builder: (context, child) {
+            final inT = 1 - a.value;
+            final outT = out.value;
+            return Transform.translate(
+              offset: Offset(40 * inT - 40 * outT, 0),
+              child: Transform.scale(scale: 1 - 0.02 * inT - 0.02 * outT, child: child),
+            );
+          },
+        ),
+      ),
     );
   }
 }

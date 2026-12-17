@@ -9,24 +9,43 @@ import '../theme/tokens.dart';
 /// system "reduce motion" setting and stops animating when it is on.
 bool _still(BuildContext context) => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
-/// A repeating controller that only ticks while motion is allowed.
-mixin _Looping<T extends StatefulWidget> on State<T>, SingleTickerProviderStateMixin<T> {
+/// True while the user is scrolling or dragging. Ambient loops (glow drift, sheens, shimmers)
+/// hold still meanwhile, so scrolling gets the whole frame budget; they carry on when it ends.
+abstract final class OasisAmbient {
+  static final paused = ValueNotifier<bool>(false);
+}
+
+/// A repeating controller for ambient motion: it ticks only while motion is allowed and nothing is scrolling.
+mixin AmbientLoop<T extends StatefulWidget> on State<T>, SingleTickerProviderStateMixin<T> {
   late final AnimationController loop = AnimationController(vsync: this, duration: loopDuration);
   Duration get loopDuration;
   bool get reverse => false;
+  bool _reduceMotion = false;
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_still(context)) {
-      loop.stop();
+  void _sync() {
+    if (_reduceMotion || OasisAmbient.paused.value) {
+      loop.stop(canceled: false);
     } else if (!loop.isAnimating) {
       loop.repeat(reverse: reverse);
     }
   }
 
   @override
+  void initState() {
+    super.initState();
+    OasisAmbient.paused.addListener(_sync);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = _still(context);
+    _sync();
+  }
+
+  @override
   void dispose() {
+    OasisAmbient.paused.removeListener(_sync);
     loop.dispose();
     super.dispose();
   }
@@ -42,7 +61,9 @@ class OasisBackdrop extends StatefulWidget {
   State<OasisBackdrop> createState() => _OasisBackdropState();
 }
 
-class _OasisBackdropState extends State<OasisBackdrop> with SingleTickerProviderStateMixin, _Looping {
+class _OasisBackdropState extends State<OasisBackdrop> with SingleTickerProviderStateMixin, AmbientLoop {
+  int _scrolling = 0;
+
   @override
   Duration get loopDuration => const Duration(seconds: 16);
   @override
@@ -55,13 +76,34 @@ class _OasisBackdropState extends State<OasisBackdrop> with SingleTickerProvider
       child: Stack(
         fit: StackFit.expand,
         children: [
+          // The glow is painted once and cached; each frame only moves the cached layer, which is cheap.
+          AnimatedBuilder(
+            animation: loop,
+            child: const RepaintBoundary(child: CustomPaint(painter: _GlowPainter())),
+            builder: (context, child) {
+              final t = Curves.easeInOut.transform(loop.value);
+              final size = MediaQuery.sizeOf(context);
+              return Transform(
+                alignment: Alignment.center,
+                transform: Matrix4.identity()
+                  ..translateByDouble(size.width * 1.4 * 0.04 * t, size.height * 1.4 * 0.03 * t, 0, 1)
+                  ..rotateZ(4 * math.pi / 180 * t),
+                child: child,
+              );
+            },
+          ),
           RepaintBoundary(
-            child: AnimatedBuilder(
-              animation: loop,
-              builder: (_, _) => CustomPaint(painter: _GlowPainter(Curves.easeInOut.transform(loop.value))),
+            child: NotificationListener<ScrollNotification>(
+              onNotification: (n) {
+                // Counted, because a carousel can start and stop inside a page that is still scrolling.
+                if (n is ScrollStartNotification) _scrolling++;
+                if (n is ScrollEndNotification) _scrolling = math.max(0, _scrolling - 1);
+                OasisAmbient.paused.value = _scrolling > 0;
+                return false;
+              },
+              child: widget.child,
             ),
           ),
-          widget.child,
         ],
       ),
     );
@@ -69,8 +111,7 @@ class _OasisBackdropState extends State<OasisBackdrop> with SingleTickerProvider
 }
 
 class _GlowPainter extends CustomPainter {
-  _GlowPainter(this.t);
-  final double t;
+  const _GlowPainter();
 
   // (rx%, ry%, cx%, cy%, colour) from the prototype's final `.app::before`.
   static const _lights = [
@@ -87,10 +128,7 @@ class _GlowPainter extends CustomPainter {
     final w = size.width * 1.4;
     final h = size.height * 1.4;
     canvas.save();
-    canvas.translate(size.width / 2, size.height / 2);
-    canvas.translate(w * 0.04 * t, h * 0.03 * t);
-    canvas.rotate(4 * math.pi / 180 * t);
-    canvas.translate(-w / 2, -h / 2);
+    canvas.translate(size.width / 2 - w / 2, size.height / 2 - h / 2);
     for (final (rx, ry, cx, cy, color) in _lights) {
       canvas.save();
       canvas.translate(w * cx, h * cy);
@@ -106,7 +144,7 @@ class _GlowPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_GlowPainter old) => old.t != t;
+  bool shouldRepaint(_GlowPainter old) => false;
 }
 
 /// Content rises into place (`inU`): fades in and moves up 30 px. [index] staggers
@@ -154,12 +192,12 @@ class _EntryRiseState extends State<EntryRise> with SingleTickerProviderStateMix
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _a,
-      child: widget.child,
-      builder: (_, child) => Opacity(
-        opacity: _a.value,
-        child: Transform.translate(offset: Offset(0, widget.distance * (1 - _a.value)), child: child),
+    return FadeTransition(
+      opacity: _a,
+      child: AnimatedBuilder(
+        animation: _a,
+        child: widget.child,
+        builder: (_, child) => Transform.translate(offset: Offset(0, widget.distance * (1 - _a.value)), child: child),
       ),
     );
   }
@@ -190,7 +228,7 @@ class Sheen extends StatefulWidget {
   State<Sheen> createState() => _SheenState();
 }
 
-class _SheenState extends State<Sheen> with SingleTickerProviderStateMixin, _Looping {
+class _SheenState extends State<Sheen> with SingleTickerProviderStateMixin, AmbientLoop {
   @override
   Duration get loopDuration => widget.period;
 
@@ -198,19 +236,21 @@ class _SheenState extends State<Sheen> with SingleTickerProviderStateMixin, _Loo
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        widget.child,
+        RepaintBoundary(child: widget.child),
         Positioned.fill(
           child: IgnorePointer(
-            child: ClipRRect(
-              borderRadius: widget.borderRadius ?? BorderRadius.zero,
-              child: AnimatedBuilder(
-                animation: loop,
-                builder: (_, _) {
-                  final p = (loop.value / widget.travelFraction).clamp(0.0, 1.0);
-                  return CustomPaint(
-                    painter: _SheenPainter(Curves.easeInOut.transform(p), widget.opacity, widget.color),
-                  );
-                },
+            child: RepaintBoundary(
+              child: ClipRRect(
+                borderRadius: widget.borderRadius ?? BorderRadius.zero,
+                child: AnimatedBuilder(
+                  animation: loop,
+                  builder: (_, _) {
+                    final p = (loop.value / widget.travelFraction).clamp(0.0, 1.0);
+                    return CustomPaint(
+                      painter: _SheenPainter(Curves.easeInOut.transform(p), widget.opacity, widget.color),
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -272,7 +312,7 @@ class ShineText extends StatefulWidget {
   State<ShineText> createState() => _ShineTextState();
 }
 
-class _ShineTextState extends State<ShineText> with SingleTickerProviderStateMixin, _Looping {
+class _ShineTextState extends State<ShineText> with SingleTickerProviderStateMixin, AmbientLoop {
   @override
   Duration get loopDuration => widget.period;
 
@@ -285,20 +325,22 @@ class _ShineTextState extends State<ShineText> with SingleTickerProviderStateMix
       textAlign: widget.textAlign,
       style: widget.style.copyWith(color: Colors.white),
     );
-    return AnimatedBuilder(
-      animation: loop,
-      child: text,
-      builder: (_, child) => ShaderMask(
-        blendMode: BlendMode.srcIn,
-        shaderCallback: (r) {
-          final period = r.width * 2;
-          final shift = period * loop.value;
-          final cs = [...widget.colors, widget.colors.first];
-          return ui.Gradient.linear(Offset(r.left + shift, 0), Offset(r.left + shift + period, 0), cs, [
-            for (var i = 0; i < cs.length; i++) i / (cs.length - 1),
-          ], TileMode.repeated);
-        },
-        child: child,
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: loop,
+        child: text,
+        builder: (_, child) => ShaderMask(
+          blendMode: BlendMode.srcIn,
+          shaderCallback: (r) {
+            final period = r.width * 2;
+            final shift = period * loop.value;
+            final cs = [...widget.colors, widget.colors.first];
+            return ui.Gradient.linear(Offset(r.left + shift, 0), Offset(r.left + shift + period, 0), cs, [
+              for (var i = 0; i < cs.length; i++) i / (cs.length - 1),
+            ], TileMode.repeated);
+          },
+          child: child,
+        ),
       ),
     );
   }
@@ -315,40 +357,34 @@ class GlowBorder extends StatefulWidget {
   State<GlowBorder> createState() => _GlowBorderState();
 }
 
-class _GlowBorderState extends State<GlowBorder> with SingleTickerProviderStateMixin, _Looping {
+class _GlowBorderState extends State<GlowBorder> with SingleTickerProviderStateMixin, AmbientLoop {
   @override
   Duration get loopDuration => const Duration(seconds: 6);
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: loop,
-      child: widget.child,
-      builder: (_, child) =>
-          CustomPaint(painter: _GlowBorderPainter(loop.value, widget.radius, widget.fill), child: child),
+    // Lift shadow and white fill are static; only the thin rainbow edge repaints each frame.
+    return CustomPaint(
+      painter: _GlowLiftPainter(widget.radius, widget.fill),
+      child: RepaintBoundary(
+        child: CustomPaint(
+          foregroundPainter: _GlowBorderPainter(loop, widget.radius),
+          child: RepaintBoundary(child: widget.child),
+        ),
+      ),
     );
   }
 }
 
-class _GlowBorderPainter extends CustomPainter {
-  _GlowBorderPainter(this.t, this.radius, this.fill);
-  final double t;
+class _GlowLiftPainter extends CustomPainter {
+  const _GlowLiftPainter(this.radius, this.fill);
   final double radius;
   final Color fill;
-
-  static const _colors = [
-    Color(0xFF3A3A3A),
-    Color(0xFFF2C25F),
-    Color(0xFFFF8A6B),
-    Color(0xFFA993FF),
-    Color(0xFF3A3A3A),
-  ];
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     final rr = RRect.fromRectAndRadius(rect, Radius.circular(radius));
-    // Soft lift under the card, kept outside it.
     canvas.save();
     canvas.clipPath(
       Path()
@@ -363,14 +399,38 @@ class _GlowBorderPainter extends CustomPainter {
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18),
     );
     canvas.restore();
+    canvas.drawRRect(rr, Paint()..color = fill);
+  }
+
+  @override
+  bool shouldRepaint(_GlowLiftPainter old) => old.radius != radius || old.fill != fill;
+}
+
+class _GlowBorderPainter extends CustomPainter {
+  _GlowBorderPainter(this.t, this.radius) : super(repaint: t);
+  final Animation<double> t;
+  final double radius;
+
+  static const _colors = [
+    Color(0xFF3A3A3A),
+    Color(0xFFF2C25F),
+    Color(0xFFFF8A6B),
+    Color(0xFFA993FF),
+    Color(0xFF3A3A3A),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rr = RRect.fromRectAndRadius((Offset.zero & size).deflate(0.5), Radius.circular(radius));
     final period = size.width * 3;
-    final shift = -period * 2 * t;
+    final start = Offset(-period * 2 * t.value, 0);
     final a = 120 * math.pi / 180;
     final dir = Offset(math.sin(a), -math.cos(a));
-    final start = Offset(shift, 0);
     canvas.drawRRect(
       rr,
       Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
         ..shader = ui.Gradient.linear(start, start + dir * period, _colors, const [
           0,
           0.25,
@@ -379,11 +439,10 @@ class _GlowBorderPainter extends CustomPainter {
           1,
         ], TileMode.repeated),
     );
-    canvas.drawRRect(rr.deflate(1), Paint()..color = fill);
   }
 
   @override
-  bool shouldRepaint(_GlowBorderPainter old) => old.t != t || old.fill != fill;
+  bool shouldRepaint(_GlowBorderPainter old) => old.t != t || old.radius != radius;
 }
 
 /// Coin flip every few seconds (`coinspin`): still for 70% of the loop, then a half turn and back.
@@ -396,28 +455,30 @@ class CoinSpin extends StatefulWidget {
   State<CoinSpin> createState() => _CoinSpinState();
 }
 
-class _CoinSpinState extends State<CoinSpin> with SingleTickerProviderStateMixin, _Looping {
+class _CoinSpinState extends State<CoinSpin> with SingleTickerProviderStateMixin, AmbientLoop {
   @override
   Duration get loopDuration => widget.period;
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: loop,
-      child: widget.child,
-      builder: (_, child) {
-        final v = loop.value;
-        double turn = 0;
-        if (v > 0.7 && v <= 0.85) turn = Curves.easeInOut.transform((v - 0.7) / 0.15);
-        if (v > 0.85) turn = 1 - Curves.easeInOut.transform((v - 0.85) / 0.15);
-        return Transform(
-          alignment: Alignment.center,
-          transform: Matrix4.identity()
-            ..setEntry(3, 2, 0.002)
-            ..rotateY(math.pi * turn),
-          child: child,
-        );
-      },
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: loop,
+        child: RepaintBoundary(child: widget.child),
+        builder: (_, child) {
+          final v = loop.value;
+          double turn = 0;
+          if (v > 0.7 && v <= 0.85) turn = Curves.easeInOut.transform((v - 0.7) / 0.15);
+          if (v > 0.85) turn = 1 - Curves.easeInOut.transform((v - 0.85) / 0.15);
+          return Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.002)
+              ..rotateY(math.pi * turn),
+            child: child,
+          );
+        },
+      ),
     );
   }
 }
@@ -432,7 +493,7 @@ class KenBurns extends StatefulWidget {
   State<KenBurns> createState() => _KenBurnsState();
 }
 
-class _KenBurnsState extends State<KenBurns> with SingleTickerProviderStateMixin, _Looping {
+class _KenBurnsState extends State<KenBurns> with SingleTickerProviderStateMixin, AmbientLoop {
   @override
   Duration get loopDuration => widget.period;
   @override
@@ -440,19 +501,21 @@ class _KenBurnsState extends State<KenBurns> with SingleTickerProviderStateMixin
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: loop,
-      child: widget.child,
-      builder: (_, child) {
-        final v = Curves.easeInOut.transform(loop.value);
-        return Transform(
-          alignment: Alignment.center,
-          transform: Matrix4.identity()
-            ..translateByDouble(-6 * v, 0, 0, 1)
-            ..scaleByDouble(1 + 0.1 * v, 1 + 0.1 * v, 1, 1),
-          child: child,
-        );
-      },
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: loop,
+        child: RepaintBoundary(child: widget.child),
+        builder: (_, child) {
+          final v = Curves.easeInOut.transform(loop.value);
+          return Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..translateByDouble(-6 * v, 0, 0, 1)
+              ..scaleByDouble(1 + 0.1 * v, 1 + 0.1 * v, 1, 1),
+            child: child,
+          );
+        },
+      ),
     );
   }
 }
@@ -468,33 +531,35 @@ class PulseDot extends StatefulWidget {
   State<PulseDot> createState() => _PulseDotState();
 }
 
-class _PulseDotState extends State<PulseDot> with SingleTickerProviderStateMixin, _Looping {
+class _PulseDotState extends State<PulseDot> with SingleTickerProviderStateMixin, AmbientLoop {
   @override
   Duration get loopDuration => const Duration(milliseconds: 1400);
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: loop,
-      builder: (_, _) {
-        final v = loop.value;
-        return SizedBox(
-          width: widget.size,
-          height: widget.size,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: widget.color,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: widget.ring.withValues(alpha: widget.ring.a * (1 - v)),
-                  spreadRadius: 10 * v,
-                ),
-              ],
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: loop,
+        builder: (_, _) {
+          final v = loop.value;
+          return SizedBox(
+            width: widget.size,
+            height: widget.size,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: widget.color,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: widget.ring.withValues(alpha: widget.ring.a * (1 - v)),
+                    spreadRadius: 10 * v,
+                  ),
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
@@ -510,17 +575,19 @@ class Bob extends StatefulWidget {
   State<Bob> createState() => _BobState();
 }
 
-class _BobState extends State<Bob> with SingleTickerProviderStateMixin, _Looping {
+class _BobState extends State<Bob> with SingleTickerProviderStateMixin, AmbientLoop {
   @override
   Duration get loopDuration => widget.period;
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: loop,
-      child: widget.child,
-      builder: (_, child) =>
-          Transform.translate(offset: Offset(0, -widget.distance * math.sin(loop.value * math.pi)), child: child),
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: loop,
+        child: RepaintBoundary(child: widget.child),
+        builder: (_, child) =>
+            Transform.translate(offset: Offset(0, -widget.distance * math.sin(loop.value * math.pi)), child: child),
+      ),
     );
   }
 }
@@ -595,7 +662,7 @@ class Spin extends StatefulWidget {
   State<Spin> createState() => _SpinState();
 }
 
-class _SpinState extends State<Spin> with SingleTickerProviderStateMixin, _Looping {
+class _SpinState extends State<Spin> with SingleTickerProviderStateMixin, AmbientLoop {
   @override
   Duration get loopDuration => widget.period;
 

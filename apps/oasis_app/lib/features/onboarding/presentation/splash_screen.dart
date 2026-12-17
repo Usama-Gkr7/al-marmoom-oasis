@@ -5,7 +5,7 @@ import 'package:oasis_ui/oasis_ui.dart';
 
 import '../../../core/providers/session.dart';
 
-/// Animated splash: sun rises, dunes slide in, logo appears, then routes on.
+/// Animated splash: the desert scene comes to life, the logo appears, then the app routes on.
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
@@ -50,41 +50,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
       backgroundColor: const Color(0xFFFBF3E6),
       body: Stack(
         children: [
-          AnimatedBuilder(
-            animation: _c,
-            builder: (context, _) => Positioned(
-              left: size.width / 2 - 90,
-              top: size.height * (0.62 - 0.12 * _seg(0, 0.5).value),
-              child: Container(
-                width: 180,
-                height: 180,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [Color(0xFFFFD9A0), Color(0xFFF4A36B), Color(0x00F4A36B)],
-                    stops: [0, 0.6, 1],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          for (final (i, color, height) in [
-            (0, const Color(0xFFF1D9AE), 0.42),
-            (1, const Color(0xFFE9C48F), 0.33),
-            (2, const Color(0xFFDCAE72), 0.24),
-          ])
-            AnimatedBuilder(
-              animation: _c,
-              builder: (context, _) => Positioned(
-                left: 0,
-                right: 0,
-                bottom: -size.height * 0.2 * (1 - _seg(0.05 * i, 0.45 + 0.05 * i).value),
-                height: size.height * height,
-                child: CustomPaint(painter: _DunePainter(color, i)),
-              ),
-            ),
+          // Sun rises, dunes slide up, the caravan walks in and the falcon glides over.
+          const Positioned.fill(child: DesertScene()),
           Align(
-            alignment: const Alignment(0, -0.28),
+            alignment: const Alignment(0, -0.74),
             child: FadeTransition(
               opacity: _seg(0.3, 0.6),
               child: SlideTransition(
@@ -119,25 +88,4 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
       ),
     );
   }
-}
-
-class _DunePainter extends CustomPainter {
-  _DunePainter(this.color, this.seed);
-  final Color color;
-  final int seed;
-
-  @override
-  void paint(Canvas canvas, Size s) {
-    final p = Path()
-      ..moveTo(0, s.height * 0.25)
-      ..quadraticBezierTo(s.width * (0.25 + seed * 0.05), -s.height * 0.05, s.width * 0.5, s.height * 0.2)
-      ..quadraticBezierTo(s.width * 0.78, s.height * 0.4, s.width, s.height * 0.12)
-      ..lineTo(s.width, s.height)
-      ..lineTo(0, s.height)
-      ..close();
-    canvas.drawPath(p, Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(_DunePainter old) => false;
 }

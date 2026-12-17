@@ -353,7 +353,7 @@ class _PopularGrid extends ConsumerWidget {
     return menu.when(
       loading: () => const LoadingView(),
       error: (e, _) => ErrorView(message: friendlyMessage(e), onRetry: () => ref.invalidate(menuProvider)),
-      data: (items) => ItemGrid(items: items.take(4).toList(), soldOut: sold, maxColumns: 2),
+      data: (items) => ItemGrid(items: items.take(4).toList(), soldOut: sold, maxColumns: 2, heroScope: 'home'),
     );
   }
 }

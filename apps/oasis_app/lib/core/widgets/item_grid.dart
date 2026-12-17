@@ -10,7 +10,10 @@ import 'fly_to_cart.dart';
 
 /// Grid of menu item cards with add-to-cart: two columns on phones, as many as fit on bigger screens.
 class ItemGrid extends ConsumerWidget {
-  const ItemGrid({super.key, required this.items, required this.soldOut, this.maxColumns = 8});
+  const ItemGrid({super.key, required this.items, required this.soldOut, this.maxColumns = 8, this.heroScope = 'grid'});
+
+  /// Keeps photo-flight tags unique when two grids show the same dish (Home and Explore).
+  final String heroScope;
   final List<MenuItem> items;
 
   /// Caps the column count, e.g. Home's two-by-two dish preview.
@@ -38,7 +41,8 @@ class ItemGrid extends ConsumerWidget {
             builder: (cardContext) => ItemCard(
               item: item,
               soldOut: out,
-              onOpen: () => showItemSheet(context, item, soldOut: out),
+              heroTag: '$heroScope/${item.id}',
+              onOpen: () => showItemSheet(context, item, soldOut: out, heroTag: '$heroScope/${item.id}'),
               onAdd: () {
                 final box = cardContext.findRenderObject() as RenderBox?;
                 final from = box?.localToGlobal(box.size.bottomRight(const Offset(-28, -28)));

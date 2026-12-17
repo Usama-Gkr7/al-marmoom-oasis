@@ -51,6 +51,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
           ErrorView(message: friendlyMessage(async.error!), onRetry: () => ref.invalidate(ordersProvider))
         else if (list.isEmpty)
           EmptyState(
+            scene: true,
             icon: Icons.receipt_long_outlined,
             title: _tab == 0 ? 'Nothing in progress' : 'No past orders yet',
             message: 'Paid orders and ride tickets show up here.',

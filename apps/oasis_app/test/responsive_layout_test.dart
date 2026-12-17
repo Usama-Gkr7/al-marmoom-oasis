@@ -27,10 +27,26 @@ Future<void> _pumpSignedIn(WidgetTester t, Size size) async {
 }
 
 void main() {
-  testWidgets('phones get the bottom nav', (t) async {
+  testWidgets('phones get the bottom nav; a dish photo flies into its sheet, which swipes away', (t) async {
     await _pumpSignedIn(t, const Size(390, 844));
     expect(find.byType(OasisBottomNav), findsOneWidget);
     expect(find.byType(OasisSideNav), findsNothing);
+
+    await t.tap(find.descendant(of: find.byType(OasisBottomNav), matching: find.bySemanticsLabel('Explore')));
+    await _settle(t);
+    // Tap the photo itself; the cart bar floats over the card's name on a phone.
+    await t.tap(find.byWidgetPredicate((w) => w is Hero && w.tag == 'grid/visit'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 120));
+    // Mid-flight the photo travels in the overlay between the grid and the sheet.
+    expect(find.byWidgetPredicate((w) => w is Hero && w.tag == 'grid/visit'), findsNWidgets(2));
+    await _settle(t);
+    final add = find.textContaining('Add to order');
+    expect(add, findsOneWidget);
+
+    await t.drag(find.text('Quantity'), const Offset(0, 300));
+    await _settle(t);
+    expect(find.textContaining('Add to order'), findsNothing);
   });
 
   testWidgets('tablets get the side menu, split Home and a centred item card', (t) async {

@@ -3,11 +3,21 @@ import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
 import 'catalog_image.dart';
+import 'photo_hero.dart';
 
 /// Menu item card for grids: photo, name, unit, price and quick add.
 class ItemCard extends StatelessWidget {
-  const ItemCard({super.key, required this.item, required this.soldOut, required this.onOpen, required this.onAdd});
+  const ItemCard({
+    super.key,
+    required this.item,
+    required this.soldOut,
+    required this.onOpen,
+    required this.onAdd,
+    this.heroTag,
+  });
 
+  /// Lets the photo fly into the detail sheet.
+  final Object? heroTag;
   final MenuItem item;
   final bool soldOut;
   final VoidCallback onOpen;
@@ -25,20 +35,21 @@ class ItemCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    CatalogImage(art: item.art, photo: item.photo),
-                    if (soldOut)
-                      const Positioned(
-                        left: 8,
-                        top: 8,
-                        child: StatusPill(label: 'Sold out', tone: StatusTone.dark),
-                      ),
-                  ],
-                ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  PhotoHero(
+                    tag: heroTag,
+                    radius: 16,
+                    child: CatalogImage(art: item.art, photo: item.photo),
+                  ),
+                  if (soldOut)
+                    const Positioned(
+                      left: 8,
+                      top: 8,
+                      child: StatusPill(label: 'Sold out', tone: StatusTone.dark),
+                    ),
+                ],
               ),
             ),
             Padding(
@@ -73,8 +84,10 @@ class ItemCard extends StatelessWidget {
 
 /// Wide row for rides, tours and henna.
 class ActivityTile extends StatelessWidget {
-  const ActivityTile({super.key, required this.activity, required this.onTap});
+  const ActivityTile({super.key, required this.activity, required this.onTap, this.heroTag});
 
+  /// Lets the photo fly into the detail sheet.
+  final Object? heroTag;
   final Activity activity;
   final VoidCallback onTap;
 
@@ -91,11 +104,12 @@ class ActivityTile extends StatelessWidget {
         padding: const EdgeInsets.all(8),
         child: Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: SizedBox(
-                width: 108,
-                height: 92,
+            SizedBox(
+              width: 108,
+              height: 92,
+              child: PhotoHero(
+                tag: heroTag,
+                radius: 16,
                 child: CatalogImage(art: activity.art, photo: activity.photo),
               ),
             ),

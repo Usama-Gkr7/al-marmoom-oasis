@@ -61,39 +61,51 @@ class _OrderPlacedScreenState extends ConsumerState<OrderPlacedScreen> with Sing
           ],
         ),
         const SizedBox(height: 10),
-        SizedBox(
-          height: 230,
-          child: AnimatedBuilder(
-            animation: _burst,
-            builder: (context, _) => CustomPaint(
-              painter: _BurstPainter(_burst.value),
-              child: Center(
-                child: Transform.scale(
-                  scale: Curves.elasticOut.transform((_burst.value * 1.4).clamp(0, 1)) * 0.3 + 0.7,
-                  child: Container(
-                    width: 150,
-                    height: 150,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: OasisColors.surface,
-                      boxShadow: OasisShadows.hero,
-                      border: Border.all(color: OasisColors.goldMid, width: 3),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text('You earned', style: OasisText.caption.copyWith(fontSize: 12)),
-                        CountUpText(
-                          value: (earned * _burst.value).round(),
-                          format: (v) => '+$v',
-                          style: OasisText.display.copyWith(color: OasisColors.goldTextOnTint),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(OasisRadius.hero),
+          child: SizedBox(
+            height: 260,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                const DesertScene(cast: DesertSceneCast.flight, rise: false),
+                Celebration(
+                  delay: const Duration(milliseconds: 250),
+                  child: AnimatedBuilder(
+                    animation: _burst,
+                    builder: (context, _) => CustomPaint(
+                      painter: _BurstPainter(_burst.value),
+                      child: Center(
+                        child: Transform.scale(
+                          scale: Curves.elasticOut.transform((_burst.value * 1.4).clamp(0, 1)) * 0.3 + 0.7,
+                          child: Container(
+                            width: 150,
+                            height: 150,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: OasisColors.surface,
+                              boxShadow: OasisShadows.hero,
+                              border: Border.all(color: OasisColors.goldMid, width: 3),
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text('You earned', style: OasisText.caption.copyWith(fontSize: 12)),
+                                CountUpText(
+                                  value: (earned * _burst.value).round(),
+                                  format: (v) => '+$v',
+                                  style: OasisText.display.copyWith(color: OasisColors.goldTextOnTint),
+                                ),
+                                Text('loyalty points', style: OasisText.caption.copyWith(fontSize: 12)),
+                              ],
+                            ),
+                          ),
                         ),
-                        Text('loyalty points', style: OasisText.caption.copyWith(fontSize: 12)),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
           ),
         ),

@@ -57,6 +57,7 @@ class _ReviewOrderScreenState extends ConsumerState<ReviewOrderScreen> {
         showBack: true,
         children: [
           EmptyState(
+            scene: true,
             icon: Icons.shopping_bag_outlined,
             title: 'Your order is empty',
             message: 'Pick dishes or rides to get started.',

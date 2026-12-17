@@ -215,7 +215,14 @@ class _TabBody extends ConsumerWidget {
             else
               AdaptiveColumns(
                 maxColumns: 2,
-                children: [for (final a in list) ActivityTile(activity: a, onTap: () => showActivitySheet(context, a))],
+                children: [
+                  for (final a in list)
+                    ActivityTile(
+                      activity: a,
+                      heroTag: 'act/${a.id}',
+                      onTap: () => showActivitySheet(context, a, heroTag: 'act/${a.id}'),
+                    ),
+                ],
               ),
             if (henna)
               GlassCard(

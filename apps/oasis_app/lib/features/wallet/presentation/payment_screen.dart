@@ -39,6 +39,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         message: 'Your wallet is ready to use',
         icon: Icons.account_balance_wallet_outlined,
       );
+      showCelebration(context);
       // After the first top-up the guest goes straight to Explore, as in the prototype.
       context.go(firstTopUp ? '/explore' : '/home');
     } catch (e) {

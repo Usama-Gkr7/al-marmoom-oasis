@@ -19,21 +19,37 @@ class WalletReadyScreen extends ConsumerWidget {
       children: [
         const StepProgress(value: 1),
         const SizedBox(height: 20),
-        Center(
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0.4, end: 1),
-            duration: const Duration(milliseconds: 700),
-            curve: OasisMotion.spring,
-            builder: (context, s, child) => Transform.scale(scale: s, child: child),
-            child: Container(
-              width: 96,
-              height: 96,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: OasisGradients.gold,
-                boxShadow: OasisShadows.hero,
-              ),
-              child: const BrandIcon(Icons.check_rounded, size: 52, color: OasisColors.onGold),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(OasisRadius.hero),
+          child: SizedBox(
+            height: 220,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                const DesertScene(),
+                Celebration(
+                  delay: const Duration(milliseconds: 900),
+                  child: Align(
+                    alignment: const Alignment(0, -0.35),
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0.4, end: 1),
+                      duration: const Duration(milliseconds: 700),
+                      curve: OasisMotion.spring,
+                      builder: (context, s, child) => Transform.scale(scale: s, child: child),
+                      child: Container(
+                        width: 96,
+                        height: 96,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: OasisGradients.gold,
+                          boxShadow: OasisShadows.hero,
+                        ),
+                        child: const BrandIcon(Icons.check_rounded, size: 52, color: OasisColors.onGold),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

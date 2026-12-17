@@ -10,6 +10,8 @@ export 'src/widgets/badges.dart';
 export 'src/widgets/bottom_nav.dart';
 export 'src/widgets/brand.dart';
 export 'src/widgets/buttons.dart';
+export 'src/widgets/celebration.dart';
+export 'src/widgets/desert_scene.dart';
 export 'src/widgets/glass.dart';
 export 'src/widgets/icons.dart';
 export 'src/widgets/inputs.dart';

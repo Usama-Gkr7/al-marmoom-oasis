@@ -57,7 +57,7 @@ class SegmentedTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GlassBox(
-      style: GlassStyle.frosted,
+      style: GlassStyle.frostedFlat,
       radius: 16,
       height: 54,
       padding: const EdgeInsets.all(4),

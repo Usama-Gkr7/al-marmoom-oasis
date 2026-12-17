@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,70 +9,151 @@ import 'package:oasis_ui/oasis_ui.dart';
 import '../providers/cart.dart';
 import 'catalog_image.dart';
 import 'fly_to_cart.dart';
+import 'photo_hero.dart';
 
-/// Bottom sheet with the prototype's look: the screen behind dims and blurs, and the glass
-/// sheet springs up from the bottom (`sheetUp`, 0.6 s).
-class _BlurSheetRoute<T> extends ModalBottomSheetRoute<T> {
-  _BlurSheetRoute({required super.builder})
-    : super(
-        isScrollControlled: true,
-        useSafeArea: true,
-        backgroundColor: Colors.transparent,
-        modalBarrierColor: const Color(0x52281E0F),
-        barrierLabel: 'Close',
-        sheetAnimationStyle: const AnimationStyle(
-          duration: OasisMotion.sheet,
-          curve: OasisMotion.spring,
-          reverseDuration: Duration(milliseconds: 280),
-        ),
-      );
+/// Detail view for a dish, ride or henna. The screen behind dims and blurs; on phones the glass
+/// sheet springs up from the bottom (`sheetUp`, 0.6 s) and can be swiped down to close, on
+/// tablets and desktop it is a centred card that fades in. It is a page route so the tapped
+/// photo can fly into the sheet ([PhotoHero]).
+class _DetailRoute<T> extends PageRoute<T> {
+  _DetailRoute({required this.child, required this.card});
+
+  final Widget child;
+  final bool card;
 
   @override
+  bool get opaque => false;
+  @override
+  bool get barrierDismissible => true;
+  @override
+  Color get barrierColor => const Color(0x52281E0F);
+  @override
+  String get barrierLabel => 'Close';
+  @override
+  bool get maintainState => true;
+  @override
+  Duration get transitionDuration => card ? const Duration(milliseconds: 380) : OasisMotion.sheet;
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 300);
+  @override
   ImageFilter? get filter => ImageFilter.blur(sigmaX: 3, sigmaY: 3);
-}
 
-/// On tablets and desktop the same sheet opens as a centred card that fades in (prototype web mode).
-class _BlurDialogRoute<T> extends RawDialogRoute<T> {
-  _BlurDialogRoute({required Widget child})
-    : super(
-        barrierColor: const Color(0x52281E0F),
-        barrierLabel: 'Close',
-        transitionDuration: const Duration(milliseconds: 300),
-        pageBuilder: (context, _, _) => SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: OasisLayout.dialog),
-              child: Material(type: MaterialType.transparency, child: child),
-            ),
+  @override
+  Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
+    final content = Material(type: MaterialType.transparency, child: child);
+    if (card) {
+      return SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: OasisLayout.dialog),
+            child: content,
           ),
         ),
-        transitionBuilder: (context, a, _, child) {
-          final t = CurvedAnimation(parent: a, curve: OasisMotion.ease);
-          return FadeTransition(
-            opacity: t,
-            child: ScaleTransition(scale: Tween(begin: 0.96, end: 1.0).animate(t), child: child),
-          );
-        },
       );
+    }
+    return SafeArea(
+      bottom: false,
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: _SwipeToClose(child: content),
+      ),
+    );
+  }
 
   @override
-  ImageFilter? get filter => ImageFilter.blur(sigmaX: 3, sigmaY: 3);
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (card) {
+      final t = CurvedAnimation(parent: animation, curve: OasisMotion.ease);
+      return FadeTransition(
+        opacity: t,
+        child: ScaleTransition(scale: Tween(begin: 0.96, end: 1.0).animate(t), child: child),
+      );
+    }
+    return SlideTransition(
+      position: Tween(
+        begin: const Offset(0, 1),
+        end: Offset.zero,
+      ).animate(CurvedAnimation(parent: animation, curve: OasisMotion.spring, reverseCurve: Curves.easeInCubic)),
+      child: child,
+    );
+  }
 }
 
-Future<void> _showSheet(BuildContext context, Widget child) => Navigator.of(context, rootNavigator: true).push(
-  OasisLayout.isWide(context) ? _BlurDialogRoute<void>(child: child) : _BlurSheetRoute<void>(builder: (_) => child),
-);
+/// Drag the sheet down to close it; let go early and it springs back.
+class _SwipeToClose extends StatefulWidget {
+  const _SwipeToClose({required this.child});
+  final Widget child;
 
-/// Opens the dish detail sheet.
-Future<void> showItemSheet(BuildContext context, MenuItem item, {required bool soldOut}) =>
-    _showSheet(context, _ItemSheet(item: item, soldOut: soldOut));
+  @override
+  State<_SwipeToClose> createState() => _SwipeToCloseState();
+}
 
-/// Opens the ride, tour or henna sheet.
-Future<void> showActivitySheet(BuildContext context, Activity activity) =>
-    _showSheet(context, _ActivitySheet(activity: activity));
+class _SwipeToCloseState extends State<_SwipeToClose> with SingleTickerProviderStateMixin {
+  late final AnimationController _back = AnimationController(vsync: this, duration: const Duration(milliseconds: 350))
+    ..addListener(() => setState(() => _dy = _from * (1 - Curves.easeOutBack.transform(_back.value))));
+  double _dy = 0;
+  double _from = 0;
+
+  @override
+  void dispose() {
+    _back.dispose();
+    super.dispose();
+  }
+
+  void _release(double velocity) {
+    if (_dy > 120 || velocity > 700) {
+      Navigator.of(context).maybePop();
+    } else if (_dy > 0) {
+      _from = _dy;
+      _back.forward(from: 0);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // The sheet scrolls; pulling down once it is at the top drags the whole sheet instead.
+    return NotificationListener<ScrollNotification>(
+      onNotification: (n) {
+        if (n is OverscrollNotification && n.dragDetails != null && n.overscroll < 0) {
+          setState(() => _dy -= n.overscroll);
+        } else if (n is ScrollUpdateNotification && n.dragDetails != null && _dy > 0 && (n.scrollDelta ?? 0) > 0) {
+          setState(() => _dy = math.max(0, _dy - n.scrollDelta!));
+        } else if (n is ScrollEndNotification) {
+          _release(n.dragDetails?.primaryVelocity ?? 0);
+        }
+        return false;
+      },
+      child: GestureDetector(
+        onVerticalDragUpdate: (d) => setState(() => _dy = math.max(0, _dy + d.delta.dy)),
+        onVerticalDragEnd: (d) => _release(d.primaryVelocity ?? 0),
+        child: Transform.translate(offset: Offset(0, _dy), child: widget.child),
+      ),
+    );
+  }
+}
+
+Future<void> _showSheet(BuildContext context, Widget child) => Navigator.of(
+  context,
+  rootNavigator: true,
+).push(_DetailRoute<void>(child: child, card: OasisLayout.isWide(context)));
+
+/// Opens the dish detail sheet. [heroTag] lets the tapped photo fly into it.
+Future<void> showItemSheet(BuildContext context, MenuItem item, {required bool soldOut, Object? heroTag}) =>
+    _showSheet(context, _ItemSheet(item: item, soldOut: soldOut, heroTag: heroTag));
+
+/// Opens the ride, tour or henna sheet. [heroTag] lets the tapped photo fly into it.
+Future<void> showActivitySheet(BuildContext context, Activity activity, {Object? heroTag}) =>
+    _showSheet(context, _ActivitySheet(activity: activity, heroTag: heroTag));
 
 class _SheetFrame extends StatelessWidget {
-  const _SheetFrame({required this.art, this.photo, required this.tag, required this.children});
+  const _SheetFrame({required this.art, this.photo, required this.tag, required this.children, this.heroTag});
+
+  final Object? heroTag;
 
   final String art;
   final String? photo;
@@ -87,6 +169,8 @@ class _SheetFrame extends StatelessWidget {
         style: GlassStyle.sheet,
         borderRadius: card ? BorderRadius.circular(28) : const BorderRadius.vertical(top: Radius.circular(32)),
         child: SingleChildScrollView(
+          // Clamping, so a pull at the top reaches the swipe-to-close handler on iOS too.
+          physics: const ClampingScrollPhysics(),
           padding: EdgeInsets.only(bottom: card ? 20 : MediaQuery.paddingOf(context).bottom + 14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -101,31 +185,32 @@ class _SheetFrame extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 13),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(24),
-                  child: SizedBox(
-                    height: 260,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        KenBurns(
+                child: SizedBox(
+                  height: 260,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      PhotoHero(
+                        tag: heroTag,
+                        radius: 24,
+                        child: KenBurns(
                           period: const Duration(seconds: 10),
                           child: CatalogImage(art: art, photo: photo),
                         ),
-                        Positioned(
-                          left: 12,
-                          top: 12,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: const Color(0xE0FFFFFF),
-                              borderRadius: BorderRadius.circular(OasisRadius.pill),
-                            ),
-                            child: Text(tag, style: OasisText.micro.copyWith(letterSpacing: 0)),
+                      ),
+                      Positioned(
+                        left: 12,
+                        top: 12,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: const Color(0xE0FFFFFF),
+                            borderRadius: BorderRadius.circular(OasisRadius.pill),
                           ),
+                          child: Text(tag, style: OasisText.micro.copyWith(letterSpacing: 0)),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -153,15 +238,16 @@ class _PointsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      Text('Points you’ll earn', style: OasisText.caption),
-      const Spacer(),
+      Expanded(child: Text('Points you’ll earn', style: OasisText.caption)),
+      const SizedBox(width: 8),
       PointsBadge(points: points),
     ],
   );
 }
 
 class _ItemSheet extends ConsumerStatefulWidget {
-  const _ItemSheet({required this.item, required this.soldOut});
+  const _ItemSheet({required this.item, required this.soldOut, this.heroTag});
+  final Object? heroTag;
   final MenuItem item;
   final bool soldOut;
 
@@ -177,6 +263,7 @@ class _ItemSheetState extends ConsumerState<_ItemSheet> {
     final item = widget.item;
     final total = item.priceFils * _qty;
     return _SheetFrame(
+      heroTag: widget.heroTag,
       art: item.art,
       photo: item.photo,
       tag: item.category.label,
@@ -250,7 +337,8 @@ class _ItemSheetState extends ConsumerState<_ItemSheet> {
 }
 
 class _ActivitySheet extends ConsumerStatefulWidget {
-  const _ActivitySheet({required this.activity});
+  const _ActivitySheet({required this.activity, this.heroTag});
+  final Object? heroTag;
   final Activity activity;
 
   @override
@@ -268,6 +356,7 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
     final total = option.priceFils * _qty;
     final isHenna = a.kind == ActivityKind.henna;
     return _SheetFrame(
+      heroTag: widget.heroTag,
       art: a.art,
       photo: a.photo,
       tag: a.station,
