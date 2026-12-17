@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
-/// The guest's metal membership card: Gold, Platinum or Diamond by points.
+/// The guest's desert membership card: Gold, Platinum or Diamond by points.
 class MemberTierCard extends StatelessWidget {
   const MemberTierCard({super.key, required this.name, required this.points, required this.balanceFils});
 
@@ -15,10 +15,10 @@ class MemberTierCard extends StatelessWidget {
     final tier = LoyaltyRules.tierFor(points);
     final next = tier.next;
     return TierCard(
-      metal: switch (tier) {
-        LoyaltyTier.gold => TierMetal.gold,
-        LoyaltyTier.platinum => TierMetal.platinum,
-        LoyaltyTier.diamond => TierMetal.diamond,
+      sky: switch (tier) {
+        LoyaltyTier.gold => TierSky.goldenHour,
+        LoyaltyTier.platinum => TierSky.moonlight,
+        LoyaltyTier.diamond => TierSky.starryNight,
       },
       tierLabel: tier.label,
       name: name,
