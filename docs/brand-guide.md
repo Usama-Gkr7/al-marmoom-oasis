@@ -16,7 +16,7 @@ The mark and lockup are the prototype's versions. If the company has an official
 
 ## 1. Personality
 
-Heritage, royal, warm desert luxury. Calm and premium, never loud. Black and royal gold carry the brand; warm neutrals carry everything else. Real photos of food, horses, camels and the oasis are the colour in the app. No green anywhere.
+Heritage, royal, warm desert luxury. Calm and premium, never loud. Black and royal gold carry the brand; warm neutrals carry everything else. Real photos of food, horses, camels and the oasis are the colour in the app. No green anywhere, except the deep olive background of the dark theme, which matches the website.
 
 ## 2. Logo
 
@@ -55,15 +55,15 @@ Gradients:
 - **Black (primary buttons, wallet card, active chip, nav pill):** `#3A3A3A` -> `#111111` (55%) -> `#0A0A0A`, 135 degrees.
 - **Royal gold (heritage carousel, premium highlights, dark-theme primary buttons):** `#F6DC98` -> `#D9A94E` (55%) -> `#B9852E`, 135 degrees.
 
-### Dark theme (Stage 2)
+### Dark theme ("oasis night", deep olive from the website)
 
 | Token | Hex |
 |---|---|
-| `background` | `#0F0E0C` with a soft gold glow at the top (`rgba(201,151,63,0.14)`) |
-| `surface` | `#1C1A16` |
-| `surfaceAlt` | `#24211C` |
-| `ink` | `#F3EEE5` |
-| `muted` | `#A59D8F` |
+| `background` | `#272B16` with a soft gold glow at the top (`rgba(201,151,63,0.14)`) |
+| `surface` | `#30351C` (cards: gradient `#373C21` -> `#2C3018`) |
+| `surfaceAlt` | `#3A4024` |
+| `ink` | `#F4EFE6` |
+| `muted` | `#B3AE9C` |
 | `line` | `rgba(255,232,190,0.11)` |
 | `gold` | `#E0B866` |
 | Primary buttons, active chips, nav pill | Gold gradient with `#1B140A` text |
