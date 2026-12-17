@@ -118,6 +118,7 @@ class _SlideToConfirmState extends State<SlideToConfirm> with SingleTickerProvid
               decoration: BoxDecoration(
                 gradient: OasisGradients.black,
                 borderRadius: BorderRadius.circular(_height / 2),
+                border: Border.all(color: OasisColors.goldMid.withValues(alpha: 0.35)),
                 boxShadow: OasisShadows.primaryButton,
               ),
               child: Stack(

@@ -138,7 +138,7 @@ class _FoodOrderCard extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               child: Row(
                 children: [
-                  const BrandIcon(Icons.notifications_active_outlined, color: OasisColors.goldTextOnTint),
+                  BrandIcon(Icons.notifications_active_outlined, color: OasisColors.goldTextOnTint),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text('Ready! Collect it at the counter.', style: OasisText.title.copyWith(fontSize: 14)),

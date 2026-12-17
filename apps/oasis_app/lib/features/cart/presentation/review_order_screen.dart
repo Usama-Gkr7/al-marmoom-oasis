@@ -116,7 +116,7 @@ class _ReviewOrderScreenState extends ConsumerState<ReviewOrderScreen> {
             padding: const EdgeInsets.all(14),
             child: Row(
               children: [
-                const BrandIcon(Icons.account_balance_wallet_outlined, color: OasisColors.danger),
+                BrandIcon(Icons.account_balance_wallet_outlined, color: OasisColors.danger),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

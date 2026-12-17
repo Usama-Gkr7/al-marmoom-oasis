@@ -1,7 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
+import '../core/providers/theme_mode.dart';
 import 'router.dart';
 
 class OasisApp extends ConsumerWidget {
@@ -13,8 +15,79 @@ class OasisApp extends ConsumerWidget {
       title: 'Al Marmoom Oasis',
       debugShowCheckedModeBanner: false,
       theme: OasisTheme.light(),
+      darkTheme: OasisTheme.dark(),
+      themeMode: ref.watch(themeModeProvider),
+      // The screens rebuild in the new palette at once; _ThemeFade smooths the change instead.
+      themeAnimationDuration: Duration.zero,
       routerConfig: ref.watch(routerProvider),
-      builder: (context, child) => OasisBackdrop(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) {
+        final brightness = Theme.of(context).brightness;
+        // Role colours follow the theme showing now. The screens are rebuilt from scratch when it
+        // changes (the router keeps the page stack), so every widget picks up the new palette.
+        OasisColors.useBrightness(brightness);
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+          child: _ThemeFade(
+            brightness: brightness,
+            child: KeyedSubtree(
+              key: ValueKey(brightness),
+              child: OasisBackdrop(child: child ?? const SizedBox.shrink()),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// When the theme changes, the old background fades away over the new screens.
+class _ThemeFade extends StatefulWidget {
+  const _ThemeFade({required this.brightness, required this.child});
+  final Brightness brightness;
+  final Widget child;
+
+  @override
+  State<_ThemeFade> createState() => _ThemeFadeState();
+}
+
+class _ThemeFadeState extends State<_ThemeFade> with SingleTickerProviderStateMixin {
+  late final AnimationController _fade = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 450),
+    value: 1,
+  );
+  Color _from = Colors.transparent;
+
+  @override
+  void didUpdateWidget(_ThemeFade old) {
+    super.didUpdateWidget(old);
+    if (old.brightness != widget.brightness && !MediaQuery.disableAnimationsOf(context)) {
+      _from = old.brightness == Brightness.dark ? OasisColors.backgroundDark : OasisColors.backgroundLight;
+      _fade.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _fade.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        widget.child,
+        IgnorePointer(
+          child: AnimatedBuilder(
+            animation: _fade,
+            builder: (_, _) => _fade.value >= 1
+                ? const SizedBox.shrink()
+                : ColoredBox(color: _from.withValues(alpha: 1 - Curves.easeOut.transform(_fade.value))),
+          ),
+        ),
+      ],
     );
   }
 }

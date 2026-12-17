@@ -82,8 +82,8 @@ class _MyQrScreenState extends ConsumerState<MyQrScreen> {
                       data: token,
                       size: 206,
                       padding: EdgeInsets.zero,
-                      eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: OasisColors.ink),
-                      dataModuleStyle: const QrDataModuleStyle(
+                      eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: OasisColors.ink),
+                      dataModuleStyle: QrDataModuleStyle(
                         dataModuleShape: QrDataModuleShape.square,
                         color: OasisColors.ink,
                       ),

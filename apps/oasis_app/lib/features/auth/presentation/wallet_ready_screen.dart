@@ -68,7 +68,7 @@ class WalletReadyScreen extends ConsumerWidget {
           GoldTintCard(
             child: Row(
               children: [
-                const BrandIcon(Icons.card_giftcard_rounded, color: OasisColors.goldTextOnTint),
+                BrandIcon(Icons.card_giftcard_rounded, color: OasisColors.goldTextOnTint),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(

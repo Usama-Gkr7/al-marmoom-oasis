@@ -104,7 +104,10 @@ class InviteScreen extends ConsumerWidget {
           painter: const _DashedBorder(color: Color(0x99C58A2A), radius: 20),
           child: Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: const Color(0xCCFFFAF0), borderRadius: BorderRadius.circular(20)),
+            decoration: BoxDecoration(
+              color: OasisColors.surface.withValues(alpha: 0.8),
+              borderRadius: BorderRadius.circular(20),
+            ),
             child: Row(
               children: [
                 Expanded(
@@ -126,7 +129,7 @@ class InviteScreen extends ConsumerWidget {
                   child: Container(
                     height: 40,
                     padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: BoxDecoration(color: OasisColors.ink, borderRadius: BorderRadius.circular(13)),
+                    decoration: BoxDecoration(color: OasisColors.black, borderRadius: BorderRadius.circular(13)),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -149,7 +152,7 @@ class InviteScreen extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(14, 0, 4, 0),
           height: 54,
           decoration: BoxDecoration(
-            color: const Color(0x99FFFFFF),
+            color: OasisColors.glassFill,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: OasisColors.line),
           ),
@@ -211,7 +214,7 @@ class InviteScreen extends ConsumerWidget {
                     width: 32,
                     height: 32,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: OasisColors.ink, borderRadius: BorderRadius.circular(10)),
+                    decoration: BoxDecoration(color: OasisColors.black, borderRadius: BorderRadius.circular(10)),
                     child: Text(n, style: OasisText.label.copyWith(color: OasisColors.goldLight)),
                   ),
                   const SizedBox(width: 12),

@@ -122,14 +122,24 @@ class _GlowPainter extends CustomPainter {
     (0.30, 0.24, 0.50, 0.45, Color(0x59FFE2AA)),
   ];
 
+  // At night the same lights, dimmer and warmer, so the dark glass still has something to bend.
+  static const _nightLights = [
+    (0.34, 0.26, 0.88, 0.04, Color(0x33D9A94E)),
+    (0.40, 0.30, 0.04, 0.28, Color(0x26B8862F)),
+    (0.36, 0.28, 0.96, 0.62, Color(0x1F8C7BD9)),
+    (0.50, 0.36, 0.30, 1.04, Color(0x29FF6F5B)),
+    (0.30, 0.24, 0.50, 0.45, Color(0x14F6DC98)),
+  ];
+
   @override
   void paint(Canvas canvas, Size size) {
+    final lights = OasisColors.isDark ? _nightLights : _lights;
     // The glow layer is 20% larger than the screen on every side, like `inset: -20%`.
     final w = size.width * 1.4;
     final h = size.height * 1.4;
     canvas.save();
     canvas.translate(size.width / 2 - w / 2, size.height / 2 - h / 2);
-    for (final (rx, ry, cx, cy, color) in _lights) {
+    for (final (rx, ry, cx, cy, color) in lights) {
       canvas.save();
       canvas.translate(w * cx, h * cy);
       canvas.scale(w * rx, h * ry);
@@ -348,10 +358,12 @@ class _ShineTextState extends State<ShineText> with SingleTickerProviderStateMix
 
 /// White card with a slowly travelling rainbow-gold edge (`.glow` + `glowb`).
 class GlowBorder extends StatefulWidget {
-  const GlowBorder({super.key, required this.child, this.radius = 20, this.fill = Colors.white});
+  const GlowBorder({super.key, required this.child, this.radius = 20, this.fill});
   final Widget child;
   final double radius;
-  final Color fill;
+
+  /// The card colour; the theme's surface when null.
+  final Color? fill;
 
   @override
   State<GlowBorder> createState() => _GlowBorderState();
@@ -365,7 +377,7 @@ class _GlowBorderState extends State<GlowBorder> with SingleTickerProviderStateM
   Widget build(BuildContext context) {
     // Lift shadow and white fill are static; only the thin rainbow edge repaints each frame.
     return CustomPaint(
-      painter: _GlowLiftPainter(widget.radius, widget.fill),
+      painter: _GlowLiftPainter(widget.radius, widget.fill ?? OasisColors.surface),
       child: RepaintBoundary(
         child: CustomPaint(
           foregroundPainter: _GlowBorderPainter(loop, widget.radius),

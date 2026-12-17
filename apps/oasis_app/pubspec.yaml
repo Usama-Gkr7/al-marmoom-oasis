@@ -15,6 +15,7 @@ dependencies:
   oasis_core:
   oasis_ui:
   url_launcher: ^6.3.3
+  shared_preferences: ^2.5.6
 dev_dependencies:
   flutter_test:
     sdk: flutter

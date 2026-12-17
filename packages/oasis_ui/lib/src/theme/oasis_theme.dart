@@ -5,11 +5,16 @@ import 'typography.dart';
 
 /// The app theme built only from brand tokens.
 abstract final class OasisTheme {
-  static ThemeData light() {
+  static ThemeData light() => _build(Brightness.light);
+  static ThemeData dark() => _build(Brightness.dark);
+
+  static ThemeData _build(Brightness brightness) {
+    // The role colours read below follow this brightness.
+    OasisColors.useBrightness(brightness);
     final scheme = ColorScheme.fromSeed(
       seedColor: OasisColors.gold,
-      brightness: Brightness.light,
-      primary: OasisColors.ink,
+      brightness: brightness,
+      primary: OasisColors.black,
       onPrimary: OasisColors.onInk,
       secondary: OasisColors.gold,
       onSecondary: OasisColors.onGold,
@@ -19,12 +24,13 @@ abstract final class OasisTheme {
     );
     return ThemeData(
       useMaterial3: true,
+      brightness: brightness,
       colorScheme: scheme,
       scaffoldBackgroundColor: Colors.transparent,
       canvasColor: Colors.transparent,
       fontFamily: OasisText.family,
       package: 'oasis_ui',
-      textTheme: const TextTheme(
+      textTheme: TextTheme(
         displaySmall: OasisText.display,
         headlineMedium: OasisText.h1,
         titleLarge: OasisText.h2,
@@ -37,7 +43,7 @@ abstract final class OasisTheme {
       splashFactory: NoSplash.splashFactory,
       highlightColor: Colors.transparent,
       dividerColor: OasisColors.line,
-      iconTheme: const IconThemeData(color: OasisColors.ink, size: 22),
+      iconTheme: IconThemeData(color: OasisColors.ink, size: 22),
       // Gold track with a white knob when on; warm grey when off.
       switchTheme: SwitchThemeData(
         thumbColor: const WidgetStatePropertyAll(Colors.white),
@@ -47,10 +53,7 @@ abstract final class OasisTheme {
         trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
       bottomSheetTheme: const BottomSheetThemeData(backgroundColor: Colors.transparent, elevation: 0),
-      textSelectionTheme: const TextSelectionThemeData(
-        cursorColor: OasisColors.ink,
-        selectionColor: OasisColors.goldTint,
-      ),
+      textSelectionTheme: TextSelectionThemeData(cursorColor: OasisColors.ink, selectionColor: OasisColors.goldTint),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: OasisPageTransitions(),

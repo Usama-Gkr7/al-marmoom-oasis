@@ -147,9 +147,12 @@ class _Orb extends StatelessWidget {
                   colors: [Color(0x66FF8A6B), Color(0x55F6DC98), Color(0x33BEAAFF), Color(0x66FF8A6B)],
                 ),
               ),
-              foregroundDecoration: const BoxDecoration(
+              foregroundDecoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: RadialGradient(colors: [Color(0x00F5F4F1), Color(0xFFF5F4F1)], stops: [0.2, 1]),
+                gradient: RadialGradient(
+                  colors: [OasisColors.background.withValues(alpha: 0), OasisColors.background],
+                  stops: const [0.2, 1],
+                ),
               ),
             ),
           ),

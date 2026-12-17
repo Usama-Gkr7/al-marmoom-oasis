@@ -68,7 +68,7 @@ class StatusPill extends StatelessWidget {
       StatusTone.success => (OasisColors.successTint, OasisColors.success),
       StatusTone.warning => (OasisColors.warningTint, OasisColors.goldTextOnTint),
       StatusTone.danger => (OasisColors.dangerTint, const Color(0xFFA8432A)),
-      StatusTone.dark => (OasisColors.ink, OasisColors.onInk),
+      StatusTone.dark => (OasisColors.black, OasisColors.onInk),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

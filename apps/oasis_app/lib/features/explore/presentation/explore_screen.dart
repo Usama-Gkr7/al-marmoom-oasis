@@ -279,7 +279,7 @@ class _HeritageHeader extends StatelessWidget {
                 TextSpan(text: '$a '),
                 TextSpan(
                   text: b,
-                  style: const TextStyle(color: OasisColors.goldTextOnTint),
+                  style: TextStyle(color: OasisColors.goldTextOnTint),
                 ),
               ],
             ),

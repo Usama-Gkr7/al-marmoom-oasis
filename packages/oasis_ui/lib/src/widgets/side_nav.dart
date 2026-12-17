@@ -24,7 +24,7 @@ class OasisSideNav extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: OasisLayout.sideNav,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: Color(0x8CFFFFFF),
         border: Border(right: BorderSide(color: OasisColors.line)),
       ),

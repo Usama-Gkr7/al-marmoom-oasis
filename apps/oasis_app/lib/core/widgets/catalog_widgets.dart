@@ -130,7 +130,7 @@ class ActivityTile extends StatelessWidget {
                         style: OasisText.bodyStrong.copyWith(fontSize: 15),
                       ),
                       const Spacer(),
-                      const BrandIcon(Icons.place_outlined, size: 14, color: OasisColors.muted),
+                      BrandIcon(Icons.place_outlined, size: 14, color: OasisColors.muted),
                       const SizedBox(width: 2),
                       Flexible(
                         child: Text(

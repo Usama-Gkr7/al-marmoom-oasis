@@ -204,7 +204,7 @@ class _SheetFrame extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                           decoration: BoxDecoration(
-                            color: const Color(0xE0FFFFFF),
+                            color: OasisColors.surface.withValues(alpha: 0.88),
                             borderRadius: BorderRadius.circular(OasisRadius.pill),
                           ),
                           child: Text(tag, style: OasisText.micro.copyWith(letterSpacing: 0)),

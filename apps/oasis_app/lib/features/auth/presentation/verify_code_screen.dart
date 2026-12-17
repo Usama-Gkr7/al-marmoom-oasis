@@ -168,8 +168,8 @@ class _DigitBox extends StatelessWidget {
       curve: OasisMotion.spring,
       child: GlassBox(
         style: active
-            ? const GlassStyle(
-                fill: CssLinear(145, [Color(0xE6FFFFFF), Color(0x99FFFFFF)]),
+            ? GlassStyle(
+                fill: CssLinear(145, [OasisColors.glassFill, OasisColors.glassFill2]),
                 border: OasisColors.gold,
                 borderWidth: 2,
                 shadows: [CssShadow(Color(0x40B8862F), dy: 8, blur: 20, spread: -8)],

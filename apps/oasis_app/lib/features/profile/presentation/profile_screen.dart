@@ -43,7 +43,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Keep account')),
           TextButton(
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('Delete', style: TextStyle(color: OasisColors.danger)),
+            child: Text('Delete', style: TextStyle(color: OasisColors.danger)),
           ),
         ],
       ),
@@ -174,7 +174,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ],
                 ),
               ),
-              const BrandIcon(Icons.chevron_right_rounded, color: OasisColors.goldTextOnTint),
+              BrandIcon(Icons.chevron_right_rounded, color: OasisColors.goldTextOnTint),
             ],
           ),
         ),
@@ -461,7 +461,7 @@ class _InfoRow extends StatelessWidget {
               ],
             ),
           ),
-          if (onTap != null) const BrandIcon(Icons.chevron_right_rounded, color: OasisColors.muted),
+          if (onTap != null) BrandIcon(Icons.chevron_right_rounded, color: OasisColors.muted),
         ],
       ),
     );

@@ -73,7 +73,7 @@ class _InkPainter extends CustomPainter {
         ..shader = ui.Gradient.linear(
           rect.topLeft,
           rect.bottomRight,
-          const [OasisColors.panelLift, OasisColors.ink, OasisColors.panel],
+          [OasisColors.panelLift, OasisColors.black, OasisColors.panel],
           const [0, 0.5, 1],
         ),
     );
@@ -537,7 +537,7 @@ class GlassGroup extends StatelessWidget {
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const Divider(height: 1, thickness: 1, indent: 70, endIndent: 16, color: OasisColors.line),
+            if (i > 0) Divider(height: 1, thickness: 1, indent: 70, endIndent: 16, color: OasisColors.line),
             children[i],
           ],
         ],

@@ -76,7 +76,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              const BrandIcon(Icons.wifi_off_rounded, size: 22, color: OasisColors.ink),
+              BrandIcon(Icons.wifi_off_rounded, size: 22, color: OasisColors.ink),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(

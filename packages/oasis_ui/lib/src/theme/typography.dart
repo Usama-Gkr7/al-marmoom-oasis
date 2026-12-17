@@ -9,7 +9,7 @@ abstract final class OasisText {
   static const _pkg = 'oasis_ui';
   static const _tabular = [FontFeature.tabularFigures()];
 
-  static const display = TextStyle(
+  static TextStyle get display => TextStyle(
     fontFamily: family,
     package: _pkg,
     fontSize: 34,
@@ -19,7 +19,7 @@ abstract final class OasisText {
     color: OasisColors.ink,
     fontFeatures: _tabular,
   );
-  static const h1 = TextStyle(
+  static TextStyle get h1 => TextStyle(
     fontFamily: family,
     package: _pkg,
     fontSize: 28,
@@ -28,7 +28,7 @@ abstract final class OasisText {
     letterSpacing: -0.7,
     color: OasisColors.ink,
   );
-  static const h2 = TextStyle(
+  static TextStyle get h2 => TextStyle(
     fontFamily: family,
     package: _pkg,
     fontSize: 18,
@@ -37,7 +37,7 @@ abstract final class OasisText {
     letterSpacing: -0.2,
     color: OasisColors.ink,
   );
-  static const title = TextStyle(
+  static TextStyle get title => TextStyle(
     fontFamily: family,
     package: _pkg,
     fontSize: 16,
@@ -45,7 +45,7 @@ abstract final class OasisText {
     fontWeight: FontWeight.w700,
     color: OasisColors.ink,
   );
-  static const body = TextStyle(
+  static TextStyle get body => TextStyle(
     fontFamily: family,
     package: _pkg,
     fontSize: 16,
@@ -53,7 +53,7 @@ abstract final class OasisText {
     fontWeight: FontWeight.w400,
     color: OasisColors.ink,
   );
-  static const bodyStrong = TextStyle(
+  static TextStyle get bodyStrong => TextStyle(
     fontFamily: family,
     package: _pkg,
     fontSize: 16,
@@ -62,7 +62,7 @@ abstract final class OasisText {
     color: OasisColors.ink,
     fontFeatures: _tabular,
   );
-  static const label = TextStyle(
+  static TextStyle get label => TextStyle(
     fontFamily: family,
     package: _pkg,
     fontSize: 13,
@@ -70,7 +70,7 @@ abstract final class OasisText {
     fontWeight: FontWeight.w700,
     color: OasisColors.ink,
   );
-  static const caption = TextStyle(
+  static TextStyle get caption => TextStyle(
     fontFamily: family,
     package: _pkg,
     fontSize: 13,
@@ -78,7 +78,7 @@ abstract final class OasisText {
     fontWeight: FontWeight.w400,
     color: OasisColors.muted,
   );
-  static const micro = TextStyle(
+  static TextStyle get micro => TextStyle(
     fontFamily: family,
     package: _pkg,
     fontSize: 11,
@@ -87,14 +87,14 @@ abstract final class OasisText {
     letterSpacing: 0.3,
     color: OasisColors.ink,
   );
-  static const arabic = TextStyle(
+  static TextStyle get arabic => TextStyle(
     fontFamily: arabicFamily,
     package: _pkg,
     fontWeight: FontWeight.w700,
     color: OasisColors.gold,
     height: 1.2,
   );
-  static const number = TextStyle(
+  static TextStyle get number => TextStyle(
     fontFamily: family,
     package: _pkg,
     fontWeight: FontWeight.w800,

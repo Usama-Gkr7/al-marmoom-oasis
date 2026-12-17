@@ -102,6 +102,8 @@ final Map<IconData, OasisIconData> _brandMap = {
   Icons.schedule_rounded: OasisIcons.clock,
   Icons.qr_code_2_rounded: OasisIcons.qr,
   Icons.person_outline_rounded: OasisIcons.user,
+  Icons.light_mode_outlined: OasisIcons.sun,
+  Icons.dark_mode_outlined: OasisIcons.moon,
   Icons.notifications_active_outlined: OasisIcons.bell,
   Icons.notifications_none_rounded: OasisIcons.bell,
   Icons.explore_outlined: OasisIcons.explore,

@@ -53,7 +53,7 @@ class _OrderPlacedScreenState extends ConsumerState<OrderPlacedScreen> with Sing
             Container(
               width: 26,
               height: 26,
-              decoration: const BoxDecoration(color: OasisColors.success, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: OasisColors.success, shape: BoxShape.circle),
               child: const BrandIcon(Icons.check_rounded, size: 18, color: OasisColors.onInk),
             ),
             const SizedBox(width: 8),

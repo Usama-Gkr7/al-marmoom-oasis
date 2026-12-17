@@ -73,7 +73,7 @@ class SegmentedTabs extends StatelessWidget {
                 top: 0,
                 bottom: 0,
                 width: w,
-                child: const GlassBox(style: GlassStyle.tabPill, radius: 12),
+                child: GlassBox(style: GlassStyle.tabPill, radius: 12),
               ),
               Row(
                 children: [

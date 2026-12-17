@@ -189,7 +189,7 @@ class _TopUpScreenState extends ConsumerState<TopUpScreen> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const BrandIcon(Icons.lock_outline_rounded, size: 15, color: OasisColors.muted),
+            BrandIcon(Icons.lock_outline_rounded, size: 15, color: OasisColors.muted),
             const SizedBox(width: 6),
             Expanded(
               child: Text(

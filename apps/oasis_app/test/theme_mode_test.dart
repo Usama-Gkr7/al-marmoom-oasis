@@ -1,0 +1,59 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:oasis_app/app/app.dart';
+import 'package:oasis_app/app/demo_seed.dart';
+import 'package:oasis_app/core/providers/providers.dart';
+import 'package:oasis_app/core/providers/theme_mode.dart';
+import 'package:oasis_core/oasis_core.dart';
+import 'package:oasis_ui/oasis_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<void> _settle(WidgetTester t, [int ms = 1500]) async {
+  for (var i = 0; i < ms ~/ 100; i++) {
+    await t.pump(const Duration(milliseconds: 100));
+  }
+}
+
+void main() {
+  test('the theme choice is saved and read back on the next launch', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final first = ProviderContainer(overrides: [sharedPreferencesProvider.overrideWithValue(prefs)]);
+    addTearDown(first.dispose);
+    expect(first.read(themeModeProvider), ThemeMode.system);
+
+    await first.read(themeModeProvider.notifier).toggle(Brightness.light);
+    expect(first.read(themeModeProvider), ThemeMode.dark);
+
+    final next = ProviderContainer(overrides: [sharedPreferencesProvider.overrideWithValue(prefs)]);
+    addTearDown(next.dispose);
+    expect(next.read(themeModeProvider), ThemeMode.dark);
+  });
+
+  testWidgets('the moon button on Home switches the whole app to dark and back', (t) async {
+    t.view.physicalSize = const Size(390, 844) * 2;
+    t.view.devicePixelRatio = 2;
+    addTearDown(t.view.reset);
+    final backend = StaticBackend(simulate: false, latency: Duration.zero);
+    addTearDown(backend.dispose);
+    final container = ProviderContainer(overrides: [staticBackendProvider.overrideWithValue(backend)]);
+    addTearDown(container.dispose);
+    await t.runAsync(() => seedDemo(container));
+    await t.pumpWidget(UncontrolledProviderScope(container: container, child: const OasisApp()));
+    await _settle(t, 3500);
+    expect(OasisColors.isDark, isFalse);
+
+    await t.tap(find.bySemanticsLabel('Switch to dark theme'));
+    await _settle(t);
+    expect(OasisColors.isDark, isTrue);
+    expect(OasisColors.ink, isNot(OasisColors.black));
+    // Still on Home, now with the sun to switch back.
+    expect(find.bySemanticsLabel('Switch to light theme'), findsOneWidget);
+    expect(find.text('Your journey'), findsOneWidget);
+
+    await t.tap(find.bySemanticsLabel('Switch to light theme'));
+    await _settle(t);
+    expect(OasisColors.isDark, isFalse);
+  });
+}

@@ -163,7 +163,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const BrandIcon(Icons.lock_outline_rounded, size: 14, color: OasisColors.muted),
+            BrandIcon(Icons.lock_outline_rounded, size: 14, color: OasisColors.muted),
             const SizedBox(width: 6),
             Flexible(
               child: Text(

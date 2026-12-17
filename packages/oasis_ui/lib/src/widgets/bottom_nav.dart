@@ -100,7 +100,7 @@ class _DockButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? OasisColors.bronze : OasisColors.dockIdle;
+    final color = selected ? OasisColors.onChampagne : OasisColors.dockIdle;
     return Semantics(
       selected: selected,
       button: true,
@@ -164,13 +164,13 @@ class _DockButton extends StatelessWidget {
                                 maxLines: 1,
                                 softWrap: false,
                                 overflow: TextOverflow.fade,
-                                style: OasisText.micro.copyWith(color: OasisColors.bronze, fontSize: 11),
+                                style: OasisText.micro.copyWith(color: OasisColors.onChampagne, fontSize: 11),
                               ),
                               const SizedBox(height: 3),
                               Container(
                                 width: 5,
                                 height: 5,
-                                decoration: const BoxDecoration(shape: BoxShape.circle, color: OasisColors.bronze),
+                                decoration: BoxDecoration(shape: BoxShape.circle, color: OasisColors.onChampagne),
                               ),
                             ],
                           ),

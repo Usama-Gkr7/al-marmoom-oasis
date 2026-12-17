@@ -8,6 +8,7 @@ import '../../../core/providers/explore_filter.dart';
 import '../../../core/providers/cart.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/providers/session.dart';
+import '../../../core/providers/theme_mode.dart';
 import '../../../core/widgets/catalog_sheets.dart';
 import '../../../core/widgets/spotlight_carousel.dart';
 import '../../../core/widgets/fly_to_cart.dart';
@@ -62,6 +63,8 @@ class HomeScreen extends ConsumerWidget {
               ],
             ),
           ),
+          _ThemeButton(),
+          const SizedBox(width: 10),
           OasisIconButton(
             icon: Icons.notifications_none_rounded,
             semanticLabel: 'Notifications',
@@ -116,7 +119,7 @@ class HomeScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            const BrandIcon(Icons.chevron_right_rounded, color: OasisColors.goldTextOnTint),
+            BrandIcon(Icons.chevron_right_rounded, color: OasisColors.goldTextOnTint),
           ],
         ),
       ),
@@ -484,6 +487,19 @@ class _JourneyCard extends StatelessWidget {
           MilestoneTrack(stops: [for (final t in LoyaltyTier.values) (t.label, t.minPoints)], value: points),
         ],
       ),
+    );
+  }
+}
+
+/// Sun in dark mode, moon in light: one tap switches the whole app, and the choice is kept.
+class _ThemeButton extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return OasisIconButton(
+      icon: dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+      semanticLabel: dark ? 'Switch to light theme' : 'Switch to dark theme',
+      onPressed: () => ref.read(themeModeProvider.notifier).toggle(Theme.of(context).brightness),
     );
   }
 }
