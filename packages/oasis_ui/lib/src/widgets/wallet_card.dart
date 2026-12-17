@@ -8,6 +8,7 @@ import 'badges.dart';
 import 'glass.dart';
 import 'motion.dart';
 import 'numbers.dart';
+import 'premium.dart';
 
 /// Black wallet card with live balance, points ring and next-reward hint.
 class WalletCard extends StatelessWidget {
@@ -122,6 +123,7 @@ class WalletCard extends StatelessWidget {
                   ],
                 ),
               ),
+              Positioned.fill(child: FoilEdge(radius: OasisRadius.hero)),
             ],
           ),
         ),

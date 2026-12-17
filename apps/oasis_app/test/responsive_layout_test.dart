@@ -27,6 +27,21 @@ Future<void> _pumpSignedIn(WidgetTester t, Size size) async {
 }
 
 void main() {
+  testWidgets('home and profile show the black wallet and membership stages on a phone', (t) async {
+    await _pumpSignedIn(t, const Size(390, 844));
+    expect(find.byType(AuroraPanel), findsOneWidget);
+    expect(find.byType(OrbAction), findsNWidgets(4));
+    expect(find.text('Your journey'), findsOneWidget);
+
+    await t.tap(find.descendant(of: find.byType(OasisBottomNav), matching: find.bySemanticsLabel('Profile')));
+    await _settle(t);
+    expect(find.byType(TierGauge), findsOneWidget);
+    expect(find.text('Next reward'), findsOneWidget);
+    await t.scrollUntilVisible(find.text('Delete account'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.byType(GlassGroup), findsNWidgets(3));
+    await _settle(t);
+  });
+
   testWidgets('phones get the bottom nav; a dish photo flies into its sheet, which swipes away', (t) async {
     await _pumpSignedIn(t, const Size(390, 844));
     expect(find.byType(OasisBottomNav), findsOneWidget);

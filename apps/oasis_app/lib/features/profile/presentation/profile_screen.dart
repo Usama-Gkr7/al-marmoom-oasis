@@ -61,137 +61,93 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final tier = LoyaltyRules.tierFor(wallet.points);
     final next = tier.next;
     final spent = wallet.ledger.where((e) => e.amountFils < 0).fold(0, (s, e) => s - e.amountFils);
+    final toReward = LoyaltyRules.pointsToNextReward(wallet.points);
 
     return OasisPage(
       children: [
-        Row(
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [OasisColors.coral, OasisColors.gold],
-                ),
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Text(
-                profile?.initial ?? 'G',
-                style: OasisText.number.copyWith(color: OasisColors.onGold, fontSize: 22),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        AuroraPanel(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+          child: Column(
+            children: [
+              Row(
                 children: [
-                  Text(
-                    profile?.fullName ?? 'Guest',
-                    style: OasisText.h2.copyWith(fontSize: 20, fontWeight: FontWeight.w800),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: TierChip(label: '${tier.label} member'),
+                    ),
                   ),
-                  Text(
-                    (profile?.mobile?.isNotEmpty ?? false) ? profile!.mobile! : (profile?.email ?? ''),
-                    style: OasisText.caption,
+                  Pressable(
+                    onTap: () => context.go('/orders'),
+                    semanticLabel: 'Notifications',
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: OasisColors.onInk.withValues(alpha: 0.08),
+                        border: Border.all(color: OasisColors.onInkLine),
+                      ),
+                      child: const BrandIcon(Icons.notifications_none_rounded, size: 21, color: OasisColors.onInk),
+                    ),
                   ),
                 ],
               ),
-            ),
-            OasisIconButton(
-              icon: Icons.notifications_none_rounded,
-              semanticLabel: 'Notifications',
-              onPressed: () => context.go('/orders'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 18),
-        GlassBox(
-          style: const GlassStyle(
-            fill: CssLinear(
-              135,
-              [Color(0xFFFFF6E2), Color(0xFFFFE4D4), Color(0xFFF3F0EA), Color(0xFFE9E3FF)],
-              [0, 0.4, 0.75, 1],
-            ),
-            border: Color(0x40C58A2A),
-            shadows: [
-              CssShadow(Color(0x59FFFFFF), dy: 1, inset: true),
-              CssShadow(Color(0x1AFFFFFF), dy: -1, inset: true),
-              CssShadow(Color(0x8C000000), dy: 28, blur: 50, spread: -26),
-            ],
-          ),
-          radius: OasisRadius.hero,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(OasisRadius.hero),
-            child: Sheen(
-              period: const Duration(seconds: 5),
-              opacity: 0.45,
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          '${tier.label} member',
-                          style: OasisText.label.copyWith(color: OasisColors.goldTextOnTint, fontSize: 12),
-                        ),
-                        const Spacer(),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: OasisColors.ink,
-                            borderRadius: BorderRadius.circular(OasisRadius.pill),
-                          ),
-                          child: Row(
-                            children: [
-                              const BrandIcon(Icons.star_rounded, size: 14, color: OasisColors.goldLight),
-                              const SizedBox(width: 4),
-                              Text(tier.label, style: OasisText.micro.copyWith(color: OasisColors.goldLight)),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        CountUpText(
-                          value: wallet.points,
-                          format: (v) => '$v',
-                          style: OasisText.display.copyWith(fontSize: 44, color: OasisColors.goldTextOnTint),
-                        ),
-                        const SizedBox(width: 6),
-                        Text('points', style: OasisText.label.copyWith(color: OasisColors.goldTextOnTint)),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    GoldProgressBar(value: LoyaltyRules.tierProgress(wallet.points)),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            next == null
-                                ? 'Top tier reached'
-                                : '${next.minPoints - wallet.points} pts to ${next.label}',
-                            style: OasisText.caption.copyWith(fontSize: 12),
-                          ),
-                        ),
-                        Text(
-                          '${LoyaltyRules.pointsToNextReward(wallet.points)} pts to next reward',
-                          style: OasisText.caption.copyWith(fontSize: 12),
-                        ),
-                      ],
-                    ),
-                  ],
+              GoldRingAvatar(initial: profile?.initial ?? 'G', size: 84),
+              const SizedBox(height: 12),
+              Text(
+                profile?.fullName ?? 'Guest',
+                textAlign: TextAlign.center,
+                style: OasisText.h2.copyWith(fontSize: 22, fontWeight: FontWeight.w800, color: OasisColors.onInk),
+              ),
+              Text(
+                (profile?.mobile?.isNotEmpty ?? false) ? profile!.mobile! : (profile?.email ?? ''),
+                textAlign: TextAlign.center,
+                style: OasisText.caption.copyWith(color: OasisColors.onInkMuted),
+              ),
+              const SizedBox(height: 14),
+              TierGauge(
+                size: 216,
+                progress: LoyaltyRules.tierProgress(wallet.points),
+                semanticLabel: next == null
+                    ? '${wallet.points} points, ${tier.label} tier, top tier reached'
+                    : '${wallet.points} points, ${next.minPoints - wallet.points} points to ${next.label}',
+                child: ExcludeSemantics(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CountUpText(
+                        value: wallet.points,
+                        format: (v) => '$v',
+                        style: OasisText.display.copyWith(fontSize: 48, color: OasisColors.onInk, letterSpacing: -1.5),
+                      ),
+                      Text('points', style: OasisText.label.copyWith(color: OasisColors.onInkMuted)),
+                      const SizedBox(height: 6),
+                      Text(
+                        next == null ? 'Top tier' : '${next.minPoints - wallet.points} to ${next.label}',
+                        style: OasisText.micro.copyWith(color: OasisColors.goldLight),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Expanded(
+                    child: _HeroStat(label: 'Wallet', value: Money.format(wallet.balanceFils)),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _HeroStat(label: 'Spent', value: Money.format(spent)),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _HeroStat(label: 'Next reward', value: '$toReward pts'),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 12),
@@ -227,62 +183,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           action: StatusPill(label: 'Redeem soon'),
         ),
         SizedBox(
-          height: 196,
+          height: 208,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
             itemCount: _rewards.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, i) {
               final (name, pts, art) = _rewards[i];
-              return SizedBox(
-                width: 150,
-                child: GlassCard(
-                  padding: const EdgeInsets.all(6),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: SizedBox(
-                          height: 96,
-                          width: double.infinity,
-                          child: CatalogImage(art: art),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: OasisText.title.copyWith(fontSize: 13),
-                            ),
-                            Text(
-                              '$pts pts',
-                              style: OasisText.caption.copyWith(
-                                fontSize: 12,
-                                color: OasisColors.goldTextOnTint,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            GoldProgressBar(value: wallet.points / pts, height: 5),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
+              return _RewardCard(name: name, points: pts, art: art, have: wallet.points);
             },
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Text(
           'Reward names and point values are samples until the points rules are set.',
           style: OasisText.caption.copyWith(fontSize: 12),
@@ -292,7 +205,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           balanceAed: wallet.balanceFils ~/ 100,
           points: wallet.points,
           rewardProgress: (wallet.points % LoyaltyRules.rewardStep) / LoyaltyRules.rewardStep,
-          pointsToNextReward: LoyaltyRules.pointsToNextReward(wallet.points),
+          pointsToNextReward: toReward,
         ),
         const SizedBox(height: 12),
         Row(
@@ -311,18 +224,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _Stat(label: 'Spent this visit', value: Money.format(spent)),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _Stat(label: 'Points this visit', value: '+${wallet.points}'),
-            ),
-          ],
-        ),
         const SectionHeader(title: 'Wallet history'),
         if (wallet.ledger.isEmpty)
           Text('No transactions yet.', style: OasisText.caption)
@@ -332,89 +233,191 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             OasisLink(label: 'Show all', onPressed: () => setState(() => _allHistory = true)),
         ],
         const SectionHeader(title: 'Notifications'),
-        _Toggle(
-          title: 'Order ready',
-          subtitle: 'When the kitchen marks your food Ready',
-          value: _orderAlerts,
-          onChanged: (v) => setState(() => _orderAlerts = v),
-        ),
-        _Toggle(
-          title: 'Ride alerts',
-          subtitle: 'When an animal is free for you',
-          value: _rideAlerts,
-          onChanged: (v) => setState(() => _rideAlerts = v),
-        ),
-        _Toggle(
-          title: 'Offers & points',
-          subtitle: 'Rewards news, now and then',
-          value: _offers,
-          onChanged: (v) => setState(() => _offers = v),
+        GlassGroup(
+          children: [
+            _Toggle(
+              icon: Icons.receipt_long_rounded,
+              title: 'Order ready',
+              subtitle: 'When the kitchen marks your food Ready',
+              value: _orderAlerts,
+              onChanged: (v) => setState(() => _orderAlerts = v),
+            ),
+            _Toggle(
+              icon: Icons.explore_outlined,
+              title: 'Ride alerts',
+              subtitle: 'When an animal is free for you',
+              value: _rideAlerts,
+              onChanged: (v) => setState(() => _rideAlerts = v),
+            ),
+            _Toggle(
+              icon: Icons.card_giftcard_rounded,
+              title: 'Offers & points',
+              subtitle: 'Rewards news, now and then',
+              value: _offers,
+              onChanged: (v) => setState(() => _offers = v),
+            ),
+          ],
         ),
         const SectionHeader(title: 'App'),
-        const _InfoRow(icon: Icons.language_rounded, title: 'Language', subtitle: 'English · Arabic comes in Stage 2'),
-        const _InfoRow(icon: Icons.place_outlined, title: 'Al Marmoom Oasis', subtitle: 'Al Qudra, Dubai'),
-        const _InfoRow(
-          icon: Icons.help_outline_rounded,
-          title: 'Help & wallet rules',
-          subtitle: 'Top-ups, refunds, points',
-        ),
-        _InfoRow(
-          icon: Icons.logout_rounded,
-          title: 'Log out',
-          onTap: () async {
-            await ref.read(sessionProvider.notifier).signOut();
-            if (context.mounted) context.go('/sign-in');
-          },
-        ),
-        _InfoRow(
-          icon: Icons.delete_outline_rounded,
-          title: 'Delete account',
-          subtitle: 'Removes your profile and history',
-          danger: true,
-          onTap: _confirmDelete,
+        GlassGroup(
+          children: [
+            const _InfoRow(
+              icon: Icons.language_rounded,
+              title: 'Language',
+              subtitle: 'English · Arabic comes in Stage 2',
+            ),
+            const _InfoRow(icon: Icons.place_outlined, title: 'Al Marmoom Oasis', subtitle: 'Al Qudra, Dubai'),
+            const _InfoRow(
+              icon: Icons.help_outline_rounded,
+              title: 'Help & wallet rules',
+              subtitle: 'Top-ups, refunds, points',
+            ),
+          ],
         ),
         const SizedBox(height: 12),
+        GlassGroup(
+          children: [
+            _InfoRow(
+              icon: Icons.logout_rounded,
+              title: 'Log out',
+              onTap: () async {
+                await ref.read(sessionProvider.notifier).signOut();
+                if (context.mounted) context.go('/sign-in');
+              },
+            ),
+            _InfoRow(
+              icon: Icons.delete_outline_rounded,
+              title: 'Delete account',
+              subtitle: 'Removes your profile and history',
+              danger: true,
+              onTap: _confirmDelete,
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
         Center(child: Text('Version 0.1.0 · Stage 1 · static data', style: OasisText.caption.copyWith(fontSize: 12))),
       ],
     );
   }
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value});
+/// A small figure on the black membership panel.
+class _HeroStat extends StatelessWidget {
+  const _HeroStat({required this.label, required this.value});
   final String label;
   final String value;
 
   @override
-  Widget build(BuildContext context) => GlassCard(
-    padding: const EdgeInsets.all(14),
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    decoration: BoxDecoration(
+      color: OasisColors.onInk.withValues(alpha: 0.06),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: OasisColors.onInkLine),
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: OasisText.caption.copyWith(fontSize: 12)),
-        Text(value, style: OasisText.number.copyWith(fontSize: 20)),
+        Text(label, style: OasisText.micro.copyWith(color: OasisColors.onInkMuted)),
+        const SizedBox(height: 2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(value, style: OasisText.number.copyWith(fontSize: 16, color: OasisColors.onInk)),
+        ),
       ],
     ),
   );
 }
 
+/// A reward as a photo card: name and progress sit on a dark fade at the bottom.
+class _RewardCard extends StatelessWidget {
+  const _RewardCard({required this.name, required this.points, required this.art, required this.have});
+  final String name;
+  final int points;
+  final String art;
+  final int have;
+
+  @override
+  Widget build(BuildContext context) {
+    final ready = have >= points;
+    return SizedBox(
+      width: 164,
+      child: DecoratedBox(
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(OasisRadius.card), boxShadow: OasisShadows.hero),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(OasisRadius.card),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              CatalogImage(art: art),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x00111111), Color(0x14111111), Color(0xE6111111)],
+                    stops: [0, 0.35, 0.78],
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 12,
+                right: 12,
+                bottom: 12,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      ready ? 'Ready to redeem' : '${points - have} pts to go',
+                      style: OasisText.micro.copyWith(color: OasisColors.goldLight),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: OasisText.title.copyWith(fontSize: 14, color: OasisColors.onInk),
+                    ),
+                    const SizedBox(height: 8),
+                    GoldProgressBar(value: have / points, height: 5),
+                  ],
+                ),
+              ),
+              const FoilEdge(radius: OasisRadius.card),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Toggle extends StatelessWidget {
-  const _Toggle({required this.title, required this.subtitle, required this.value, required this.onChanged});
+  const _Toggle({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+  final IconData icon;
   final String title;
   final String subtitle;
   final bool value;
   final ValueChanged<bool> onChanged;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: MergeSemantics(
-      child: GlassCard(
-        onTap: () => onChanged(!value),
-        radius: OasisRadius.row,
-        padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Pressable(
+      onTap: () => onChanged(!value),
+      scale: 0.99,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
         child: Row(
           children: [
+            _RowIcon(icon: icon),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -448,38 +451,45 @@ class _InfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = danger ? OasisColors.danger : OasisColors.ink;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: GlassCard(
-        onTap: onTap,
-        semanticLabel: title,
-        radius: OasisRadius.row,
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: danger ? OasisColors.dangerTint : OasisColors.surfaceAlt,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: BrandIcon(icon, size: 21, color: color),
+    final row = Padding(
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          _RowIcon(icon: icon, danger: danger),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: OasisText.title.copyWith(fontSize: 14, color: color)),
+                if (subtitle != null) Text(subtitle!, style: OasisText.caption.copyWith(fontSize: 12)),
+              ],
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: OasisText.title.copyWith(fontSize: 14, color: color)),
-                  if (subtitle != null) Text(subtitle!, style: OasisText.caption.copyWith(fontSize: 12)),
-                ],
-              ),
-            ),
-            if (onTap != null) const BrandIcon(Icons.chevron_right_rounded, color: OasisColors.muted),
-          ],
-        ),
+          ),
+          if (onTap != null) const BrandIcon(Icons.chevron_right_rounded, color: OasisColors.muted),
+        ],
       ),
     );
+    return onTap == null
+        ? Semantics(label: title, child: row)
+        : Pressable(onTap: onTap, semanticLabel: title, scale: 0.99, child: row);
   }
+}
+
+class _RowIcon extends StatelessWidget {
+  const _RowIcon({required this.icon, this.danger = false});
+  final IconData icon;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 44,
+    height: 44,
+    decoration: BoxDecoration(
+      gradient: danger ? null : OasisGradients.black,
+      color: danger ? OasisColors.dangerTint : null,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: BrandIcon(icon, size: 20, color: danger ? OasisColors.danger : OasisColors.goldLight),
+  );
 }

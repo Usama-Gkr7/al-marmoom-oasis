@@ -12,7 +12,6 @@ import '../../../core/widgets/catalog_widgets.dart';
 import '../../../core/widgets/item_grid.dart';
 import '../../../core/widgets/ledger_row.dart';
 import '../../../core/widgets/page.dart';
-import '../../../core/widgets/points_strip.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -45,23 +44,7 @@ class HomeScreen extends ConsumerWidget {
           Pressable(
             onTap: () => context.go('/profile'),
             semanticLabel: 'Profile',
-            child: Container(
-              width: 46,
-              height: 46,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [OasisColors.coral, OasisColors.gold],
-                ),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Text(
-                profile?.initial ?? 'G',
-                style: OasisText.number.copyWith(fontSize: 18, color: OasisColors.onGold),
-              ),
-            ),
+            child: GoldRingAvatar(initial: profile?.initial ?? 'G', size: 50),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -71,7 +54,7 @@ class HomeScreen extends ConsumerWidget {
                 Text(_greeting(), style: OasisText.caption.copyWith(height: 20 / 13)),
                 Text(
                   profile?.firstName ?? 'Guest',
-                  style: OasisText.h2.copyWith(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -0.4),
+                  style: OasisText.h2.copyWith(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5),
                 ),
               ],
             ),
@@ -84,34 +67,25 @@ class HomeScreen extends ConsumerWidget {
           ),
         ],
       ),
-      const SizedBox(height: 22),
-      Pressable(
-        onTap: () => context.go('/profile'),
-        semanticLabel: 'Wallet details',
-        scale: 0.98,
-        child: Tilt(
-          child: WalletCard(
-            balanceAed: wallet.balanceFils ~/ 100,
-            points: wallet.points,
-            rewardProgress: (wallet.points % LoyaltyRules.rewardStep) / LoyaltyRules.rewardStep,
-            pointsToNextReward: toReward,
-          ),
+      const SizedBox(height: 20),
+      Tilt(
+        maxDegrees: 3,
+        child: _WalletStage(
+          balanceAed: wallet.balanceFils ~/ 100,
+          points: wallet.points,
+          toReward: toReward,
+          tier: tier,
+          onOpen: () => context.go('/profile'),
+          actions: [
+            OrbAction(icon: Icons.add_rounded, label: 'Top up', onTap: () => context.push('/top-up')),
+            OrbAction(icon: Icons.restaurant_menu_rounded, label: 'Menu', onTap: () => openTab(ExploreTab.menu)),
+            OrbAction(icon: Icons.explore_outlined, label: 'Rides', onTap: () => openTab(ExploreTab.rides)),
+            OrbAction(icon: Icons.qr_code_2_rounded, label: 'My QR', onTap: () => context.push('/my-qr')),
+          ],
         ),
       ),
       const SizedBox(height: 14),
-      PointsStrip(
-        onTap: () => context.go('/profile'),
-        title: Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            ShineText('${wallet.points} pts', style: OasisText.label.copyWith(fontSize: 12)),
-            Flexible(child: Text(' · ${tier.label} member', maxLines: 1, overflow: TextOverflow.ellipsis)),
-          ],
-        ),
-        subtitle: '$toReward pts to your next reward · every order earns points',
-        trailing: Text('Rewards', style: OasisText.label),
-      ),
+      _JourneyCard(points: wallet.points, tier: tier, onTap: () => context.go('/profile')),
       const SizedBox(height: 12),
       GoldTintCard(
         onTap: () => context.push('/invite'),
@@ -122,15 +96,8 @@ class HomeScreen extends ConsumerWidget {
               child: Container(
                 width: 44,
                 height: 44,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFF2B2B2B), Color(0xFF0D0D0D)],
-                  ),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const BrandIcon(Icons.card_giftcard_rounded, color: Color(0xFFF3D892), size: 22),
+                decoration: BoxDecoration(gradient: OasisGradients.black, borderRadius: BorderRadius.circular(14)),
+                child: const BrandIcon(Icons.card_giftcard_rounded, color: OasisColors.goldLight, size: 22),
               ),
             ),
             const SizedBox(width: 12),
@@ -141,26 +108,14 @@ class HomeScreen extends ConsumerWidget {
                   Text('Invite friends, get 200 pts', style: OasisText.title.copyWith(fontSize: 15)),
                   Text(
                     'They get AED 20 on their first top-up',
-                    style: OasisText.caption.copyWith(fontSize: 12, color: const Color(0xFF6B4510)),
+                    style: OasisText.caption.copyWith(fontSize: 12, color: OasisColors.goldTextOnTint),
                   ),
                 ],
               ),
             ),
-            const BrandIcon(Icons.chevron_right_rounded, color: Color(0xFF6B4510)),
+            const BrandIcon(Icons.chevron_right_rounded, color: OasisColors.goldTextOnTint),
           ],
         ),
-      ),
-      const SizedBox(height: 18),
-      Row(
-        children: [
-          _QuickAction(icon: Icons.add_rounded, label: 'Top up', onTap: () => context.push('/top-up')),
-          const SizedBox(width: 10),
-          _QuickAction(icon: Icons.restaurant_menu_rounded, label: 'Menu', onTap: () => openTab(ExploreTab.menu)),
-          const SizedBox(width: 10),
-          _QuickAction(icon: Icons.explore_outlined, label: 'Rides', onTap: () => openTab(ExploreTab.rides)),
-          const SizedBox(width: 10),
-          _QuickAction(icon: Icons.qr_code_2_rounded, label: 'My QR', onTap: () => context.push('/my-qr')),
-        ],
       ),
       if (wallet.balanceFils < Money.aed(50)) ...[
         const SizedBox(height: 16),
@@ -305,31 +260,6 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _QuickAction extends StatelessWidget {
-  const _QuickAction({required this.icon, required this.label, required this.onTap});
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Pressable(
-        onTap: onTap,
-        semanticLabel: label,
-        scale: 0.95,
-        child: Column(
-          children: [
-            GlassBox(style: GlassStyle.card, radius: 20, width: 56, height: 56, child: BrandIcon(icon, size: 24)),
-            const SizedBox(height: 8),
-            Text(label, style: OasisText.label.copyWith(fontSize: 12)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _RoundIcon extends StatelessWidget {
   const _RoundIcon(this.icon);
   final IconData icon;
@@ -400,6 +330,142 @@ class _ComingSoonRail extends ConsumerWidget {
         separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, i) =>
             FeatureCard(title: soon[i].name, subtitle: soon[i].note, tag: 'Soon', art: soon[i].art, width: 200),
+      ),
+    );
+  }
+}
+
+/// The wallet on its black stage: balance, tier, points and the four main actions.
+class _WalletStage extends StatelessWidget {
+  const _WalletStage({
+    required this.balanceAed,
+    required this.points,
+    required this.toReward,
+    required this.tier,
+    required this.onOpen,
+    required this.actions,
+  });
+
+  final int balanceAed;
+  final int points;
+  final int toReward;
+  final LoyaltyTier tier;
+  final VoidCallback onOpen;
+  final List<Widget> actions;
+
+  static String _group(int n) => n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+
+  @override
+  Widget build(BuildContext context) {
+    return AuroraPanel(
+      padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        'Oasis wallet',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: OasisText.label.copyWith(fontSize: 12, color: OasisColors.onInkMuted),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    const LiveBadge(onDark: true),
+                  ],
+                ),
+              ),
+              TierChip(label: '${tier.label} member'),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Pressable(
+            onTap: onOpen,
+            semanticLabel: 'Wallet details',
+            scale: 0.98,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text('AED', style: OasisText.number.copyWith(fontSize: 18, color: OasisColors.goldLight)),
+                const SizedBox(width: 8),
+                CountUpText(
+                  value: balanceAed,
+                  format: _group,
+                  semanticsFormat: (v) => 'Wallet balance AED ${_group(v)}',
+                  style: OasisText.number.copyWith(
+                    fontSize: 52,
+                    height: 1.05,
+                    letterSpacing: -1.6,
+                    color: OasisColors.onInk,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: '${_group(points)} pts',
+                  style: OasisText.label.copyWith(fontSize: 13, color: OasisColors.goldLight),
+                ),
+                TextSpan(text: '  ·  $toReward pts to your next reward'),
+              ],
+            ),
+            style: OasisText.caption.copyWith(fontSize: 13, color: OasisColors.onInkMuted),
+          ),
+          const SizedBox(height: 18),
+          const Divider(height: 1, thickness: 1, color: OasisColors.onInkLine),
+          const SizedBox(height: 18),
+          Row(children: [for (final a in actions) Expanded(child: a)]),
+        ],
+      ),
+    );
+  }
+}
+
+/// Where the guest stands on the tier journey: Sand, Dune, Falcon.
+class _JourneyCard extends StatelessWidget {
+  const _JourneyCard({required this.points, required this.tier, required this.onTap});
+
+  final int points;
+  final LoyaltyTier tier;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final next = tier.next;
+    return GlassCard(
+      onTap: onTap,
+      semanticLabel: 'Rewards and tiers',
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text('Your journey', style: OasisText.title.copyWith(fontSize: 15)),
+              const Spacer(),
+              Text('Rewards', style: OasisText.label),
+              const BrandIcon(Icons.chevron_right_rounded, size: 20),
+            ],
+          ),
+          Text(
+            next == null
+                ? '${tier.label} · top tier reached'
+                : '${next.minPoints - points} pts to ${next.label} · every order earns points',
+            style: OasisText.caption.copyWith(fontSize: 12),
+          ),
+          const SizedBox(height: 16),
+          MilestoneTrack(stops: [for (final t in LoyaltyTier.values) (t.label, t.minPoints)], value: points),
+        ],
       ),
     );
   }

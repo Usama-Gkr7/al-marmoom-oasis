@@ -22,6 +22,16 @@ abstract final class OasisColors {
   static const warningTint = Color(0xFFFFF1D2);
   static const dangerTint = Color(0xFFFDECEA);
   static const onInk = Color(0xFFFFFFFF);
+
+  /// Secondary text on black panels (about 9:1 on ink).
+  static const onInkMuted = Color(0xB8FFFFFF);
+
+  /// Hairlines and tracks on black panels.
+  static const onInkLine = Color(0x24FFFFFF);
+
+  /// The black premium panel behind the wallet and membership.
+  static const panel = Color(0xFF0B0A09);
+  static const panelLift = Color(0xFF2A2621);
   static const onGold = Color(0xFF1B140A);
   static const glassFill = Color(0x94FFFFFF);
   static const glassFill2 = Color(0x57FFFFFF);
