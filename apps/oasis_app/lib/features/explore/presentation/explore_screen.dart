@@ -61,6 +61,7 @@ class ExploreScreen extends ConsumerWidget {
     final notifier = ref.read(exploreFilterProvider.notifier);
 
     return OasisPage(
+      maxWidth: OasisLayout.maxContent,
       children: [
         Row(
           children: [
@@ -212,7 +213,10 @@ class _TabBody extends ConsumerWidget {
                 message: 'Nothing matches your search.',
               )
             else
-              for (final a in list) ActivityTile(activity: a, onTap: () => showActivitySheet(context, a)),
+              AdaptiveColumns(
+                maxColumns: 2,
+                children: [for (final a in list) ActivityTile(activity: a, onTap: () => showActivitySheet(context, a))],
+              ),
             if (henna)
               GlassCard(
                 padding: const EdgeInsets.all(14),

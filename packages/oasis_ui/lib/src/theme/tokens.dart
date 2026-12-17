@@ -88,6 +88,42 @@ abstract final class OasisSpace {
   static const screen = 20.0;
 }
 
+/// Screen sizes, from the prototype's phone, tablet and web modes.
+abstract final class OasisLayout {
+  /// From this window width the app uses the side menu instead of the bottom nav (tablets, desktop).
+  static const wide = 700.0;
+
+  /// Side menu width.
+  static const sideNav = 200.0;
+
+  /// Content wider than this splits Home into two columns.
+  static const split = 720.0;
+
+  /// Single-column screens (profile, top-up, review) stay this wide on big screens.
+  static const narrow = 520.0;
+
+  /// Widest the content area gets on large desktops.
+  static const maxContent = 1180.0;
+
+  /// Item grids fit as many columns of at least this width as there is room for.
+  static const gridMinTile = 160.0;
+
+  /// Bottom sheets become centred cards this wide on big screens.
+  static const dialog = 480.0;
+
+  /// Cart bar and toasts float at this width on big screens.
+  static const floating = 360.0;
+
+  /// Big-screen page padding.
+  static const widePadH = 32.0;
+  static const widePadTop = 28.0;
+
+  static bool isWide(BuildContext context) => MediaQuery.sizeOf(context).width >= wide;
+
+  /// Columns for an item grid of [width], at least two.
+  static int gridColumns(double width, {double gap = 12}) => ((width + gap) / (gridMinTile + gap)).floor().clamp(2, 8);
+}
+
 abstract final class OasisMotion {
   static const spring = Cubic(0.34, 1.56, 0.64, 1);
   static const ease = Cubic(0.2, 0.8, 0.2, 1);

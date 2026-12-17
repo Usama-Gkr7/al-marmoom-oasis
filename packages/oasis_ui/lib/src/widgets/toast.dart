@@ -66,10 +66,13 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final slide = CurvedAnimation(parent: _c, curve: OasisMotion.spring, reverseCurve: Curves.easeIn);
+    // Big screens: a 360 px toast in the top-right corner (prototype web mode).
+    final wide = OasisLayout.isWide(context);
     return Positioned(
-      left: 12,
-      right: 12,
-      top: MediaQuery.paddingOf(context).top + 10,
+      left: wide ? null : 12,
+      right: wide ? 16 : 12,
+      width: wide ? OasisLayout.floating : null,
+      top: MediaQuery.paddingOf(context).top + (wide ? 16 : 10),
       child: FadeTransition(
         opacity: _c,
         child: SlideTransition(

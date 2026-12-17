@@ -11,7 +11,7 @@ class OasisPage extends StatelessWidget {
     this.showBack = false,
     this.bottomPadding = 120,
     this.onBack,
-    this.maxWidth = 560,
+    this.maxWidth = OasisLayout.narrow,
   });
 
   final List<Widget> children;
@@ -19,19 +19,24 @@ class OasisPage extends StatelessWidget {
   final bool showBack;
   final double bottomPadding;
   final VoidCallback? onBack;
+
+  /// Content width on big screens. Phones always use the full width.
+  /// Pass [OasisLayout.maxContent] for screens that spread out (Home, Explore, Orders).
   final double maxWidth;
 
   @override
   Widget build(BuildContext context) {
+    final wide = OasisLayout.isWide(context);
+    final padH = wide ? OasisLayout.widePadH : OasisSpace.screen;
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth),
+            constraints: BoxConstraints(maxWidth: maxWidth + padH * 2),
             child: ListView(
-              padding: EdgeInsets.fromLTRB(OasisSpace.screen, 12, OasisSpace.screen, bottomPadding),
+              padding: EdgeInsets.fromLTRB(padH, wide ? OasisLayout.widePadTop : 12, padH, wide ? 100 : bottomPadding),
               children: [
                 if (showBack || title != null)
                   EntryRise(

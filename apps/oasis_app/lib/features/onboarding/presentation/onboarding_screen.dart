@@ -58,58 +58,65 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final last = _index == _slides.length - 1;
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: OasisSpace.screen, vertical: 12),
-          child: Column(
-            children: [
-              Row(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: OasisLayout.narrow),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: OasisSpace.screen, vertical: 12),
+              child: Column(
                 children: [
-                  const OasisArabicName(text: 'المرموم'),
-                  const Spacer(),
-                  OasisLink(label: 'Skip', onPressed: _finish),
-                ],
-              ),
-              Expanded(
-                child: PageView.builder(
-                  controller: _pages,
-                  itemCount: _slides.length,
-                  onPageChanged: (i) => setState(() => _index = i),
-                  itemBuilder: (context, i) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  Row(
                     children: [
-                      Expanded(child: Center(child: _slides[i].art)),
-                      Text(_slides[i].title, style: OasisText.h1),
-                      const SizedBox(height: 10),
-                      Text(_slides[i].body, style: OasisText.body.copyWith(color: OasisColors.muted)),
-                      const SizedBox(height: 24),
+                      const OasisArabicName(text: 'المرموم'),
+                      const Spacer(),
+                      OasisLink(label: 'Skip', onPressed: _finish),
                     ],
                   ),
-                ),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var i = 0; i < _slides.length; i++)
-                    AnimatedContainer(
-                      duration: OasisMotion.chip,
-                      curve: OasisMotion.spring,
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      width: i == _index ? 26 : 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        gradient: i == _index ? OasisGradients.black : null,
-                        color: i == _index ? null : OasisColors.ink.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(4),
+                  Expanded(
+                    child: PageView.builder(
+                      controller: _pages,
+                      itemCount: _slides.length,
+                      onPageChanged: (i) => setState(() => _index = i),
+                      itemBuilder: (context, i) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: Center(child: _slides[i].art)),
+                          Text(_slides[i].title, style: OasisText.h1),
+                          const SizedBox(height: 10),
+                          Text(_slides[i].body, style: OasisText.body.copyWith(color: OasisColors.muted)),
+                          const SizedBox(height: 24),
+                        ],
                       ),
                     ),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var i = 0; i < _slides.length; i++)
+                        AnimatedContainer(
+                          duration: OasisMotion.chip,
+                          curve: OasisMotion.spring,
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          width: i == _index ? 26 : 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            gradient: i == _index ? OasisGradients.black : null,
+                            color: i == _index ? null : OasisColors.ink.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  OasisButton(
+                    label: last ? 'Get started' : 'Next',
+                    onPressed: last
+                        ? _finish
+                        : () => _pages.nextPage(duration: OasisMotion.sheet, curve: OasisMotion.ease),
+                  ),
                 ],
               ),
-              const SizedBox(height: 20),
-              OasisButton(
-                label: last ? 'Get started' : 'Next',
-                onPressed: last ? _finish : () => _pages.nextPage(duration: OasisMotion.sheet, curve: OasisMotion.ease),
-              ),
-            ],
+            ),
           ),
         ),
       ),

@@ -18,31 +18,54 @@ class AppShell extends ConsumerWidget {
     final cart = ref.watch(cartProvider);
     final active = ref.watch(activeOrderCountProvider);
     final showCart = !cart.isEmpty && shell.currentIndex < 2;
+    final items = [
+      const OasisNavItem(icon: Icons.home_outlined, label: 'Home'),
+      const OasisNavItem(icon: Icons.explore_outlined, label: 'Explore'),
+      OasisNavItem(icon: Icons.receipt_long_outlined, label: 'Orders', badge: active),
+      const OasisNavItem(icon: Icons.person_outline_rounded, label: 'Profile'),
+    ];
+    void onTap(int i) => shell.goBranch(i, initialLocation: i == shell.currentIndex);
+    final cartBar = AnimatedSwitcher(
+      duration: OasisMotion.sheet,
+      switchInCurve: OasisMotion.ease,
+      transitionBuilder: (child, a) => SlideTransition(
+        position: Tween(begin: const Offset(0, 0.6), end: Offset.zero).animate(a),
+        child: FadeTransition(opacity: a, child: child),
+      ),
+      child: showCart ? _CartBar(key: const ValueKey('cart'), cart: cart) : const SizedBox.shrink(),
+    );
+
+    // Tablets and desktop: side menu on the left, cart bar floating bottom-right (prototype web mode).
+    if (OasisLayout.isWide(context)) {
+      return Scaffold(
+        body: Row(
+          children: [
+            OasisSideNav(index: shell.currentIndex, onTap: onTap, items: items),
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned.fill(child: shell),
+                  Positioned(
+                    right: 8,
+                    bottom: MediaQuery.paddingOf(context).bottom + 14,
+                    width: OasisLayout.floating + 32,
+                    child: cartBar,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return Scaffold(
       extendBody: true,
       body: shell,
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AnimatedSwitcher(
-            duration: OasisMotion.sheet,
-            switchInCurve: OasisMotion.ease,
-            transitionBuilder: (child, a) => SlideTransition(
-              position: Tween(begin: const Offset(0, 0.6), end: Offset.zero).animate(a),
-              child: FadeTransition(opacity: a, child: child),
-            ),
-            child: showCart ? _CartBar(key: const ValueKey('cart'), cart: cart) : const SizedBox.shrink(),
-          ),
-          OasisBottomNav(
-            index: shell.currentIndex,
-            onTap: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
-            items: [
-              const OasisNavItem(icon: Icons.home_outlined, label: 'Home'),
-              const OasisNavItem(icon: Icons.explore_outlined, label: 'Explore'),
-              OasisNavItem(icon: Icons.receipt_long_outlined, label: 'Orders', badge: active),
-              const OasisNavItem(icon: Icons.person_outline_rounded, label: 'Profile'),
-            ],
-          ),
+          cartBar,
+          OasisBottomNav(index: shell.currentIndex, onTap: onTap, items: items),
         ],
       ),
     );

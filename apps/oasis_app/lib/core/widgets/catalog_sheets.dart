@@ -30,8 +30,37 @@ class _BlurSheetRoute<T> extends ModalBottomSheetRoute<T> {
   ImageFilter? get filter => ImageFilter.blur(sigmaX: 3, sigmaY: 3);
 }
 
-Future<void> _showSheet(BuildContext context, Widget child) =>
-    Navigator.of(context, rootNavigator: true).push(_BlurSheetRoute<void>(builder: (_) => child));
+/// On tablets and desktop the same sheet opens as a centred card that fades in (prototype web mode).
+class _BlurDialogRoute<T> extends RawDialogRoute<T> {
+  _BlurDialogRoute({required Widget child})
+    : super(
+        barrierColor: const Color(0x52281E0F),
+        barrierLabel: 'Close',
+        transitionDuration: const Duration(milliseconds: 300),
+        pageBuilder: (context, _, _) => SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: OasisLayout.dialog),
+              child: Material(type: MaterialType.transparency, child: child),
+            ),
+          ),
+        ),
+        transitionBuilder: (context, a, _, child) {
+          final t = CurvedAnimation(parent: a, curve: OasisMotion.ease);
+          return FadeTransition(
+            opacity: t,
+            child: ScaleTransition(scale: Tween(begin: 0.96, end: 1.0).animate(t), child: child),
+          );
+        },
+      );
+
+  @override
+  ImageFilter? get filter => ImageFilter.blur(sigmaX: 3, sigmaY: 3);
+}
+
+Future<void> _showSheet(BuildContext context, Widget child) => Navigator.of(context, rootNavigator: true).push(
+  OasisLayout.isWide(context) ? _BlurDialogRoute<void>(child: child) : _BlurSheetRoute<void>(builder: (_) => child),
+);
 
 /// Opens the dish detail sheet.
 Future<void> showItemSheet(BuildContext context, MenuItem item, {required bool soldOut}) =>
@@ -51,13 +80,14 @@ class _SheetFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final card = OasisLayout.isWide(context);
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.92),
       child: GlassBox(
         style: GlassStyle.sheet,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+        borderRadius: card ? BorderRadius.circular(28) : const BorderRadius.vertical(top: Radius.circular(32)),
         child: SingleChildScrollView(
-          padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 14),
+          padding: EdgeInsets.only(bottom: card ? 20 : MediaQuery.paddingOf(context).bottom + 14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

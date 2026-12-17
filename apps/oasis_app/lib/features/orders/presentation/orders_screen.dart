@@ -29,6 +29,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     final earned = all.fold(0, (s, o) => s + o.points);
 
     return OasisPage(
+      maxWidth: OasisLayout.maxContent,
       children: [
         Semantics(header: true, child: Text('Order history', style: OasisText.h1)),
         const SizedBox(height: 4),
