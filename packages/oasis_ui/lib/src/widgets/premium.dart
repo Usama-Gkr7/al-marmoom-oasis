@@ -269,13 +269,13 @@ class PorcelainTile extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: dark ? const [Color(0xFF454B2B), Color(0xFF30351C)] : const [Colors.white, Color(0xFFF3EFE7)],
+          colors: dark ? const [Color(0xFF423E29), Color(0xFF36331F)] : const [Colors.white, Color(0xFFF3EFE7)],
         ),
-        border: Border.all(color: dark ? const Color(0x1FFFFFFF) : const Color(0x14000000), width: 0.5),
+        border: Border.all(color: dark ? const Color(0x14FFF0D8) : const Color(0x14000000), width: 0.5),
         boxShadow: dark
             ? const [
-                BoxShadow(color: Color(0x66000000), offset: Offset(0, 2), blurRadius: 4),
-                BoxShadow(color: Color(0x80000000), offset: Offset(0, 10), blurRadius: 18, spreadRadius: -8),
+                BoxShadow(color: Color(0x40140E06), offset: Offset(0, 2), blurRadius: 4),
+                BoxShadow(color: Color(0x66140E06), offset: Offset(0, 10), blurRadius: 18, spreadRadius: -8),
               ]
             : const [
                 BoxShadow(color: Color(0x1A000000), offset: Offset(0, 1), blurRadius: 2),
@@ -289,7 +289,7 @@ class PorcelainTile extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.center,
           colors: [
-            Colors.white.withValues(alpha: dark ? 0.08 : 0.9),
+            Colors.white.withValues(alpha: dark ? 0.03 : 0.9),
             Colors.white.withValues(alpha: 0),
           ],
           stops: const [0, 0.08],

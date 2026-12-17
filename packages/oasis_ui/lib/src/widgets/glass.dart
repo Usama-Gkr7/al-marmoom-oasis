@@ -64,12 +64,9 @@ class GlassStyle {
   static const _white90 = Color(0xE6FFFFFF);
   static const _white35 = Color(0x59FFFFFF);
   static const _edge = Color(0xD9FFFFFF);
-  static const _darkEdge = Color(0x1FFFFFFF);
-  static const _darkSoft = CssShadow(Color(0x99000000), dy: 14, blur: 30, spread: -14);
-  static const _darkInsets = [
-    CssShadow(Color(0x1FFFFFFF), dy: 1, blur: 1, inset: true),
-    CssShadow(Color(0x0AFFFFFF), dy: -1, blur: 1, inset: true),
-  ];
+  static const _darkEdge = Color(0x12FFF0D8);
+  static const _darkSoft = CssShadow(Color(0x66140E06), dy: 12, blur: 28, spread: -14);
+  static const _darkInsets = [CssShadow(Color(0x0FFFF0D8), dy: 1, blur: 1, inset: true)];
   static const _soft = CssShadow(Color(0x47281E0A), dy: 12, blur: 32, spread: -14);
   static const _glassInsets = [
     CssShadow(_white90, dy: 1, blur: 1, inset: true),
@@ -81,13 +78,13 @@ class GlassStyle {
   // Cards sit lifted off the page: a lit top edge, a soft bevel at the foot, a tight contact
   // shadow and a long key shadow below.
   static const _cardDark = GlassStyle(
-    fill: CssLinear(160, [Color(0xFF373C21), Color(0xF22C3018)]),
-    border: Color(0x24FFFFFF),
+    // Matte olive-brown: no glare, only a faint warm edge and a soft lift.
+    fill: CssLinear(160, [Color(0xFF3A3724), Color(0xFF332F1F)]),
+    border: Color(0x14FFF0D8),
     shadows: [
-      CssShadow(Color(0x2EFFFFFF), dy: 1, blur: 1, inset: true),
-      CssShadow(Color(0x40000000), dy: -2, blur: 3, inset: true),
-      CssShadow(Color(0x73000000), dy: 2, blur: 4),
-      CssShadow(Color(0xB3000000), dy: 18, blur: 34, spread: -14),
+      CssShadow(Color(0x0FFFF0D8), dy: 1, blur: 1, inset: true),
+      CssShadow(Color(0x40140E06), dy: 2, blur: 4),
+      CssShadow(Color(0x73140E06), dy: 16, blur: 30, spread: -14),
     ],
   );
   static const _cardLight = GlassStyle(
@@ -104,7 +101,7 @@ class GlassStyle {
   /// Floating frosted layers: nav, tabs, bell, points pill (`blur(24px)`).
   static GlassStyle get frosted => OasisColors.isDark ? _frostedDark : _frostedLight;
   static const _frostedDark = GlassStyle(
-    fill: CssLinear(135, [Color(0xDE383D22), Color(0xBF2A2E18)]),
+    fill: CssLinear(135, [Color(0xE63B3825), Color(0xD92F2B1C)]),
     border: _darkEdge,
     shadows: [..._darkInsets, _darkSoft],
     blur: 24,
@@ -119,7 +116,7 @@ class GlassStyle {
   /// Frosted look without the blur, for frosted controls that sit inside scrolling content.
   static GlassStyle get frostedFlat => OasisColors.isDark ? _frostedFlatDark : _frostedFlatLight;
   static const _frostedFlatDark = GlassStyle(
-    fill: CssLinear(135, [Color(0xF0383D22), Color(0xE62A2E18)]),
+    fill: CssLinear(135, [Color(0xF53B3825), Color(0xF02F2B1C)]),
     border: _darkEdge,
     shadows: [..._darkInsets, _darkSoft],
   );
@@ -167,10 +164,10 @@ class GlassStyle {
   /// White pill that slides inside segmented tabs.
   static GlassStyle get tabPill => OasisColors.isDark ? _tabPillDark : _tabPillLight;
   static const _tabPillDark = GlassStyle(
-    color: Color(0xFF464C2D),
+    color: Color(0xFF4A4530),
     shadows: [
-      CssShadow(Color(0x24FFFFFF), dy: 1, inset: true),
-      CssShadow(Color(0x80000000), dy: 6, blur: 14, spread: -6),
+      CssShadow(Color(0x14FFF0D8), dy: 1, inset: true),
+      CssShadow(Color(0x59140E06), dy: 6, blur: 14, spread: -6),
     ],
   );
   static const _tabPillLight = GlassStyle(
@@ -192,7 +189,7 @@ class GlassStyle {
 
   /// Smoky cart bar.
   static const smoke = GlassStyle(
-    fill: CssLinear(135, [Color(0xD1272B16), Color(0xB8383D22)]),
+    fill: CssLinear(135, [Color(0xD12A2817), Color(0xB83B3825)]),
     border: Color(0x2EFFFFFF),
     shadows: [
       CssShadow(Color(0x2EFFFFFF), dy: 1, inset: true),
@@ -204,7 +201,7 @@ class GlassStyle {
   /// Bottom sheet glass.
   static GlassStyle get sheet => OasisColors.isDark ? _sheetDark : _sheetLight;
   static const _sheetDark = GlassStyle(
-    fill: CssLinear(160, [Color(0xF5333820), Color(0xF02A2E18)]),
+    fill: CssLinear(160, [Color(0xF5373421), Color(0xF02D2A1A)]),
     border: _darkEdge,
     shadows: [..._darkInsets, _darkSoft],
     blur: 24,
@@ -219,8 +216,8 @@ class GlassStyle {
   /// Soft gold invite card (`.refcard`).
   static GlassStyle get goldTint => OasisColors.isDark ? _goldTintDark : _goldTintLight;
   static const _goldTintDark = GlassStyle(
-    fill: CssLinear(135, [Color(0xFF3B3619), Color(0xFF4A3F1D)]),
-    border: Color(0x66D9A94E),
+    fill: CssLinear(135, [Color(0xFF3E3419), Color(0xFF47391D)]),
+    border: Color(0x40D9A94E),
     shadows: [..._darkInsets, _darkSoft],
   );
   static const _goldTintLight = GlassStyle(
@@ -237,7 +234,7 @@ class GlassStyle {
   /// Coral-tinted info banner (`.banner`).
   static GlassStyle get banner => OasisColors.isDark ? _bannerDark : _bannerLight;
   static const _bannerDark = GlassStyle(
-    fill: CssLinear(120, [Color(0xFF402C1E), Color(0xFF34301B)]),
+    fill: CssLinear(120, [Color(0xFF432E1F), Color(0xFF38301D)]),
     border: Color(0x66FF8C6E),
   );
   static const _bannerLight = GlassStyle(
@@ -248,9 +245,9 @@ class GlassStyle {
   /// White secondary button (`.btn.ghost`).
   static GlassStyle get ghost => OasisColors.isDark ? _ghostDark : _ghostLight;
   static const _ghostDark = GlassStyle(
-    color: Color(0xFF30351C),
-    border: Color(0x1FFFFFFF),
-    shadows: [CssShadow(Color(0x24FFFFFF), dy: 1, inset: true), _darkSoft],
+    color: Color(0xFF36331F),
+    border: _darkEdge,
+    shadows: [..._darkInsets, _darkSoft],
   );
   static const _ghostLight = GlassStyle(
     color: Color(0xFFFFFFFF),
@@ -263,10 +260,7 @@ class GlassStyle {
 
   /// Solid white card that carries an animated glow border.
   static GlassStyle get white => OasisColors.isDark ? _whiteDark : _whiteLight;
-  static const _whiteDark = GlassStyle(
-    color: Color(0xFF2D3119),
-    shadows: [CssShadow(Color(0x1FFFFFFF), dy: 1, inset: true), _darkSoft],
-  );
+  static const _whiteDark = GlassStyle(color: Color(0xFF332F1F), shadows: [..._darkInsets, _darkSoft]);
   static const _whiteLight = GlassStyle(
     color: Color(0xFFFFFFFF),
     shadows: [

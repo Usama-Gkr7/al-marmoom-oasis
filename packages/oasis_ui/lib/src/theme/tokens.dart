@@ -16,24 +16,24 @@ abstract final class OasisColors {
 
   static Color _pick(Color light, Color dark) => _dark ? dark : light;
 
-  // Roles: light value, then the "oasis night" dark value (deep olive from the website, champagne gold).
+  // Roles: light value, then the "oasis night" dark value (deep olive from the website warmed with desert brown, matte).
   static const backgroundLight = Color(0xFFF5F4F1);
-  static const backgroundDark = Color(0xFF272B16);
+  static const backgroundDark = Color(0xFF29291A);
   static Color get background => _pick(backgroundLight, backgroundDark);
-  static Color get surface => _pick(const Color(0xFFFFFFFF), const Color(0xFF30351C));
-  static Color get surfaceAlt => _pick(const Color(0xFFECEBE7), const Color(0xFF3A4024));
+  static Color get surface => _pick(const Color(0xFFFFFFFF), const Color(0xFF36331F));
+  static Color get surfaceAlt => _pick(const Color(0xFFECEBE7), const Color(0xFF423D29));
 
   /// Main text and icons: near-black on light, warm ivory on dark.
   static Color get ink => _pick(const Color(0xFF111111), const Color(0xFFF4EFE6));
   static Color get inkSoft => _pick(const Color(0xFF3A3A3A), const Color(0xFFD8D1C4));
   static Color get muted => _pick(const Color(0xFF666666), const Color(0xFFB3AE9C));
   static Color get line => _pick(const Color(0x1A000000), const Color(0x1FFFFFFF));
-  static Color get goldTint => _pick(const Color(0xFFFFF2CF), const Color(0xFF3B3619));
+  static Color get goldTint => _pick(const Color(0xFFFFF2CF), const Color(0xFF3E3419));
   static Color get goldTextOnTint => _pick(const Color(0xFF8A5A12), const Color(0xFFF0CF85));
   static Color get danger => _pick(const Color(0xFFD13F3F), const Color(0xFFFF8579));
   static Color get success => _pick(const Color(0xFF1D6B3A), const Color(0xFF8FD3A8));
   static Color get successTint => _pick(const Color(0xFFE7F2EA), const Color(0xFF233322));
-  static Color get warningTint => _pick(const Color(0xFFFFF1D2), const Color(0xFF3B3619));
+  static Color get warningTint => _pick(const Color(0xFFFFF1D2), const Color(0xFF3E3419));
   static Color get dangerTint => _pick(const Color(0xFFFDECEA), const Color(0xFF3F2420));
 
   /// Bronze text and icons on light gold (about 6.5:1 either way).
@@ -50,10 +50,10 @@ abstract final class OasisColors {
   static Color get dockIdle => _pick(const Color(0xFF77726A), const Color(0xFFB3AE9C));
 
   /// Switch track when off.
-  static Color get switchOff => _pick(const Color(0xFFE6E1D8), const Color(0xFF4A5033));
-  static Color get glassFill => _pick(const Color(0x94FFFFFF), const Color(0x2EFFFFFF));
+  static Color get switchOff => _pick(const Color(0xFFE6E1D8), const Color(0xFF4E4834));
+  static Color get glassFill => _pick(const Color(0x94FFFFFF), const Color(0x1FFFF0D8));
   static Color get glassFill2 => _pick(const Color(0x57FFFFFF), const Color(0x14FFFFFF));
-  static Color get glassEdge => _pick(const Color(0xD9FFFFFF), const Color(0x24FFFFFF));
+  static Color get glassEdge => _pick(const Color(0xD9FFFFFF), const Color(0x14FFF0D8));
 
   // Brand: the same in both themes.
   static const gold = Color(0xFFB8862F);
@@ -106,7 +106,7 @@ abstract final class OasisGradients {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: OasisColors.isDark
-        ? const [Color(0xFF3B3619), Color(0xFF4A3F1D)]
+        ? const [Color(0xFF3E3419), Color(0xFF47391D)]
         : const [Color(0xFFFFF2CF), Color(0xFFFFE0A6)],
   );
 }
