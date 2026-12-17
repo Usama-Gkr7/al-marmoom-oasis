@@ -24,15 +24,7 @@ class LedgerRow extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         child: Row(
           children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: incoming ? OasisColors.ink.withValues(alpha: 0.07) : OasisColors.goldTint,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: BrandIcon(icon, size: 21, color: incoming ? OasisColors.ink : OasisColors.goldTextOnTint),
-            ),
+            ChampagneTile(icon: icon),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

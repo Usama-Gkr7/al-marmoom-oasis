@@ -545,3 +545,27 @@ class GlassGroup extends StatelessWidget {
     );
   }
 }
+
+/// A champagne icon tile: soft gold tint, bronze icon. [danger] turns it red for destructive rows.
+class ChampagneTile extends StatelessWidget {
+  const ChampagneTile({super.key, required this.icon, this.size = 44, this.danger = false});
+
+  final IconData icon;
+  final double size;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        gradient: danger ? null : OasisGradients.champagne,
+        color: danger ? OasisColors.dangerTint : null,
+        borderRadius: BorderRadius.circular(size * 0.32),
+        border: Border.all(color: danger ? Colors.transparent : OasisColors.goldMid.withValues(alpha: 0.25)),
+      ),
+      child: BrandIcon(icon, size: size * 0.46, color: danger ? OasisColors.danger : OasisColors.bronze),
+    );
+  }
+}

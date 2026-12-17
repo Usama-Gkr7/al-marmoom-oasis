@@ -159,7 +159,7 @@ class HomeScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(12),
               child: Row(
                 children: [
-                  _RoundIcon(o.type == OrderType.food ? Icons.receipt_long_rounded : Icons.schedule_rounded),
+                  ChampagneTile(icon: o.type == OrderType.food ? Icons.receipt_long_rounded : Icons.schedule_rounded),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -198,7 +198,7 @@ class HomeScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            const _RoundIcon(Icons.place_outlined),
+            const ChampagneTile(icon: Icons.place_outlined),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -258,19 +258,6 @@ class HomeScreen extends ConsumerWidget {
       },
     );
   }
-}
-
-class _RoundIcon extends StatelessWidget {
-  const _RoundIcon(this.icon);
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 44,
-    height: 44,
-    decoration: BoxDecoration(color: OasisColors.ink.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(14)),
-    child: BrandIcon(icon, size: 21),
-  );
 }
 
 class _PopularGrid extends ConsumerWidget {

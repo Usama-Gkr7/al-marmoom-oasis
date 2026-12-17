@@ -32,6 +32,17 @@ abstract final class OasisColors {
   /// The black premium panel behind the wallet and membership.
   static const panel = Color(0xFF0B0A09);
   static const panelLift = Color(0xFF2A2621);
+
+  /// Champagne icon tiles: soft gold tint with a bronze icon (about 6.5:1).
+  static const champagneLight = Color(0xFFFFF6DF);
+  static const champagne = Color(0xFFF3DFAE);
+  static const bronze = Color(0xFF7A4E0E);
+
+  /// Idle icons on the black dock (about 5.5:1 on ink).
+  static const dockIdle = Color(0xFF8F8A80);
+
+  /// Switch track when off.
+  static const switchOff = Color(0xFFE6E1D8);
   static const onGold = Color(0xFF1B140A);
   static const glassFill = Color(0x94FFFFFF);
   static const glassFill2 = Color(0x57FFFFFF);
@@ -66,6 +77,11 @@ abstract final class OasisGradients {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [Color(0xFFFFF2CF), Color(0xFFFFE0A6)],
+  );
+  static const champagne = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [OasisColors.champagneLight, OasisColors.champagne],
   );
   static const loyalty = LinearGradient(
     begin: Alignment.topLeft,

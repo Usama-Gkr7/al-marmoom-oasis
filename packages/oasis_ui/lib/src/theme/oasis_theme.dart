@@ -38,6 +38,14 @@ abstract final class OasisTheme {
       highlightColor: Colors.transparent,
       dividerColor: OasisColors.line,
       iconTheme: const IconThemeData(color: OasisColors.ink, size: 22),
+      // Gold track with a white knob when on; warm grey when off.
+      switchTheme: SwitchThemeData(
+        thumbColor: const WidgetStatePropertyAll(Colors.white),
+        trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? OasisColors.goldMid : OasisColors.switchOff,
+        ),
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+      ),
       bottomSheetTheme: const BottomSheetThemeData(backgroundColor: Colors.transparent, elevation: 0),
       textSelectionTheme: const TextSelectionThemeData(
         cursorColor: OasisColors.ink,

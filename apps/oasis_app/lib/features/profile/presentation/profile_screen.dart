@@ -416,7 +416,7 @@ class _Toggle extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
         child: Row(
           children: [
-            _RowIcon(icon: icon),
+            ChampagneTile(icon: icon),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -427,12 +427,7 @@ class _Toggle extends StatelessWidget {
                 ],
               ),
             ),
-            Switch(
-              value: value,
-              onChanged: onChanged,
-              activeTrackColor: OasisColors.ink,
-              activeThumbColor: OasisColors.goldLight,
-            ),
+            Switch(value: value, onChanged: onChanged),
           ],
         ),
       ),
@@ -455,7 +450,7 @@ class _InfoRow extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       child: Row(
         children: [
-          _RowIcon(icon: icon, danger: danger),
+          ChampagneTile(icon: icon, danger: danger),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -474,22 +469,4 @@ class _InfoRow extends StatelessWidget {
         ? Semantics(label: title, child: row)
         : Pressable(onTap: onTap, semanticLabel: title, scale: 0.99, child: row);
   }
-}
-
-class _RowIcon extends StatelessWidget {
-  const _RowIcon({required this.icon, this.danger = false});
-  final IconData icon;
-  final bool danger;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 44,
-    height: 44,
-    decoration: BoxDecoration(
-      gradient: danger ? null : OasisGradients.black,
-      color: danger ? OasisColors.dangerTint : null,
-      borderRadius: BorderRadius.circular(14),
-    ),
-    child: BrandIcon(icon, size: 20, color: danger ? OasisColors.danger : OasisColors.goldLight),
-  );
 }
