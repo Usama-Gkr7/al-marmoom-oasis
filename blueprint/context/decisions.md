@@ -18,3 +18,6 @@
 | 2026-12-21 | Default theme | Light is the default; dark only when the guest picks it (the choice is remembered). |
 | 2026-12-21 | Email sender | Sign-in emails come from "Al Marmoom Oasis" <no-reply@alsalah.app> via Resend (alsalah.app is the parent company domain). An Al Marmoom domain can replace it before launch; only the sender setting changes. |
 | 2026-12-21 | Email rate limit | 100 emails per hour while testing (Resend free plan allows 100 a day); revisit before launch. |
+| 2026-12-21 | Card top-up screen | Stripe's in-app payment sheet (card, Apple Pay, Google Pay); the web test build shows Stripe's card form. |
+| 2026-12-21 | Own top-up amount | AED 50 to AED 5,000 per payment, whole dirhams, and never past the AED 5,000 wallet cap. Stored as settings. |
+| 2026-12-21 | Package bonus | No bonus on any package for now; bonus tiers come later as an admin setting. |
