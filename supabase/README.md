@@ -66,7 +66,9 @@ Never commit them or paste them into a chat.
 - Email sign-in on, sign-ups allowed, "Confirm email" on.
 - Email code: 6 digits, expires after 3600 seconds.
 - Templates "Magic link or OTP" and "Confirm sign up" show `{{ .Token }}` (the code), not a link.
-- Built-in email sender: test use only, low rate limit. Custom SMTP comes with step 15.
+- Email is sent through Resend (custom SMTP): host `smtp.resend.com`, port 465, username `resend`, password = a Resend API key with sending access to `alsalah.app` only (kept in Supabase, never in the repo).
+- Sender: "Al Marmoom Oasis" <no-reply@alsalah.app>. Resend domain alsalah.app is verified (region Tokyo, DNS at GoDaddy).
+- Email rate limit 100 per hour; at most one email per user per 60 seconds.
 
 ## Running the app against live
 
