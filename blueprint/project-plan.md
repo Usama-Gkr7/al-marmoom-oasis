@@ -78,7 +78,7 @@ reference for every screen.
   internal testing first, soft launch to a small group.
 - Web: guest web app, kitchen board and admin panel on the company domain.
 - Backend: Supabase Pro project; Edge Functions for Stripe webhook and payments.
-- Env vars by name: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
+- Env vars by name: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY (app), SUPABASE_SERVICE_ROLE_KEY (Edge Functions only)
   (server only), STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY,
   SENTRY_DSN, FCM credentials.
 

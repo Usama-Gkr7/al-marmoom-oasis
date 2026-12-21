@@ -1,0 +1,7 @@
+{
+  "APP_ENV": "local",
+  "USE_STATIC_DATA": true,
+  "SUPABASE_URL": "http://127.0.0.1:54321",
+  "SUPABASE_PUBLISHABLE_KEY": "publishable key printed by `supabase status`",
+  "DEMO_SEED": false
+}

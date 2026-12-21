@@ -78,4 +78,10 @@ void main() {
       expect(await b.auth.verifyCode('a@b.co', CatalogFixtures.demoCode), isNull);
     });
   });
+
+  group('AppConfig', () {
+    test('runs against the local backend when no APP_ENV is given', () {
+      expect(AppConfig.fromEnvironment().environment, AppEnvironment.local);
+    });
+  });
 }

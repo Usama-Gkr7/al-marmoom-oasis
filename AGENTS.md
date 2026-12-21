@@ -97,8 +97,9 @@ when the first feature creates the app.
 - Run (guest/staff app): `flutter run`
 - Analyze: `flutter analyze`
 - Test: `flutter test`
+- Local backend: `supabase start` (Docker on the Mac); rebuild with `supabase db reset`
 - Database tests: `supabase test db`
-- Local backend: `supabase start`
+- Push to live (the user runs it, after local passes): `supabase db push --remote --dry-run`, then `supabase db push --remote`
 - Build web: `flutter build web`
 
 Browser testing is opt-in. Run `/tests browser` to add a harness for the
