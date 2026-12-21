@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/app/router.dart": {
-    "mtime": 1797419868.0115006,
-    "seen": 1797420521.3858805,
-    "ast_hash": "7ec9bc6ba168dd8b5a93d6fd104d2aab",
+    "mtime": 1797849413.8967931,
+    "seen": 1797849498.084713,
+    "ast_hash": "9bb5039d2d3cb043c8cdfffd44a9ec81",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/app/shell.dart": {
@@ -630,15 +630,27 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/core/data/supabase_backend.dart": {
-    "mtime": 1797839637.9802408,
-    "seen": 1797840018.8728006,
-    "ast_hash": "35797784bc8822aaeda932848f3d0ee3",
+    "mtime": 1797849404.31922,
+    "seen": 1797849498.0847332,
+    "ast_hash": "5255d9f2446e425d4b287d0a25d69aa2",
     "semantic_hash": ""
   },
   "apps/oasis_app/test/supabase_mapping_test.dart": {
     "mtime": 1797839707.1762433,
     "seen": 1797840018.8734884,
     "ast_hash": "9195660127e66d987bc51f302439fd94",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/features/auth/presentation/role_screen.dart": {
+    "mtime": 1797849463.8431418,
+    "seen": 1797849498.085026,
+    "ast_hash": "34d655bed5469e78b0d35db9ae212d1c",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/test/role_routing_test.dart": {
+    "mtime": 1797849413.9052637,
+    "seen": 1797849498.0854723,
+    "ast_hash": "0db30a04013767bba049f0b8dcc244bd",
     "semantic_hash": ""
   }
 }

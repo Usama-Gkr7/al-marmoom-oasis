@@ -228,7 +228,9 @@ UserProfile profileFromRow(Map<String, dynamic> r) => UserProfile(
   email: (r['email'] as String?) ?? '',
   fullName: (r['full_name'] as String?) ?? '',
   mobile: r['mobile'] as String?,
-  userType: UserType.values.byName(r['user_type'] as String),
+  userType:
+      UserType.values.asNameMap()[r['user_type']] ??
+      (throw const ServerFailure('Your account type is not recognised. Please contact the oasis team.')),
 );
 
 LedgerEntry ledgerEntryFromRow(Map<String, dynamic> r) {

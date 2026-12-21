@@ -2,7 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:oasis_core/oasis_core.dart';
+
 import '../core/providers/session.dart';
+import '../features/auth/presentation/role_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/auth/presentation/sign_up_details_screen.dart';
 import '../features/auth/presentation/verify_code_screen.dart';
@@ -23,6 +26,15 @@ import 'shell.dart';
 
 const _public = {'/splash', '/onboarding', '/sign-in', '/verify', '/details'};
 
+/// Where a request for [path] must go instead, or null to allow it. Guests use the guest app;
+/// staff, kitchen and admin accounts see the role screen until their own screens exist.
+String? redirectFor(UserProfile? profile, String path) {
+  if (profile == null) return _public.contains(path) ? null : '/sign-in';
+  if (profile.userType != UserType.guest) return path == '/role' ? null : '/role';
+  if (path == '/role' || path == '/sign-in' || path == '/verify' || path == '/details') return '/home';
+  return null;
+}
+
 /// App routes. Signed-out guests can only reach the sign-in flow.
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier(0);
@@ -32,19 +44,14 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: const String.fromEnvironment('START_ROUTE', defaultValue: '/splash'),
     refreshListenable: refresh,
-    redirect: (context, state) {
-      final signedIn = ref.read(sessionProvider).signedIn;
-      final path = state.matchedLocation;
-      if (!signedIn && !_public.contains(path)) return '/sign-in';
-      if (signedIn && (path == '/sign-in' || path == '/verify' || path == '/details')) return '/home';
-      return null;
-    },
+    redirect: (context, state) => redirectFor(ref.read(sessionProvider).profile, state.matchedLocation),
     routes: [
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
       GoRoute(path: '/sign-in', builder: (_, _) => const SignInScreen()),
       GoRoute(path: '/verify', builder: (_, _) => const VerifyCodeScreen()),
       GoRoute(path: '/details', builder: (_, _) => const SignUpDetailsScreen()),
+      GoRoute(path: '/role', builder: (_, _) => const RoleScreen()),
       GoRoute(path: '/ready', builder: (_, _) => const WalletReadyScreen()),
       GoRoute(path: '/review', builder: (_, _) => const ReviewOrderScreen()),
       GoRoute(
