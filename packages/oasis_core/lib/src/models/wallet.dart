@@ -1,4 +1,4 @@
-enum LedgerKind { card, cash, order, bonus }
+enum LedgerKind { card, cash, order, bonus, refund }
 
 /// One change to the wallet balance. The ledger is append-only.
 class LedgerEntry {

@@ -34,6 +34,12 @@ class SessionController extends Notifier<SessionState> {
 
   void finishOnboarding() => state = state.copyWith(onboarded: true);
 
+  /// Picks up a saved sign-in when the app starts.
+  Future<void> restore() async {
+    final profile = await _auth.restore();
+    if (profile != null) state = state.copyWith(profile: profile, email: profile.email, onboarded: true);
+  }
+
   Future<void> sendCode(String email) async {
     await _auth.sendCode(email);
     state = state.copyWith(email: email.trim(), onboarded: true);

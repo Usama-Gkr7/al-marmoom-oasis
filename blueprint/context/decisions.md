@@ -13,3 +13,5 @@
 | 2026-12-21 | Points on bonus credit | Points are earned only on the part paid with the guest's own (paid) money; bonus credit earns no points. |
 | 2026-12-21 | Wallet refunds | Staff/admin can refund paid money; done only by an admin and recorded; bonus credit is never refunded. Exact policy text later with finance. |
 | 2026-12-21 | Maximum wallet balance | AED 5,000 cap, stored as an editable setting. |
+| 2026-12-21 | First live test build | Connect what is ready now: real email-code sign-in, real menu, rides and offers, real wallet balance, points and history. Top-up and ordering stay off in live mode with a clear "not connected yet" message until steps 16 and 17. The app refreshes every 20 seconds until Realtime arrives in step 18. |
+| 2026-12-21 | Sign-in code | Live Supabase sends a 6-digit code that lasts 1 hour, one new code a minute. Both the "Magic link or OTP" and "Confirm sign up" emails show the code. Built-in Supabase email is for testing only; real email comes with step 15. |

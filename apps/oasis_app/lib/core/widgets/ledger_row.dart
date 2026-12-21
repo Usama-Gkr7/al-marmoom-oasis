@@ -15,6 +15,7 @@ class LedgerRow extends StatelessWidget {
       LedgerKind.cash => Icons.payments_outlined,
       LedgerKind.bonus => Icons.card_giftcard_rounded,
       LedgerKind.order => Icons.receipt_long_rounded,
+      LedgerKind.refund => Icons.account_balance_wallet_outlined,
     };
     final t = TimeOfDay.fromDateTime(entry.at);
     return Padding(

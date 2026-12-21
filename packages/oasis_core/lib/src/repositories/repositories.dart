@@ -27,6 +27,9 @@ abstract interface class AuthRepository {
     String? referralCode,
   });
   Future<void> signOut();
+
+  /// The signed-in guest from a saved session, or null.
+  Future<UserProfile?> restore();
 }
 
 /// Wallet balance, points and history.

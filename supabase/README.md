@@ -60,3 +60,20 @@ the live catalog is edited by admins.
 
 The database password and any secret keys stay on your Mac (password manager, `supabase secrets set`).
 Never commit them or paste them into a chat.
+
+## Live Auth settings (set in the dashboard, 21 Dec)
+
+- Email sign-in on, sign-ups allowed, "Confirm email" on.
+- Email code: 6 digits, expires after 3600 seconds.
+- Templates "Magic link or OTP" and "Confirm sign up" show `{{ .Token }}` (the code), not a link.
+- Built-in email sender: test use only, low rate limit. Custom SMTP comes with step 15.
+
+## Running the app against live
+
+The publishable key is public and safe in the app; RLS protects the data.
+
+```
+flutter run -d chrome --dart-define=APP_ENV=live --dart-define=USE_STATIC_DATA=false \
+  --dart-define=SUPABASE_URL=https://yfqcponscwduapjpmilh.supabase.co \
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=<publishable key from Project Settings > API Keys>
+```

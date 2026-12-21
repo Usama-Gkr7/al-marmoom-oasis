@@ -175,6 +175,9 @@ class _StaticAuth implements AuthRepository {
 
   @override
   Future<void> signOut() => _b._wait();
+
+  @override
+  Future<UserProfile?> restore() async => null;
 }
 
 class _StaticWallet implements WalletRepository {

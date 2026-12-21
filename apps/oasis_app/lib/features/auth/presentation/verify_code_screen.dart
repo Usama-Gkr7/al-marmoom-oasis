@@ -23,9 +23,25 @@ class _VerifyCodeScreenState extends ConsumerState<VerifyCodeScreen> {
   final _code = TextEditingController();
   final _focus = FocusNode();
   Timer? _timer;
-  int _seconds = 30;
+  // Supabase allows one new code a minute.
+  int _seconds = 60;
   String? _error;
   bool _busy = false;
+
+  /// The static demo shows its fixed code; the live backend emails a real one.
+  bool get _demo => ref.read(appConfigProvider).useStaticData;
+
+  Future<void> _resend() async {
+    final email = ref.read(sessionProvider).email;
+    if (email == null) return;
+    setState(() => _error = null);
+    try {
+      await ref.read(sessionProvider.notifier).sendCode(email);
+      if (mounted) setState(() => _seconds = 60);
+    } catch (e) {
+      if (mounted) setState(() => _error = friendlyMessage(e));
+    }
+  }
 
   @override
   void initState() {
@@ -134,20 +150,24 @@ class _VerifyCodeScreenState extends ConsumerState<VerifyCodeScreen> {
           children: [
             Expanded(
               child: _seconds > 0
-                  ? Text('Resend in 0:${_seconds.toString().padLeft(2, '0')}', style: OasisText.caption)
-                  : OasisLink(label: 'Resend code', onPressed: () => setState(() => _seconds = 30)),
+                  ? Text(
+                      'Resend in ${_seconds ~/ 60}:${(_seconds % 60).toString().padLeft(2, '0')}',
+                      style: OasisText.caption,
+                    )
+                  : OasisLink(label: 'Resend code', onPressed: _resend),
             ),
-            OasisLink(
-              label: 'Use demo code',
-              onPressed: () {
-                _code.text = CatalogFixtures.demoCode;
-                setState(() {});
-                _verify();
-              },
-            ),
+            if (_demo)
+              OasisLink(
+                label: 'Use demo code',
+                onPressed: () {
+                  _code.text = CatalogFixtures.demoCode;
+                  setState(() {});
+                  _verify();
+                },
+              ),
           ],
         ),
-        Text('Demo code: ${CatalogFixtures.demoCode}', style: OasisText.caption.copyWith(fontSize: 12)),
+        if (_demo) Text('Demo code: ${CatalogFixtures.demoCode}', style: OasisText.caption.copyWith(fontSize: 12)),
         const SizedBox(height: 20),
         OasisButton(label: 'Verify', loading: _busy, onPressed: _verify),
       ],

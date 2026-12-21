@@ -36,6 +36,15 @@ class SoldOutFailure extends AppFailure {
   const SoldOutFailure(String itemName) : super('SOLD_OUT', '$itemName is sold out right now.');
 }
 
+/// A feature the live backend does not have yet (top-up until step 16, ordering until step 17).
+class NotAvailableYetFailure extends AppFailure {
+  const NotAvailableYetFailure(String message) : super('NOT_AVAILABLE_YET', message);
+}
+
+class WalletLimitFailure extends AppFailure {
+  const WalletLimitFailure() : super('WALLET_LIMIT_EXCEEDED', 'This would take your wallet over its limit.');
+}
+
 class ServerFailure extends AppFailure {
   const ServerFailure([String message = 'Something went wrong on our side. Please try again.'])
     : super('SERVER', message);
