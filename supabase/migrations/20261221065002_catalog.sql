@@ -126,7 +126,7 @@ create policy "Admins remove activities" on public.activities for delete
 -- activity_options: readable when their activity is.
 create policy "Anyone reads options of active activities" on public.activity_options for select
   to anon using (exists (select 1 from public.activities a where a.id = activity_id and a.active));
-create policy "Signed-in users read options of active activities; admins read all" on public.activity_options for select
+create policy "Users read options of active activities; admins read all" on public.activity_options for select
   to authenticated using (
     exists (select 1 from public.activities a where a.id = activity_id and a.active)
     or (select private.is_admin())
