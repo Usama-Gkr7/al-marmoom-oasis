@@ -1,0 +1,7 @@
+{
+  "APP_ENV": "live",
+  "USE_STATIC_DATA": false,
+  "SUPABASE_URL": "https://yfqcponscwduapjpmilh.supabase.co",
+  "SUPABASE_PUBLISHABLE_KEY": "publishable key from the dashboard: Project Settings > API Keys",
+  "DEMO_SEED": false
+}
