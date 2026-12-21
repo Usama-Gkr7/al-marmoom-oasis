@@ -79,3 +79,9 @@ flutter run -d chrome --dart-define=APP_ENV=live --dart-define=USE_STATIC_DATA=f
   --dart-define=SUPABASE_URL=https://yfqcponscwduapjpmilh.supabase.co \
   --dart-define=SUPABASE_PUBLISHABLE_KEY=<publishable key from Project Settings > API Keys>
 ```
+
+## Deploying the live test web app (Vercel)
+
+1. Build: `cd apps/oasis_app && flutter build web --release --no-web-resources-cdn --dart-define=APP_ENV=live --dart-define=USE_STATIC_DATA=false --dart-define=SUPABASE_URL=https://yfqcponscwduapjpmilh.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=<publishable key>`
+2. Copy `build/web` (without `.map` and `.symbols` files) into the `vercel-web` branch, keeping its `vercel.json` and `README.md`; commit and push (with the owner's OK).
+3. Deploy to production from `vercel-web` (Vercel project `al-marmoom-oasis`, team Usama Work). Pushes to other branches are skipped by the project's ignore step.
