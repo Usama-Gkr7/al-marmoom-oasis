@@ -94,9 +94,9 @@ lib/
 ## 6. Environment config separated from code
 
 - No URLs, keys, IDs or limits hard-coded in Dart or TypeScript.
-- Three environments: `dev`, `staging`, `prod`, each with its own Supabase project and Stripe mode (test for dev/staging, live for prod).
+- Two environments: `local` (Supabase running in Docker on the developer's Mac via `supabase start`, Stripe test mode) for building and testing, and `live` (the hosted Supabase project) for deployment. Changes reach `live` only after they pass on `local`, through migrations (`supabase db push`) and `supabase functions deploy`, never by editing the live database by hand. A separate `staging` project can be added later if needed.
 - Flutter reads config with `--dart-define-from-file=env/<env>.json` into one typed `AppConfig` class in `oasis_core`; the rest of the code asks `AppConfig`, never the environment directly.
-- Only `env/*.example.json` files are committed, with placeholder values. Real `env/dev.json`, `env/staging.json`, `env/prod.json` and any `.env` files are git-ignored.
+- Only `env/*.example.json` files are committed, with placeholder values. Real `env/local.json`, `env/live.json` and any `.env` files are git-ignored.
 - Edge Function secrets (Stripe secret key, webhook secret, service role key, Resend key) are set with `supabase secrets set` and read from the environment at runtime. They never appear in the app or in git.
 - Business settings that change often (PIN limit, cash limits, points rate, referral amounts, feature switches) live in a database settings table editable from the admin panel, not in code.
 
