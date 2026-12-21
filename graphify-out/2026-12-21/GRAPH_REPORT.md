@@ -1,7 +1,7 @@
 # Graph Report - al-marmoom-oasis  (2026-12-21)
 
 ## Corpus Check
-- 110 files · ~56,118 words
+- 110 files · ~57,002 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 17 file(s) not represented in the graph (top: (none) 8, .ttf 7, .lock 1)
 
@@ -512,24 +512,24 @@ Cohesion: 0.50
 Nodes (3): formatter, page_width, include
 
 ## Knowledge Gaps
-- **1062 isolated node(s):** `AppEnvironment`, `environment`, `useStaticData`, `supabaseUrl`, `supabasePublishableKey` (+1057 more)
+- **1062 isolated node(s):** `background`, `backgroundDark`, `backgroundLight`, `black`, `bronze` (+1057 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1284 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **What connects `AppEnvironment`, `environment`, `useStaticData` to the rest of the system?**
+- **Why does `AppConfig` connect `app_config.dart` to `providers.dart`?**
+  _High betweenness centrality (0.011) - this node is a cross-community bridge._
+- **What connects `background`, `backgroundDark`, `backgroundLight` to the rest of the system?**
   _1062 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Paid Services and Tools` be split into smaller, more focused modules?**
   _Cohesion score 0.11904761904761904 - nodes in this community are weakly interconnected._
+- **Why does `ThemeModeController` connect `ThemeModeController` to `main.dart`?**
+  _High betweenness centrality (0.009) - this node is a cross-community bridge._
 - **Should `Open Business Decisions` be split into smaller, more focused modules?**
   _Cohesion score 0.11578947368421053 - nodes in this community are weakly interconnected._
 - **Should `package:material_ui/material_ui.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.11231884057971014 - nodes in this community are weakly interconnected._
 - **Should `tokens.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.022222222222222223 - nodes in this community are weakly interconnected._
-- **Should `package:oasis_ui/oasis_ui.dart` be split into smaller, more focused modules?**
-  _Cohesion score 0.11052631578947368 - nodes in this community are weakly interconnected._
-- **Should `CustomPainter` be split into smaller, more focused modules?**
-  _Cohesion score 0.125 - nodes in this community are weakly interconnected._

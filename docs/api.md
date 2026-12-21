@@ -4,8 +4,8 @@ What the apps can read and change in Supabase, and who may do it. Money is integ
 (AED 1 = 100 fils) and prices include 5% VAT. Every table has Row Level Security; the role
 comes from `profiles.user_type`, never from anything the app sends.
 
-Updated for feature 13 (Supabase foundation). Server functions for money, orders and roles are
-added by features 14 to 22 and listed here as they arrive.
+Updated for feature 14 (wallet ledger). Server functions for top-ups, orders and roles are
+added by features 16 to 22 and listed here as they arrive.
 
 ## Roles
 
@@ -23,7 +23,7 @@ One row per signed-in user, created automatically on sign-up.
 
 | Column | Type | Notes |
 |---|---|---|
-| `id` | uuid | Same as the sign-in user; deleted with the account |
+| `id` | uuid | Same as the sign-in user. A guest with wallet history cannot be hard-deleted (money records are kept); account deletion anonymises the profile instead (feature 19) |
 | `email` | text | Sign-in email, kept in step with Auth automatically |
 | `full_name` | text, up to 100 characters | Editable by the user |
 | `mobile` | text, up to 20 characters | Editable by the user, optional |
@@ -89,14 +89,108 @@ Access for `menu_items`, `activities`, `activity_options` and `promos`:
 | `bonus_credit_expiry_days` | 30 | Bonus credit expires; paid credit never does |
 | `late_order_warning_minutes` | 15 | Kitchen board marks an order late |
 | `ride_skip_minutes` | 10 | Ride staff may skip a guest who is not there |
+| `wallet_max_balance_fils` | 500000 | Most a wallet can hold (AED 5,000) |
 
 All start as samples (`sample = true`). Signed-in users read them; only admins change values,
 and every value must be a number of 0 or more. `updated_by` and `updated_at` are filled in by the
 database. New keys are added by migration.
 
+## Wallet and points
+
+Money only moves through the functions below, never by writing to a table. Every line is kept
+for good: nobody can change or delete one, not even the database owner. A guest's balance is the
+sum of their lines.
+
+- **Own money** (`paid_fils`) comes from card or cash top-ups. It never expires, earns points
+  when spent and is the only money an admin can refund.
+- **Bonus credit** (`bonus_fils`) is free credit (referrals, Stage 2). It is spent first, earns
+  no points, is never refunded and expires 30 days after it is given (the expiry job comes with
+  referrals).
+- A wallet holds at most `wallet_max_balance_fils` (AED 5,000) and can never go below zero.
+- Every request carries an `idempotency_key` (8 to 100 characters, a fresh UUID per action).
+  Sending the same request again returns the first result and changes nothing; the same key with
+  a different amount fails with `IDEMPOTENCY_CONFLICT`.
+
+### `wallet_entries`
+
+| Column | Notes |
+|---|---|
+| `id` | |
+| `user_id` | The guest |
+| `kind` | `card_top_up`, `cash_top_up`, `bonus_credit`, `order_payment`, `refund`, `bonus_expiry` |
+| `paid_fils`, `bonus_fils` | Signed: money in is positive, money out negative |
+| `bonus_expires_at` | Only on `bonus_credit` |
+| `reference` | Payment id, order number or refund reason |
+| `idempotency_key`, `created_by`, `created_at` | |
+
+### `points_entries`
+
+`id`, `user_id`, `kind` (`earned`, `adjustment`), `points`, `reference`, `idempotency_key`,
+`created_by`, `created_at`. Points are `points_per_aed` for every whole AED of own money paid,
+written in the same step as the payment (key `pts:<payment key>`).
+
+### `audit_log`
+
+`id`, `actor`, `action` (`wallet.credit`, `wallet.debit` (with its points), `wallet.refund`),
+`target_user`, `details`, `created_at`. One row for every money action.
+
+### `wallet_balances` (view)
+
+`user_id`, `paid_fils`, `bonus_fils`, `balance_fils`, `points`.
+
+| Who | `wallet_entries`, `points_entries`, `wallet_balances` | `audit_log` |
+|---|---|---|
+| anon | nothing | nothing |
+| signed-in user | own rows | nothing |
+| admin | every row | every row |
+| anyone | no inserts, updates or deletes | no inserts, updates or deletes |
+
+### Functions the apps can call
+
+**`refund_wallet(p_user uuid, p_amount_fils bigint, p_reason text, p_idempotency_key text)`**
+(admin only). Refunds the guest's own money; bonus credit is never refunded.
+Returns `{ "entry_id", "paid_fils", "balance_fils" }`.
+Errors: `FORBIDDEN`, `VALIDATION_FAILED` (amount, reason of 1 to 200 characters, key),
+`NOT_FOUND`, `INSUFFICIENT_BALANCE` (less own money than the refund), `IDEMPOTENCY_CONFLICT`.
+
+### Server-only functions
+
+Not reachable from the apps; later server functions call them inside their own transaction.
+
+| Function | Used by | Does |
+|---|---|---|
+| `private.credit_wallet(user, kind, paid_fils, bonus_fils, reference, key, actor)` | Stripe webhook (16), cash top-up (20) | Adds own money (`card_top_up`, `cash_top_up`) or bonus (`bonus_credit`); refuses over the cap |
+| `private.debit_wallet(user, amount_fils, reference, key, actor)` | Place order (17) | Takes unexpired bonus first, then own money, and in the same step adds points for the own money taken; returns `{ entry_id, paid_fils, bonus_fils, balance_fils, points }` |
+
+Each locks the guest's wallet for the transaction, so two payments at the same moment cannot
+both spend the same money (callers stay in Supabase's default READ COMMITTED mode). A repeated
+request returns the balance as it is now, not as it was the first time.
+
+Not yet: staff reading a guest's balance (feature 20, through a function), and the cash
+manager limit (enforced by the cash top-up function in feature 20). Bonus credit that has
+expired stops counting at once; a Stage 2 job records it as a `bonus_expiry` line.
+
 ## Error codes
 
-Database errors the apps can meet so far. The Supabase repositories (feature 19) turn them into `AppFailure` types:
+Database functions raise errors in one shape: the message is the code below, the hint is a plain
+sentence for the user, and the detail is JSON with the numbers (for example
+`{"balance_fils": 4000, "amount_fils": 4500, "missing_fils": 500}`). The SQLSTATE is `PT` plus the
+HTTP status, so the Data API answers with that status and the body
+`{ "code": "PT409", "message": "INSUFFICIENT_BALANCE", "hint": "Not enough balance.", "details": "<JSON text>" }`;
+the app reads the code from `message` and decodes `details`. Edge Functions pass the same errors on as
+`{ "error": { "code", "message", "details" } }` with the HTTP status shown.
+
+| Code | HTTP | Meaning |
+|---|---|---|
+| `VALIDATION_FAILED` | 400 | An amount, reason or key is not valid |
+| `FORBIDDEN` | 403 | The caller's role may not do this |
+| `NOT_FOUND` | 404 | The guest does not exist |
+| `INSUFFICIENT_BALANCE` | 409 | Not enough money (details say how much is missing) |
+| `WALLET_LIMIT_EXCEEDED` | 409 | The wallet would go over its limit |
+| `IDEMPOTENCY_CONFLICT` | 409 | The key was already used for a different request |
+| `APPEND_ONLY` | 409 | A ledger or audit line cannot be changed or deleted |
+
+Plain database errors the apps can meet. The Supabase repositories (feature 19) turn them into `AppFailure` types:
 
 | Postgres code | Meaning |
 |---|---|
