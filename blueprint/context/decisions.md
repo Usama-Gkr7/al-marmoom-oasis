@@ -9,3 +9,7 @@
 | 2026-12-21 | Starting settings (samples, editable in admin) | 1 point per AED; wallet PIN above AED 200; manager needed for cash top-ups above AED 2,000; paid credit never expires, bonus credit expires after 30 days. |
 | 2026-12-21 | Late-order warning | 15 minutes. |
 | 2026-12-21 | Who changes Supabase | The owner hands Supabase to the AI: it makes all backend and database changes, including applying them to the live project, through migrations kept in the repo. Changes are tested before they reach live; the owner is told what changed. |
+| 2026-12-21 | Wallet spend order | Bonus credit is used first when a guest pays, then paid money. |
+| 2026-12-21 | Points on bonus credit | Points are earned only on the part paid with the guest's own (paid) money; bonus credit earns no points. |
+| 2026-12-21 | Wallet refunds | Staff/admin can refund paid money; done only by an admin and recorded; bonus credit is never refunded. Exact policy text later with finance. |
+| 2026-12-21 | Maximum wallet balance | AED 5,000 cap, stored as an editable setting. |
