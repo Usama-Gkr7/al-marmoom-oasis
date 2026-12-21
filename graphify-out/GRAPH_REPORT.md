@@ -1,7 +1,7 @@
 # Graph Report - al-marmoom-oasis  (2026-12-21)
 
 ## Corpus Check
-- 127 files · ~69,246 words
+- 127 files · ~69,247 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 17 file(s) not represented in the graph (top: (none) 8, .ttf 7, .lock 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `17a6dbe8`
+- Built from commit: `bb654224`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -556,24 +556,24 @@ Cohesion: 0.50
 Nodes (3): formatter, page_width, include
 
 ## Knowledge Gaps
-- **1127 isolated node(s):** `_db`, `_changed`, `catalog`, `auth`, `wallet` (+1122 more)
+- **1127 isolated node(s):** `SpotlightEntry`, `tag`, `title`, `meta`, `price` (+1122 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1365 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `AppConfig` connect `app_config.dart` to `providers.dart`?**
-  _High betweenness centrality (0.011) - this node is a cross-community bridge._
-- **What connects `_db`, `_changed`, `catalog` to the rest of the system?**
+- **Why does `WalletRepository` connect `WalletRepository` to `repositories.dart`, `supabase_backend.dart`, `providers.dart`, `static_backend.dart`?**
+  _High betweenness centrality (0.005) - this node is a cross-community bridge._
+- **What connects `SpotlightEntry`, `tag`, `title` to the rest of the system?**
   _1127 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Paid Services and Tools` be split into smaller, more focused modules?**
   _Cohesion score 0.11904761904761904 - nodes in this community are weakly interconnected._
-- **Why does `_place` connect `walletSummaryProvider` to `cartProvider`, `review_order_screen.dart`?**
-  _High betweenness centrality (0.009) - this node is a cross-community bridge._
+- **Why does `Activity` connect `catalog_widgets.dart` to `supabase_backend.dart`, `catalog_sheets.dart`, `catalog.dart`?**
+  _High betweenness centrality (0.005) - this node is a cross-community bridge._
 - **Should `Open Business Decisions` be split into smaller, more focused modules?**
   _Cohesion score 0.11578947368421053 - nodes in this community are weakly interconnected._
-- **Why does `Activity` connect `catalog_widgets.dart` to `supabase_backend.dart`, `catalog_sheets.dart`, `catalog.dart`?**
-  _High betweenness centrality (0.006) - this node is a cross-community bridge._
+- **Why does `OrderRepository` connect `OrderRepository` to `repositories.dart`, `supabase_backend.dart`, `providers.dart`, `static_backend.dart`?**
+  _High betweenness centrality (0.003) - this node is a cross-community bridge._
 - **Should `package:material_ui/material_ui.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.14166666666666666 - nodes in this community are weakly interconnected._
