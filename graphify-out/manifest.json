@@ -228,8 +228,8 @@
     "semantic_hash": ""
   },
   "packages/oasis_core/lib/src/config/app_config.dart": {
-    "mtime": 1797835724.4919093,
-    "seen": 1797836018.122611,
+    "mtime": 1797836928.0087945,
+    "seen": 1797837606.771052,
     "ast_hash": "f1024471102ab8965b491517232cbaac",
     "semantic_hash": ""
   },
@@ -306,8 +306,8 @@
     "semantic_hash": ""
   },
   "packages/oasis_core/test/core_test.dart": {
-    "mtime": 1797835729.998837,
-    "seen": 1797836018.1228774,
+    "mtime": 1797836928.0087945,
+    "seen": 1797837606.771316,
     "ast_hash": "d17e7d33e5a5de8a5bfd8e936a215ae0",
     "semantic_hash": ""
   },
@@ -420,8 +420,8 @@
     "semantic_hash": ""
   },
   "docs/architecture.md": {
-    "mtime": 1797835962.6250129,
-    "seen": 1797836018.1234255,
+    "mtime": 1797836928.0047946,
+    "seen": 1797837606.7720106,
     "ast_hash": "68b0d78f1b4b93e1d5b6a87016a140fb",
     "semantic_hash": ""
   },
@@ -606,14 +606,14 @@
     "semantic_hash": ""
   },
   "env/live.example.json": {
-    "mtime": 1797835724.4051015,
-    "seen": 1797836018.1225686,
+    "mtime": 1797836928.0047946,
+    "seen": 1797837606.7709537,
     "ast_hash": "2ec6b7e4f6cd2ade67aa1be2be9ac2b3",
     "semantic_hash": ""
   },
   "env/local.example.json": {
-    "mtime": 1797835724.4032981,
-    "seen": 1797836018.1225703,
+    "mtime": 1797836928.0083935,
+    "seen": 1797837606.7709565,
     "ast_hash": "756f952325955bb3bf412ad029279b1f",
     "semantic_hash": ""
   },
@@ -624,8 +624,8 @@
     "semantic_hash": ""
   },
   "docs/api.md": {
-    "mtime": 1797836190.980321,
-    "seen": 1797836206.0974748,
+    "mtime": 1797836928.0047946,
+    "seen": 1797837606.7720094,
     "ast_hash": "5985298aa8a0a707eca5fa9a366ccd11",
     "semantic_hash": ""
   }

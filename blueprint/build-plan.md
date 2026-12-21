@@ -31,7 +31,7 @@ Run `/overview` to number these and generate the project overview, then
 - [ ] 12. **Guest app polish** - micro-animations, haptics, accessibility pass (contrast, touch sizes, screen reader labels), Apple guidelines review (started: animations, haptics, labels and 44 pt touch targets done; full review and device testing to do)
 
 ### Part B: backend and database
-- [ ] 13. **Supabase foundation** - local (Docker) and live (hosted) environments, profiles with user_type, Row Level Security, catalog tables, seed data from the fixtures
+- [x] 13. **Supabase foundation** - local (Docker) and live (hosted) environments, profiles with user_type, Row Level Security, catalog tables, seed data from the fixtures
 - [ ] 14. **Wallet ledger** - append-only wallet and points ledgers, derived balance, idempotent server functions, audit log, standard API error shape
 - [ ] 15. **Email code sign-in** - Supabase Auth email OTP via Resend, role routing by user_type
 - [ ] 16. **Card top-up** - Stripe packages and own amount, wallet credited only by the verified webhook

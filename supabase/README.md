@@ -43,19 +43,20 @@ To add a database change: `supabase migration new <short_name>`, write the SQL, 
 
 ## Bring live up to date
 
-Only after `supabase db reset` and `supabase test db` pass on local:
+Live was first set up on 21 Dec 2026 (all migrations in this folder up to that date, plus the
+sample catalog, recorded in live's migration history). From now on, only after `supabase db reset`
+and `supabase test db` pass on local:
 
 ```
 supabase login                                          # once; opens the browser
 supabase link --project-ref yfqcponscwduapjpmilh        # once; asks for the database password
 supabase db push --remote --dry-run                     # shows which migrations would run; read it
-supabase db push --remote --include-seed                # first push only: migrations plus the sample catalog
-supabase db push --remote                               # every later push: migrations only
+supabase db push --remote                               # applies only the migrations live does not have yet
 supabase migration list --remote                        # local and live should list the same migrations
 ```
 
-`db push` targets the local database unless you add `--remote`. Never add `--include-seed`
-after the first push: the live catalog is then edited by admins.
+`db push` targets the local database unless you add `--remote`. Never add `--include-seed`:
+the live catalog is edited by admins.
 
 The database password and any secret keys stay on your Mac (password manager, `supabase secrets set`).
 Never commit them or paste them into a chat.
