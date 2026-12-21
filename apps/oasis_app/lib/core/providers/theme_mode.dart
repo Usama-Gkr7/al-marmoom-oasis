@@ -6,14 +6,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// theme choice then lasts only for the session.
 final sharedPreferencesProvider = Provider<SharedPreferences?>((ref) => null);
 
-/// Light, dark or the phone's own setting (the default). The choice is saved on the device.
+/// Light (the default), dark or the phone's own setting. The choice is saved on the device.
 class ThemeModeController extends Notifier<ThemeMode> {
   static const _key = 'theme_mode';
 
   @override
   ThemeMode build() {
     final saved = ref.watch(sharedPreferencesProvider)?.getString(_key);
-    return ThemeMode.values.firstWhere((m) => m.name == saved, orElse: () => ThemeMode.system);
+    return ThemeMode.values.firstWhere((m) => m.name == saved, orElse: () => ThemeMode.light);
   }
 
   Future<void> set(ThemeMode mode) async {

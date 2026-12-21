@@ -21,7 +21,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final first = ProviderContainer(overrides: [sharedPreferencesProvider.overrideWithValue(prefs)]);
     addTearDown(first.dispose);
-    expect(first.read(themeModeProvider), ThemeMode.system);
+    expect(first.read(themeModeProvider), ThemeMode.light, reason: "light is the default");
 
     await first.read(themeModeProvider.notifier).toggle(Brightness.light);
     expect(first.read(themeModeProvider), ThemeMode.dark);

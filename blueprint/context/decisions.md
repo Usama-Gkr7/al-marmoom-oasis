@@ -15,3 +15,4 @@
 | 2026-12-21 | Maximum wallet balance | AED 5,000 cap, stored as an editable setting. |
 | 2026-12-21 | First live test build | Connect what is ready now: real email-code sign-in, real menu, rides and offers, real wallet balance, points and history. Top-up and ordering stay off in live mode with a clear "not connected yet" message until steps 16 and 17. The app refreshes every 20 seconds until Realtime arrives in step 18. |
 | 2026-12-21 | Sign-in code | Live Supabase sends a 6-digit code that lasts 1 hour, one new code a minute. Both the "Magic link or OTP" and "Confirm sign up" emails show the code. Built-in Supabase email is for testing only; real email comes with step 15. |
+| 2026-12-21 | Default theme | Light is the default; dark only when the guest picks it (the choice is remembered). |
