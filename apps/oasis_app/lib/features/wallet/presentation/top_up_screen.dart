@@ -28,11 +28,12 @@ class _TopUpScreenState extends ConsumerState<TopUpScreen> {
   }
 
   void _continue() {
-    if (_amountFils < Money.aed(10)) {
+    // The server checks again; this saves a round trip (decision 21 Dec: AED 50 to 5,000).
+    if (_amountFils < Money.aed(50) || _amountFils > Money.aed(5000)) {
       showOasisToast(
         context,
-        title: 'Amount too small',
-        message: 'The smallest top-up is AED 10.',
+        title: 'Choose another amount',
+        message: 'Top up from AED 50 to AED 5,000.',
         icon: Icons.info_outline_rounded,
       );
       return;

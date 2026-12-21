@@ -5,16 +5,19 @@ import 'package:oasis_core/oasis_core.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Repositories backed by the live Supabase project. Screens see the same interfaces as the
-/// static demo; only what the backend has so far is live (sign-in, catalog, wallet and points).
-/// Top-up arrives with step 16 and ordering with step 17; until then they say so and charge nothing.
+/// static demo. Until Stripe is connected (step 16), top-up adds money without a card through the
+/// server's switchable test top-up.
 class SupabaseBackend {
   SupabaseBackend(this._db);
   final SupabaseClient _db;
 
+  /// Fires after a top-up or an order, so the wallet and orders refresh at once.
+  final _changed = StreamController<void>.broadcast();
+
   late final CatalogRepository catalog = SupabaseCatalogRepository(_db);
   late final AuthRepository auth = SupabaseAuthRepository(_db);
-  late final WalletRepository wallet = SupabaseWalletRepository(_db);
-  late final OrderRepository orders = const _NotYetOrderRepository();
+  late final WalletRepository wallet = SupabaseWalletRepository(_db, _changed);
+  late final OrderRepository orders = SupabaseOrderRepository(_db, _changed);
 }
 
 /// How often live reads refresh until Realtime arrives (step 18).
@@ -125,11 +128,14 @@ class SupabaseAuthRepository implements AuthRepository {
 }
 
 class SupabaseWalletRepository implements WalletRepository {
-  SupabaseWalletRepository(this._db);
+  SupabaseWalletRepository(this._db, this._changed);
   final SupabaseClient _db;
+  final StreamController<void> _changed;
 
   @override
-  Stream<WalletSummary> watch() => _poll(() async {
+  Stream<WalletSummary> watch() => _poll(_read, nudge: _changed.stream);
+
+  Future<WalletSummary> _read() async {
     final uid = _db.auth.currentUser?.id;
     if (uid == null) return WalletSummary.empty;
     final balance = await _db.from('wallet_balances').select().eq('user_id', uid).maybeSingle();
@@ -144,29 +150,58 @@ class SupabaseWalletRepository implements WalletRepository {
       points: (balance?['points'] as num?)?.toInt() ?? 0,
       ledger: lines.map(ledgerEntryFromRow).toList(),
     );
-  });
+  }
 
   @override
   List<TopUpPackage> packages() => CatalogFixtures.packages;
 
+  /// Card, Apple Pay and Google Pay use the server's test top-up until Stripe is connected; no
+  /// card is charged. Cash is added by staff at the counter (staff app, step 20).
   @override
   Future<WalletSummary> topUp({
     required int amountFils,
     required PaymentMethod method,
     required String idempotencyKey,
-  }) async =>
-      throw const NotAvailableYetFailure('Top-up is not connected yet in this test version. Nothing was charged.');
+  }) => _guard(() async {
+    if (method == PaymentMethod.cash) {
+      throw const NotAvailableYetFailure('Cash top-up at the counter arrives with the staff app.');
+    }
+    await _db.rpc<dynamic>('test_top_up', params: {'p_amount_fils': amountFils, 'p_idempotency_key': idempotencyKey});
+    _changed.add(null);
+    return _read();
+  });
 }
 
-class _NotYetOrderRepository implements OrderRepository {
-  const _NotYetOrderRepository();
+class SupabaseOrderRepository implements OrderRepository {
+  SupabaseOrderRepository(this._db, this._changed);
+  final SupabaseClient _db;
+  final StreamController<void> _changed;
 
   @override
-  Stream<List<Order>> watch() => Stream.value(const []);
+  Stream<List<Order>> watch() => _poll(() async {
+    final uid = _db.auth.currentUser?.id;
+    if (uid == null) return const <Order>[];
+    final rows = await _db
+        .from('orders')
+        .select('*, order_items(*)')
+        .eq('user_id', uid)
+        .order('created_at', ascending: false)
+        .order('id', referencedTable: 'order_items')
+        .limit(50);
+    return rows.map(orderFromRow).toList();
+  }, nudge: _changed.stream);
 
+  /// The server prices every line and takes the money; the app sends only items and quantities.
   @override
-  Future<List<Order>> placeOrder({required List<OrderLine> lines, required String idempotencyKey}) async =>
-      throw const NotAvailableYetFailure('Ordering is not connected yet in this test version. Nothing was charged.');
+  Future<List<Order>> placeOrder({required List<OrderLine> lines, required String idempotencyKey}) => _guard(() async {
+    final result = await _db.rpc<dynamic>(
+      'place_order',
+      params: {'p_lines': orderLinesJson(lines), 'p_idempotency_key': idempotencyKey},
+    );
+    _changed.add(null);
+    final orders = (result as Map<String, dynamic>)['orders'] as List<dynamic>;
+    return orders.map((o) => orderFromRow(o as Map<String, dynamic>)).toList();
+  });
 }
 
 // ---- Row mapping (public for tests) ----
@@ -233,12 +268,42 @@ UserProfile profileFromRow(Map<String, dynamic> r) => UserProfile(
       (throw const ServerFailure('Your account type is not recognised. Please contact the oasis team.')),
 );
 
+/// What the app sends for an order: items and quantities only, never prices.
+List<Map<String, dynamic>> orderLinesJson(List<OrderLine> lines) => [
+  for (final l in lines) {'item_id': l.itemId, 'quantity': l.quantity, 'minutes': ?l.minutes},
+];
+
+Order orderFromRow(Map<String, dynamic> r) => Order(
+  id: r['id'] as String,
+  number: r['number'] as String,
+  type: r['type'] == 'activity' ? OrderType.activity : OrderType.food,
+  lines: [
+    for (final i in (r['order_items'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>())
+      OrderLine(
+        itemId: i['item_id'] as String,
+        name: i['name'] as String,
+        unitPriceFils: (i['unit_price_fils'] as num).toInt(),
+        quantity: (i['quantity'] as num).toInt(),
+        art: (i['art'] as String?) ?? '',
+        photo: i['photo'] as String?,
+        unitName: i['unit_name'] as String?,
+        minutes: (i['minutes'] as num?)?.toInt(),
+      ),
+  ],
+  status: OrderStatus.values.asNameMap()[r['status']] ?? OrderStatus.paid,
+  placedAt: DateTime.parse(r['created_at'] as String).toLocal(),
+  points: (r['points'] as num?)?.toInt() ?? 0,
+  station: r['station'] as String?,
+  queuePosition: (r['queue_position'] as num?)?.toInt() ?? 0,
+);
+
 LedgerEntry ledgerEntryFromRow(Map<String, dynamic> r) {
   final kind = r['kind'] as String;
   final reference = (r['reference'] as String?) ?? '';
   final (title, detail, ledgerKind) = switch (kind) {
     'card_top_up' => ('Card top-up', 'Card', LedgerKind.card),
     'cash_top_up' => ('Cash top-up', 'At the counter', LedgerKind.cash),
+    'test_top_up' => ('Test top-up', 'No card charged', LedgerKind.card),
     'bonus_credit' => ('Bonus credit', 'Expires after 30 days', LedgerKind.bonus),
     'bonus_expiry' => ('Bonus expired', 'Unused bonus credit', LedgerKind.bonus),
     'refund' => ('Refund', reference, LedgerKind.refund),
@@ -270,10 +335,17 @@ AppFailure appFailureFrom(Object error) {
   if (error is PostgrestException) {
     switch (error.message) {
       case 'INSUFFICIENT_BALANCE':
-        final details = error.details is String ? jsonDecode(error.details as String) as Map<String, dynamic> : null;
-        return InsufficientBalanceFailure((details?['missing_fils'] as num?)?.toInt() ?? 0);
+        return InsufficientBalanceFailure((_details(error)?['missing_fils'] as num?)?.toInt() ?? 0);
       case 'WALLET_LIMIT_EXCEEDED':
         return const WalletLimitFailure();
+      case 'SOLD_OUT':
+        return SoldOutFailure((_details(error)?['name'] as String?) ?? 'This item');
+      case 'NOT_FOUND':
+        return ValidationFailure(error.hint ?? 'This item is no longer available.');
+      case 'IDEMPOTENCY_CONFLICT':
+        return const ValidationFailure('Something changed. Please check your order and try again.');
+      case 'TEST_TOP_UPS_OFF':
+        return NotAvailableYetFailure(error.hint ?? 'Adding money without a card is switched off.');
       case 'VALIDATION_FAILED':
         return ValidationFailure(error.hint ?? 'Please check the details and try again.');
       case 'FORBIDDEN':
@@ -291,6 +363,18 @@ AppFailure appFailureFrom(Object error) {
   return const UnknownFailure();
 }
 
+/// The JSON detail of a server error, or null when it is missing or not JSON.
+Map<String, dynamic>? _details(PostgrestException error) {
+  final text = error.details;
+  if (text is! String) return null;
+  try {
+    final value = jsonDecode(text);
+    return value is Map<String, dynamic> ? value : null;
+  } on FormatException {
+    return null;
+  }
+}
+
 Future<T> _guard<T>(Future<T> Function() body) async {
   try {
     return await body().timeout(const Duration(seconds: 20));
@@ -301,8 +385,9 @@ Future<T> _guard<T>(Future<T> Function() body) async {
 
 /// Reads now, then again every [_refreshEvery], until the listener goes away. A failed read is
 /// reported as an error and the next one is still tried, so a dropped connection recovers.
-Stream<T> _poll<T>(Future<T> Function() read) {
+Stream<T> _poll<T>(Future<T> Function() read, {Stream<void>? nudge}) {
   Timer? timer;
+  StreamSubscription<void>? nudged;
   late final StreamController<T> controller;
   Future<void> tick() async {
     try {
@@ -317,8 +402,12 @@ Stream<T> _poll<T>(Future<T> Function() read) {
     onListen: () {
       tick();
       timer = Timer.periodic(_refreshEvery, (_) => tick());
+      nudged = nudge?.listen((_) => tick());
     },
-    onCancel: () => timer?.cancel(),
+    onCancel: () {
+      timer?.cancel();
+      nudged?.cancel();
+    },
   );
   return controller.stream;
 }

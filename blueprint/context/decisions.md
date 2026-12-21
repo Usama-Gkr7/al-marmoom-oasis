@@ -22,3 +22,5 @@
 | 2026-12-21 | Own top-up amount | AED 50 to AED 5,000 per payment, whole dirhams, and never past the AED 5,000 wallet cap. Stored as settings. |
 | 2026-12-21 | Package bonus | No bonus on any package for now; bonus tiers come later as an admin setting. |
 | 2026-12-21 | Shareable live test link | The live web build is hosted on GitHub Pages from the `gh-pages` branch: https://usama-gkr7.github.io/al-marmoom-oasis/ (built with `--base-href /al-marmoom-oasis/`, live defines). Share privately only: anyone with the link can sign up. Updated after each step. |
+| 2026-12-21 | Test top-up before Stripe | Until Stripe is connected, a signed-in guest can add AED 50 to 5,000 to their own wallet without a card (server function `test_top_up`, ledger kind `test_top_up`, setting `test_top_ups_enabled`). Turn it off (0) when card top-ups go live; anyone with the test link can add money while it is on. |
+| 2026-12-21 | Build order | Step 17 (ordering) is built before step 16 (Stripe), which waits for Stripe access. |

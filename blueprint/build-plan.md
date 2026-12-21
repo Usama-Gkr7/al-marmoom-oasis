@@ -35,7 +35,7 @@ Run `/overview` to number these and generate the project overview, then
 - [x] 14. **Wallet ledger** - append-only wallet and points ledgers, derived balance, idempotent server functions, audit log, standard API error shape
 - [x] 15. **Email code sign-in** - Supabase Auth email OTP via Resend, role routing by user_type
 - [ ] 16. **Card top-up** - Stripe packages and own amount, wallet credited only by the verified webhook
-- [ ] 17. **Place order** - `pay_and_place_order`: server pricing, debit, paid order, points and tickets in one transaction
+- [x] 17. **Place order** - `pay_and_place_order`: server pricing, debit, paid order, points and tickets in one transaction
 - [ ] 18. **Realtime and push** - live order status, food-ready push via Firebase Cloud Messaging
 
 ### Part C: connect the guest app

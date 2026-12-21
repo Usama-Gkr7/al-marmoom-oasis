@@ -153,14 +153,39 @@ Returns `{ "entry_id", "paid_fils", "balance_fils" }`.
 Errors: `FORBIDDEN`, `VALIDATION_FAILED` (amount, reason of 1 to 200 characters, key),
 `NOT_FOUND`, `INSUFFICIENT_BALANCE` (less own money than the refund), `IDEMPOTENCY_CONFLICT`.
 
+**`test_top_up(p_amount_fils bigint, p_idempotency_key text)`** (signed-in guest, own wallet only).
+Adds money without a card while Stripe is not connected; switched by the setting
+`test_top_ups_enabled` (1 on, 0 off; turn off when card top-ups go live). Amount: whole dirhams
+between `top_up_min_fils` and `top_up_max_fils` (AED 50 to 5,000), and never past the wallet cap.
+The ledger line has kind `test_top_up`. Returns `{ "entry_id", "paid_fils", "bonus_fils", "balance_fils" }`.
+Errors: `TEST_TOP_UPS_OFF`, `VALIDATION_FAILED`, `WALLET_LIMIT_EXCEEDED`, `IDEMPOTENCY_CONFLICT`.
+
+**`place_order(p_lines jsonb, p_idempotency_key text)`** (signed-in guest). `p_lines` is
+`[{ "item_id": "burger", "quantity": 2 }, { "item_id": "horse", "minutes": 30, "quantity": 1 }]`
+(1 to 30 lines, quantity 1 to 20; `minutes` only for activities that have lengths). The app sends no
+prices: the server prices each line from `menu_items` or `activity_options`, takes the total with
+`debit_wallet` (bonus first, points on own money) and stores the orders, in one transaction. Food
+lines become one order (number `A…`); each activity line becomes its own ticket (`R…`) with its
+station and queue position. Points are shared across the orders by value. A repeated request
+returns the orders it already made and takes nothing more.
+Returns `{ "orders": [ { id, number, type, status, total_fils, points, station, queue_position, created_at, order_items: [...] } ], "balance_fils" }`.
+Errors: `VALIDATION_FAILED`, `NOT_FOUND` (item or ride length not offered), `SOLD_OUT`
+(details `{ item_id, name }`), `INSUFFICIENT_BALANCE`.
+
+### `orders` and `order_items`
+
+Read-only for the apps. Guests read their own orders; staff, kitchen and admin read all. Written
+only by `place_order` (status changes come with the kitchen board, feature 21). Status:
+`paid`, `cooking`, `ready`, `served`.
+
 ### Server-only functions
 
 Not reachable from the apps; later server functions call them inside their own transaction.
 
 | Function | Used by | Does |
 |---|---|---|
-| `private.credit_wallet(user, kind, paid_fils, bonus_fils, reference, key, actor)` | Stripe webhook (16), cash top-up (20) | Adds own money (`card_top_up`, `cash_top_up`) or bonus (`bonus_credit`); refuses over the cap |
-| `private.debit_wallet(user, amount_fils, reference, key, actor)` | Place order (17) | Takes unexpired bonus first, then own money, and in the same step adds points for the own money taken; returns `{ entry_id, paid_fils, bonus_fils, balance_fils, points }` |
+| `private.credit_wallet(user, kind, paid_fils, bonus_fils, reference, key, actor)` | Stripe webhook (16), cash top-up (20), test top-up | Adds own money (`card_top_up`, `cash_top_up`, `test_top_up`) or bonus (`bonus_credit`); refuses over the cap |
+| `private.debit_wallet(user, amount_fils, reference, key, actor)` | `place_order` | Takes unexpired bonus first, then own money, and in the same step adds points for the own money taken; returns `{ entry_id, paid_fils, bonus_fils, balance_fils, points }` |
 
 Each locks the guest's wallet for the transaction, so two payments at the same moment cannot
 both spend the same money (callers stay in Supabase's default READ COMMITTED mode). A repeated
@@ -184,7 +209,9 @@ the app reads the code from `message` and decodes `details`. Edge Functions pass
 |---|---|---|
 | `VALIDATION_FAILED` | 400 | An amount, reason or key is not valid |
 | `FORBIDDEN` | 403 | The caller's role may not do this |
-| `NOT_FOUND` | 404 | The guest does not exist |
+| `NOT_FOUND` | 404 | The guest, item or ride length does not exist |
+| `SOLD_OUT` | 409 | An item in the order is sold out (details name it) |
+| `TEST_TOP_UPS_OFF` | 409 | Adding money without a card is switched off |
 | `INSUFFICIENT_BALANCE` | 409 | Not enough money (details say how much is missing) |
 | `WALLET_LIMIT_EXCEEDED` | 409 | The wallet would go over its limit |
 | `IDEMPOTENCY_CONFLICT` | 409 | The key was already used for a different request |

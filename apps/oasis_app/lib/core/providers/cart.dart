@@ -34,11 +34,21 @@ class CartController extends Notifier<Cart> {
 
   void changeQuantity(int index, int delta) => state = state.changeQuantity(index, delta);
 
+  String? _key;
+  Cart? _keyFor;
+
   /// Places the order. Clears the cart only when payment succeeded. Throws [AppFailure].
+  /// Retrying the same cart (after a timeout or a double tap) reuses its key, so the server
+  /// charges once; any change to the cart starts a new order.
   Future<List<Order>> placeOrder() async {
-    final made = await ref
-        .read(orderRepositoryProvider)
-        .placeOrder(lines: state.lines, idempotencyKey: newIdempotencyKey());
+    final cart = state;
+    if (!identical(_keyFor, cart)) {
+      _key = newIdempotencyKey();
+      _keyFor = cart;
+    }
+    final made = await ref.read(orderRepositoryProvider).placeOrder(lines: cart.lines, idempotencyKey: _key!);
+    _key = null;
+    _keyFor = null;
     state = const Cart();
     return made;
   }

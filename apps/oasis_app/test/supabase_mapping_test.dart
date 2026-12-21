@@ -73,4 +73,73 @@ void main() {
     );
     expect(appFailureFrom(Exception('ClientException: Failed to fetch')), isA<NetworkFailure>());
   });
+
+  test('an order sends items and quantities only, never prices', () {
+    final json = orderLinesJson(const [
+      OrderLine(itemId: 'burger', name: 'Burger', unitPriceFils: 1, quantity: 2, art: ''),
+      OrderLine(itemId: 'horse', name: 'Horse · 30 min', unitPriceFils: 1, quantity: 1, art: '', minutes: 30),
+    ]);
+    expect(json, [
+      {'item_id': 'burger', 'quantity': 2},
+      {'item_id': 'horse', 'quantity': 1, 'minutes': 30},
+    ]);
+  });
+
+  test('a server order becomes an order with its lines', () {
+    final o = orderFromRow({
+      'id': 'b5c0',
+      'number': 'R102',
+      'type': 'activity',
+      'status': 'paid',
+      'total_fils': 11000,
+      'points': 110,
+      'station': 'Stables',
+      'queue_position': 2,
+      'created_at': '2026-12-21T12:00:00Z',
+      'order_items': [
+        {
+          'item_id': 'horse',
+          'name': 'Horse riding · 30 min',
+          'unit_price_fils': 11000,
+          'quantity': 1,
+          'minutes': 30,
+          'art': 'horse',
+          'photo': null,
+          'unit_name': 'rider',
+        },
+      ],
+    });
+    expect(o.type, OrderType.activity);
+    expect(o.totalFils, 11000);
+    expect(o.queuePosition, 2);
+    expect(o.lines.single.minutes, 30);
+  });
+
+  test('a test top-up line says no card was charged', () {
+    final e = ledgerEntryFromRow({
+      'id': 9,
+      'kind': 'test_top_up',
+      'paid_fils': 10000,
+      'bonus_fils': 0,
+      'reference': 'Test top-up (no card)',
+      'created_at': '2026-12-21T12:00:00Z',
+    });
+    expect((e.title, e.detail, e.amountFils), ('Test top-up', 'No card charged', 10000));
+  });
+
+  test('ordering errors from the server become clear messages', () {
+    final sold = appFailureFrom(
+      const PostgrestException(message: 'SOLD_OUT', code: 'PT409', details: '{"item_id":"pizza","name":"Pizza"}'),
+    );
+    expect(sold, isA<SoldOutFailure>());
+    expect(sold.message, contains('Pizza'));
+    expect(
+      appFailureFrom(const PostgrestException(message: 'TEST_TOP_UPS_OFF', code: 'PT409', hint: 'Off.')),
+      isA<NotAvailableYetFailure>(),
+    );
+    expect(
+      appFailureFrom(const PostgrestException(message: 'NOT_FOUND', code: 'PT404', hint: 'Gone.')).message,
+      'Gone.',
+    );
+  });
 }

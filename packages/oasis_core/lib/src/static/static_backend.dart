@@ -196,7 +196,9 @@ class _StaticWallet implements WalletRepository {
     required PaymentMethod method,
     required String idempotencyKey,
   }) async {
-    if (amountFils < Money.aed(10)) throw const ValidationFailure('The smallest top-up is AED 10.');
+    if (amountFils < Money.aed(50) || amountFils > Money.aed(5000)) {
+      throw const ValidationFailure('Top up from AED 50 to AED 5,000.');
+    }
     final seen = _b._seenKeys[idempotencyKey];
     if (seen is WalletSummary) return seen;
     await Future<void>.delayed(_b.latency * 4);
