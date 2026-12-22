@@ -1,7 +1,7 @@
 # Graph Report - al-marmoom-oasis  (2026-12-22)
 
 ## Corpus Check
-- 150 files · ~82,741 words
+- 150 files · ~82,744 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 18 file(s) not represented in the graph (top: (none) 8, .ttf 8, .lock 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5821847e`
+- Built from commit: `31f2acb1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

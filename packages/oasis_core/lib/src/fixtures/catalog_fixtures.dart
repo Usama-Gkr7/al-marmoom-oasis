@@ -204,6 +204,7 @@ abstract final class CatalogFixtures {
       kind: ActivityKind.henna,
       station: 'Henna corner',
       art: 'henna',
+      photo: 'henna',
       unitLabel: 'Per hand',
       unitName: 'hand',
       waitMinutes: 4,

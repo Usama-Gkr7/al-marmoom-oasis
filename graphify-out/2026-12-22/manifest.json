@@ -258,9 +258,9 @@
     "semantic_hash": ""
   },
   "packages/oasis_core/lib/src/fixtures/catalog_fixtures.dart": {
-    "mtime": 1797935524.8922641,
-    "seen": 1797936277.7263215,
-    "ast_hash": "4bf61897ff24f8fce679263e3860045f",
+    "mtime": 1797940513.1273584,
+    "seen": 1797940579.1852229,
+    "ast_hash": "550a1ee775c3839406c012f8f1765dc0",
     "semantic_hash": ""
   },
   "packages/oasis_core/lib/src/models/catalog.dart": {

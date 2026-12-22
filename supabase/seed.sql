@@ -26,7 +26,7 @@ insert into public.activities (id, name, kind, station, description, art, photo,
   ('pony', 'Pony ride', 'ride', 'Pony ring', 'A gentle ride for young guests, led by staff around the ring. Helmets provided.', 'pony', 'pony', null, 'rider', 4, 2),
   ('camel', 'Camel ride', 'ride', 'Camel station', 'Ride a camel across the dunes in a guided caravan, with a handler leading the way.', 'camel', 'camel', null, 'rider', 8, 3),
   ('stud', 'Arabian horse stud tour', 'tour', 'Al Salah Stud', 'Meet the stud’s Arabian horses and learn about the breed with a guide.', 'stud', 'stud', null, 'rider', 4, 4),
-  ('henna', 'Henna painting', 'henna', 'Henna corner', 'Traditional henna, painted by hand by our henna artist. Choose how many hands to paint.', 'henna', null, 'Per hand', 'hand', 4, 5)
+  ('henna', 'Henna painting', 'henna', 'Henna corner', 'Traditional henna, painted by hand by our henna artist. Choose how many hands to paint.', 'henna', 'henna', 'Per hand', 'hand', 4, 5)
 on conflict do nothing;
 
 insert into public.activity_options (activity_id, minutes, price_fils) values
