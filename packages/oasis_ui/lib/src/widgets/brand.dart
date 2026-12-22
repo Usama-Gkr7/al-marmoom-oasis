@@ -40,13 +40,10 @@ class OasisArabicName extends StatelessWidget {
 
 /// Full lockup: mark, Arabic name and AL MARMOOM OASIS.
 class OasisLockup extends StatelessWidget {
-  const OasisLockup({super.key, this.markSize = 96, this.tagline, this.onDark = false});
+  const OasisLockup({super.key, this.markSize = 96, this.tagline});
 
   final double markSize;
   final String? tagline;
-
-  /// Light mark and ivory lettering, for black or photo backgrounds.
-  final bool onDark;
 
   @override
   Widget build(BuildContext context) {
@@ -56,23 +53,15 @@ class OasisLockup extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            OasisLogoMark(size: markSize, onDark: onDark),
+            OasisLogoMark(size: markSize),
             const SizedBox(height: 10),
             OasisArabicName(size: markSize * 0.4),
             const SizedBox(height: 4),
             Text(
               'AL MARMOOM OASIS',
-              style: OasisText.label.copyWith(
-                fontWeight: FontWeight.w600,
-                letterSpacing: 4,
-                fontSize: 14,
-                color: onDark ? OasisColors.onInk : null,
-              ),
+              style: OasisText.label.copyWith(fontWeight: FontWeight.w800, letterSpacing: 4, fontSize: 14),
             ),
-            if (tagline != null) ...[
-              const SizedBox(height: 6),
-              Text(tagline!, style: OasisText.caption.copyWith(color: onDark ? OasisColors.onInkMuted : null)),
-            ],
+            if (tagline != null) ...[const SizedBox(height: 6), Text(tagline!, style: OasisText.caption)],
           ],
         ),
       ),

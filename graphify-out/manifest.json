@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/onboarding/presentation/splash_screen.dart": {
-    "mtime": 1797928935.4774013,
-    "seen": 1797929536.231787,
-    "ast_hash": "30ad92a3c18125d9af1dd6e582100ac4",
+    "mtime": 1797930709.790448,
+    "seen": 1797930904.7519596,
+    "ast_hash": "63cb4a5bfe274ce070ad0e4106beba64",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/orders/presentation/orders_screen.dart": {
@@ -354,9 +354,9 @@
     "semantic_hash": ""
   },
   "packages/oasis_ui/lib/src/widgets/brand.dart": {
-    "mtime": 1797929047.9311378,
-    "seen": 1797929536.2325492,
-    "ast_hash": "18ef8789c65940d01b9eb80f5f7e882f",
+    "mtime": 1797930710.16311,
+    "seen": 1797930904.7529552,
+    "ast_hash": "46dab6c1e1fc0d980984bd0140167a6f",
     "semantic_hash": ""
   },
   "packages/oasis_ui/lib/src/widgets/buttons.dart": {
