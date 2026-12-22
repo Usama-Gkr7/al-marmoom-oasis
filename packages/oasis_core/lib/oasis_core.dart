@@ -6,6 +6,7 @@ export 'src/config/app_config.dart';
 export 'src/domain/cart.dart';
 export 'src/domain/loyalty.dart';
 export 'src/domain/money.dart';
+export 'src/domain/order_timing.dart';
 export 'src/errors/app_failure.dart';
 export 'src/fixtures/catalog_fixtures.dart';
 export 'src/models/catalog.dart';

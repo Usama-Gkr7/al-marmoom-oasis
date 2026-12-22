@@ -21,6 +21,7 @@ class MenuItem {
     this.unitLabel,
     this.tags = const [],
     this.samplePrice = false,
+    this.choices = const [],
   });
 
   final String id;
@@ -41,6 +42,9 @@ class MenuItem {
 
   /// True while the price is a placeholder to be confirmed.
   final bool samplePrice;
+
+  /// Options the guest can pick for the kitchen, such as a spice level. Never change the price.
+  final List<String> choices;
 }
 
 enum ActivityKind { ride, tour, henna }

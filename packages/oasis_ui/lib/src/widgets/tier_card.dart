@@ -74,6 +74,13 @@ class TierCard extends StatefulWidget {
   static const height = 178.0;
   static const radius = 16.0;
 
+  /// The lettering colour of a tier's name, for showing tiers outside the card.
+  static Color nameColor(TierFinish finish) => switch (finish) {
+    TierFinish.gold => _Trim.gold.name,
+    TierFinish.platinum => _Trim.platinum.name,
+    TierFinish.diamond => _Trim.diamond.name,
+  };
+
   /// How thick the card looks: the edge below its face.
   static const thickness = 4.0;
 

@@ -62,7 +62,9 @@ void main() {
     final add = find.textContaining('Add to order');
     expect(add, findsOneWidget);
 
-    await t.drag(find.text('Quantity'), const Offset(0, 300));
+    // Mains suggest drinks and bites to complete the meal; drag the sheet down from there.
+    expect(find.text('Complete the meal'), findsOneWidget);
+    await t.drag(find.text('Complete the meal'), const Offset(0, 300));
     await _settle(t);
     expect(find.textContaining('Add to order'), findsNothing);
   });
@@ -91,6 +93,8 @@ void main() {
     expect(card.center.dx, closeTo(590, 2));
 
     // Adding turns the button into a gold "Added" for a beat, then the card closes.
+    await t.ensureVisible(add);
+    await _settle(t);
     await t.tap(add);
     await t.pump(const Duration(milliseconds: 100));
     expect(find.text('Added to order'), findsOneWidget);

@@ -7,6 +7,7 @@ import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
 import '../providers/cart.dart';
+import '../providers/providers.dart';
 import 'catalog_image.dart';
 import 'fly_to_cart.dart';
 import 'photo_hero.dart';
@@ -258,10 +259,27 @@ class _ItemSheet extends ConsumerStatefulWidget {
 class _ItemSheetState extends ConsumerState<_ItemSheet> {
   int _qty = 1;
 
+  /// The guest's pick from the dish's choices, sent to the kitchen with the line.
+  String? _note;
+
+  /// Ids of suggested drinks and bites to add alongside, each once.
+  final _extras = <String>{};
+
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
-    final total = item.priceFils * _qty;
+    final sold = ref.watch(soldOutProvider).value ?? const <String>{};
+    // A main or side suggests a few drinks, then bites, to complete the meal, at their normal prices.
+    final menu = ref.watch(menuProvider).value ?? const <MenuItem>[];
+    bool offered(MenuItem m, MenuCategory c) => m.category == c && m.id != item.id && !sold.contains(m.id);
+    final suggestions = item.category == MenuCategory.mains || item.category == MenuCategory.sides
+        ? [
+            ...menu.where((m) => offered(m, MenuCategory.drinks)),
+            ...menu.where((m) => offered(m, MenuCategory.bites)),
+          ].take(3).toList()
+        : const <MenuItem>[];
+    final extras = suggestions.where((m) => _extras.contains(m.id)).toList();
+    final total = item.priceFils * _qty + extras.fold<int>(0, (sum, m) => sum + m.priceFils);
     return _SheetFrame(
       heroTag: widget.heroTag,
       art: item.art,
@@ -296,6 +314,30 @@ class _ItemSheetState extends ConsumerState<_ItemSheet> {
         ),
         const SizedBox(height: 12),
         Text(item.description, style: OasisText.body.copyWith(color: OasisColors.muted, fontSize: 15)),
+        if (item.choices.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text('Your choice', style: OasisText.title),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final c in item.choices)
+                OasisChip(label: c, selected: _note == c, onTap: () => setState(() => _note = _note == c ? null : c)),
+            ],
+          ),
+        ],
+        if (suggestions.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text('Complete the meal', style: OasisText.title),
+          const SizedBox(height: 4),
+          for (final m in suggestions)
+            _ExtraRow(
+              item: m,
+              selected: _extras.contains(m.id),
+              onTap: () => setState(() => _extras.contains(m.id) ? _extras.remove(m.id) : _extras.add(m.id)),
+            ),
+        ],
         const SizedBox(height: 16),
         GlassCard(
           child: Column(
@@ -316,18 +358,85 @@ class _ItemSheetState extends ConsumerState<_ItemSheet> {
         _AddButton(
           label: widget.soldOut ? 'Sold out right now' : 'Add to order · ${Money.format(total)}',
           thumb: CatalogImage(art: item.art, photo: item.photo),
-          onAdd: widget.soldOut ? null : () => ref.read(cartProvider.notifier).addItem(item, quantity: _qty),
+          onAdd: widget.soldOut
+              ? null
+              : () {
+                  final cart = ref.read(cartProvider.notifier);
+                  cart.addItem(item, quantity: _qty, note: _note);
+                  for (final m in extras) {
+                    cart.addItem(m);
+                  }
+                },
           onDone: () {
             Navigator.of(context).pop();
             showOasisToast(
               context,
               title: 'Added to your order',
-              message: '${item.name} · +${LoyaltyRules.pointsFor(total)} points when you order',
+              message:
+                  '${[item.name, ...extras.map((m) => m.name)].join(', ')} · +${LoyaltyRules.pointsFor(total)} points when you order',
               icon: Icons.add_rounded,
             );
           },
         ),
       ],
+    );
+  }
+}
+
+/// A suggested drink or bite with a tick box, its photo and price.
+class _ExtraRow extends StatelessWidget {
+  const _ExtraRow({required this.item, required this.selected, required this.onTap});
+  final MenuItem item;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      checked: selected,
+      label: 'Add ${item.name}, ${Money.format(item.priceFils)}',
+      child: ExcludeSemantics(
+        child: Pressable(
+          onTap: onTap,
+          scale: 0.98,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(OasisRadius.small),
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: CatalogImage(art: item.art, photo: item.photo),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(item.name, style: OasisText.title.copyWith(fontSize: 14)),
+                      Text('+ ${Money.format(item.priceFils)}', style: OasisText.caption.copyWith(fontSize: 12)),
+                    ],
+                  ),
+                ),
+                AnimatedContainer(
+                  duration: OasisMotion.press,
+                  width: 26,
+                  height: 26,
+                  decoration: BoxDecoration(
+                    color: selected ? OasisColors.black : null,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: selected ? OasisColors.goldMid : OasisColors.muted, width: 1.5),
+                  ),
+                  child: selected ? const BrandIcon(Icons.check_rounded, size: 16, color: OasisColors.goldLight) : null,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

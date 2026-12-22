@@ -16,7 +16,9 @@ void main() {
       'unit_label': 'Per plate',
       'tags': ['Emirati'],
       'sample_price': false,
+      'choices': ['Plain', 'With honey'],
     });
+    expect(item.choices, ['Plain', 'With honey']);
     expect(item.priceFils, 2500);
     expect(item.category, MenuCategory.bites);
     expect(item.tags, ['Emirati']);
@@ -78,10 +80,12 @@ void main() {
     final json = orderLinesJson(const [
       OrderLine(itemId: 'burger', name: 'Burger', unitPriceFils: 1, quantity: 2, art: ''),
       OrderLine(itemId: 'horse', name: 'Horse · 30 min', unitPriceFils: 1, quantity: 1, art: '', minutes: 30),
+      OrderLine(itemId: 'burger', name: 'Burger', unitPriceFils: 1, quantity: 1, art: '', note: 'Hot'),
     ]);
     expect(json, [
       {'item_id': 'burger', 'quantity': 2},
       {'item_id': 'horse', 'quantity': 1, 'minutes': 30},
+      {'item_id': 'burger', 'quantity': 1, 'note': 'Hot'},
     ]);
   });
 
@@ -106,9 +110,11 @@ void main() {
           'art': 'horse',
           'photo': null,
           'unit_name': 'rider',
+          'note': null,
         },
       ],
     });
+    expect(o.lines.single.note, isNull);
     expect(o.type, OrderType.activity);
     expect(o.totalFils, 11000);
     expect(o.queuePosition, 2);

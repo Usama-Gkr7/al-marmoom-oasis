@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
+import '../../../core/format/dates.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/widgets/page.dart';
 import '../../../core/widgets/points_strip.dart';
@@ -40,7 +41,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
           PointsStrip(
             title: Text('$earned pts earned'),
             subtitle: 'from ${all.length} order${all.length > 1 ? 's' : ''} · every order earns points',
-            trailing: OasisLink(label: 'Rewards', onPressed: () => context.go('/profile')),
+            trailing: OasisLink(label: 'Rewards', onPressed: () => context.push('/rewards')),
           ),
         ],
         const SizedBox(height: 16),
@@ -75,8 +76,6 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   }
 }
 
-String _time(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-
 class _FoodOrderCard extends StatelessWidget {
   const _FoodOrderCard({super.key, required this.order});
   final Order order;
@@ -85,6 +84,8 @@ class _FoodOrderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final step = order.status.index;
     return GlassCard(
+      onTap: () => context.push('/order/${order.id}'),
+      semanticLabel: 'Order ${order.number} details',
       borderColor: order.status == OrderStatus.ready ? OasisColors.goldMid : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,7 +100,7 @@ class _FoodOrderCard extends StatelessWidget {
             ],
           ),
           Text(
-            '${_time(order.placedAt)} · ${Money.format(order.totalFils)}',
+            '${clockTime(order.placedAt)} · ${Money.format(order.totalFils)}',
             style: OasisText.caption.copyWith(fontSize: 12),
           ),
           const SizedBox(height: 16),
@@ -198,6 +199,8 @@ class _RideTicketCard extends StatelessWidget {
     final yourTurn = order.queuePosition == 0 && !done;
     final unit = line.unitName ?? 'rider';
     return GlassCard(
+      onTap: () => context.push('/order/${order.id}'),
+      semanticLabel: 'Ticket ${order.number}',
       borderColor: yourTurn ? OasisColors.goldMid : null,
       child: Row(
         children: [

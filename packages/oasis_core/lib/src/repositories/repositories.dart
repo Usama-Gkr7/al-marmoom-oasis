@@ -48,6 +48,9 @@ abstract interface class OrderRepository {
 
   /// Charges the wallet and places one order per type. Throws [InsufficientBalanceFailure].
   Future<List<Order>> placeOrder({required List<OrderLine> lines, required String idempotencyKey});
+
+  /// Usual minutes from payment until a food order is ready, for the estimate shown to guests.
+  Future<int> foodPrepMinutes();
 }
 
 /// The guest's notifications, their switches and the devices that receive push.

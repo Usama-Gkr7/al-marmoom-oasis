@@ -218,7 +218,10 @@ class _LineRow extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(line.name, style: OasisText.title.copyWith(fontSize: 14)),
-                  Text('${Money.format(line.unitPriceFils)} each', style: OasisText.caption.copyWith(fontSize: 12)),
+                  Text(
+                    [if (line.note != null) line.note!, '${Money.format(line.unitPriceFils)} each'].join(' · '),
+                    style: OasisText.caption.copyWith(fontSize: 12),
+                  ),
                 ],
               ),
             ),

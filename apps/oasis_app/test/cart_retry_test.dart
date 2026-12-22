@@ -17,6 +17,9 @@ class _FlakyOrders implements OrderRepository {
     if (fail) throw const NetworkFailure();
     return const [];
   }
+
+  @override
+  Future<int> foodPrepMinutes() async => 15;
 }
 
 const _burger = MenuItem(

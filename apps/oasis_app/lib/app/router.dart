@@ -17,7 +17,9 @@ import '../features/explore/presentation/explore_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/onboarding/presentation/splash_screen.dart';
+import '../features/orders/presentation/order_detail_screen.dart';
 import '../features/orders/presentation/orders_screen.dart';
+import '../features/profile/presentation/rewards_screen.dart';
 import '../features/profile/presentation/invite_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/wallet/presentation/my_qr_screen.dart';
@@ -72,6 +74,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => PaymentScreen(args: state.extra! as PaymentArgs),
       ),
       GoRoute(path: '/my-qr', builder: (_, _) => const MyQrScreen()),
+      GoRoute(
+        path: '/order/:id',
+        builder: (_, state) => OrderDetailScreen(orderId: state.pathParameters['id']!),
+      ),
+      GoRoute(path: '/rewards', builder: (_, _) => const RewardsScreen()),
       GoRoute(path: '/invite', builder: (_, _) => const InviteScreen()),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),

@@ -266,6 +266,9 @@ class _StaticOrders implements OrderRepository {
   Stream<List<Order>> watch() => _b._withCurrent(_b._orderList, _b._orders.stream);
 
   @override
+  Future<int> foodPrepMinutes() async => 15;
+
+  @override
   Future<List<Order>> placeOrder({required List<OrderLine> lines, required String idempotencyKey}) async {
     if (lines.isEmpty) throw const ValidationFailure('Your order is empty.');
     final seen = _b._seenKeys[idempotencyKey];

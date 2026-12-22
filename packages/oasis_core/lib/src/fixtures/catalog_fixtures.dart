@@ -17,6 +17,7 @@ abstract final class CatalogFixtures {
     ),
     MenuItem(
       id: 'burger',
+      choices: ['Mild', 'Medium', 'Hot'],
       name: 'Al Marmoom Lamb Burger',
       priceFils: Money.aed(79),
       category: MenuCategory.mains,
@@ -48,6 +49,7 @@ abstract final class CatalogFixtures {
     ),
     MenuItem(
       id: 'mashakik',
+      choices: ['Mild', 'Medium', 'Hot'],
       name: 'Lamb Mashakik',
       priceFils: Money.aed(40),
       category: MenuCategory.mains,
@@ -66,6 +68,7 @@ abstract final class CatalogFixtures {
     ),
     MenuItem(
       id: 'machboos',
+      choices: ['Mild', 'Medium', 'Hot'],
       name: 'Chicken Machboos',
       priceFils: Money.aed(65),
       category: MenuCategory.mains,

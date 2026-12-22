@@ -86,7 +86,7 @@ class HomeScreen extends ConsumerWidget {
         ],
       ),
       const SizedBox(height: 14),
-      _JourneyCard(points: wallet.points, tier: tier, onTap: () => context.go('/profile')),
+      _JourneyCard(points: wallet.points, tier: tier, onTap: () => context.push('/rewards')),
       const SizedBox(height: 12),
       const ShareOasisCard(),
       if (wallet.balanceFils < Money.aed(50)) ...[
@@ -125,7 +125,7 @@ class HomeScreen extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: GlassCard(
-              onTap: () => context.go('/orders'),
+              onTap: () => context.push('/order/${o.id}'),
               radius: OasisRadius.row,
               padding: const EdgeInsets.all(12),
               child: Row(

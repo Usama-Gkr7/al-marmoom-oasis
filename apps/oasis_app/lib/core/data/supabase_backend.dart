@@ -234,6 +234,13 @@ class SupabaseOrderRepository implements OrderRepository {
     final orders = (result as Map<String, dynamic>)['orders'] as List<dynamic>;
     return orders.map((o) => orderFromRow(o as Map<String, dynamic>)).toList();
   });
+
+  /// From the settings table, which admins change; the sample default when the row is missing.
+  @override
+  Future<int> foodPrepMinutes() => _guard(() async {
+    final row = await _db.from('settings').select('value').eq('key', 'food_prep_minutes').maybeSingle();
+    return (row?['value'] as num?)?.toInt() ?? 15;
+  });
 }
 
 // ---- Row mapping (public for tests) ----
@@ -249,6 +256,7 @@ MenuItem menuItemFromRow(Map<String, dynamic> r) => MenuItem(
   unitLabel: r['unit_label'] as String?,
   tags: [for (final t in (r['tags'] as List? ?? const [])) t as String],
   samplePrice: (r['sample_price'] as bool?) ?? false,
+  choices: [for (final c in (r['choices'] as List? ?? const [])) c as String],
 );
 
 /// Null for an activity with no options yet: it cannot be priced, so it is not shown.
@@ -377,7 +385,7 @@ NotificationSettings settingsFromRow(Map<String, dynamic> r) => NotificationSett
 
 /// What the app sends for an order: items and quantities only, never prices.
 List<Map<String, dynamic>> orderLinesJson(List<OrderLine> lines) => [
-  for (final l in lines) {'item_id': l.itemId, 'quantity': l.quantity, 'minutes': ?l.minutes},
+  for (final l in lines) {'item_id': l.itemId, 'quantity': l.quantity, 'minutes': ?l.minutes, 'note': ?l.note},
 ];
 
 Order orderFromRow(Map<String, dynamic> r) => Order(
@@ -395,6 +403,7 @@ Order orderFromRow(Map<String, dynamic> r) => Order(
         photo: i['photo'] as String?,
         unitName: i['unit_name'] as String?,
         minutes: (i['minutes'] as num?)?.toInt(),
+        note: i['note'] as String?,
       ),
   ],
   status: OrderStatus.values.asNameMap()[r['status']] ?? OrderStatus.paid,

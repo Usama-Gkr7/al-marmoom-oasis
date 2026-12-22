@@ -50,6 +50,10 @@ final walletProvider = StreamProvider<WalletSummary>((ref) {
   ref.watch(sessionProvider.select((s) => s.profile?.id));
   return ref.watch(walletRepositoryProvider).watch();
 });
+
+/// The kitchen's usual preparation time, for the estimated ready time on an order.
+final foodPrepMinutesProvider = FutureProvider<int>((ref) => ref.watch(orderRepositoryProvider).foodPrepMinutes());
+
 final ordersProvider = StreamProvider<List<Order>>((ref) {
   ref.watch(sessionProvider.select((s) => s.profile?.id));
   return ref.watch(orderRepositoryProvider).watch();

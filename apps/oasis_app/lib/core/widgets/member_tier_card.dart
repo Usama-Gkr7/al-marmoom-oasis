@@ -15,11 +15,7 @@ class MemberTierCard extends StatelessWidget {
     final tier = LoyaltyRules.tierFor(points);
     final next = tier.next;
     return TierCard(
-      finish: switch (tier) {
-        LoyaltyTier.gold => TierFinish.gold,
-        LoyaltyTier.platinum => TierFinish.platinum,
-        LoyaltyTier.diamond => TierFinish.diamond,
-      },
+      finish: finishFor(tier),
       tierLabel: tier.label,
       name: name,
       points: points,
@@ -29,3 +25,10 @@ class MemberTierCard extends StatelessWidget {
     );
   }
 }
+
+/// The metal trim that shows [tier].
+TierFinish finishFor(LoyaltyTier tier) => switch (tier) {
+  LoyaltyTier.gold => TierFinish.gold,
+  LoyaltyTier.platinum => TierFinish.platinum,
+  LoyaltyTier.diamond => TierFinish.diamond,
+};

@@ -34,6 +34,65 @@ void main() {
       cart = cart.changeQuantity(0, -2);
       expect(cart.isEmpty, isTrue);
     });
+    test('keeps dishes with different kitchen notes apart and their notes through quantity changes', () {
+      const hot = OrderLine(
+        itemId: 'burger',
+        name: 'Burger',
+        unitPriceFils: 7900,
+        quantity: 1,
+        art: 'burger',
+        note: 'Hot',
+      );
+      var cart = const Cart().add(_burger).add(hot).add(hot);
+      expect(cart.lines.length, 2);
+      expect(cart.lines.last.quantity, 2);
+      cart = cart.changeQuantity(1, -1);
+      expect(cart.lines.last.note, 'Hot');
+    });
+  });
+
+  group('OrderTiming', () {
+    final placed = DateTime(2026, 12, 22, 12, 0);
+    Order food(OrderStatus s) => Order(
+      id: 'o1',
+      number: 'A1',
+      type: OrderType.food,
+      lines: const [_burger],
+      status: s,
+      placedAt: placed,
+      points: 79,
+    );
+    test('counts down from the usual preparation time', () {
+      expect(OrderTiming.minutesLeft(food(OrderStatus.paid), now: placed, prepMinutes: 15), 15);
+      expect(
+        OrderTiming.minutesLeft(
+          food(OrderStatus.cooking),
+          now: placed.add(const Duration(minutes: 9, seconds: 30)),
+          prepMinutes: 15,
+        ),
+        6,
+      );
+    });
+    test('never shows less than a minute while still being prepared', () {
+      expect(
+        OrderTiming.minutesLeft(food(OrderStatus.cooking), now: placed.add(const Duration(hours: 1)), prepMinutes: 15),
+        1,
+      );
+    });
+    test('has no estimate once ready or served, or for a ride ticket', () {
+      expect(OrderTiming.minutesLeft(food(OrderStatus.ready), now: placed, prepMinutes: 15), isNull);
+      expect(OrderTiming.minutesLeft(food(OrderStatus.served), now: placed, prepMinutes: 15), isNull);
+      final ride = Order(
+        id: 'r1',
+        number: 'R2',
+        type: OrderType.activity,
+        lines: const [_burger],
+        status: OrderStatus.paid,
+        placedAt: placed,
+        points: 0,
+      );
+      expect(OrderTiming.minutesLeft(ride, now: placed, prepMinutes: 15), isNull);
+    });
   });
 
   group('StaticBackend', () {

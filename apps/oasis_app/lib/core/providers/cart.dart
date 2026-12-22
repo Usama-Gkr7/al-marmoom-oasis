@@ -8,7 +8,7 @@ class CartController extends Notifier<Cart> {
   @override
   Cart build() => const Cart();
 
-  void addItem(MenuItem item, {int quantity = 1}) => state = state.add(
+  void addItem(MenuItem item, {int quantity = 1, String? note}) => state = state.add(
     OrderLine(
       itemId: item.id,
       name: item.name,
@@ -16,6 +16,7 @@ class CartController extends Notifier<Cart> {
       quantity: quantity,
       art: item.art,
       photo: item.photo,
+      note: note,
     ),
   );
 

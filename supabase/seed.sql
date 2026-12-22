@@ -53,6 +53,9 @@ select tag, title, subtitle, cta, art, photo, action::public.promo_action, targe
 ) as v (tag, title, subtitle, cta, art, photo, action, target_id, sort_order)
 where not exists (select 1 from public.promos);
 
+-- Sample spice levels (the migration sets them on live, where the dishes already exist).
+update public.menu_items set choices = '{Mild,Medium,Hot}' where id in ('burger', 'mashakik', 'machboos');
+
 -- Local development: allow adding money without a card (ships off in the migration).
 update public.settings set value = '1' where key = 'test_top_ups_enabled';
 

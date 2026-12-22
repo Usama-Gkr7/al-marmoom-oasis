@@ -1,0 +1,22 @@
+import '../models/order.dart';
+
+/// When a food order should be ready, from the kitchen's usual preparation time.
+abstract final class OrderTiming {
+  /// Whole minutes left until [order] is likely ready: at least 1 while it is being prepared, and
+  /// null once it is ready or served (or for an activity ticket, which has a queue instead).
+  static int? minutesLeft(Order order, {required DateTime now, required int prepMinutes}) {
+    if (order.type != OrderType.food) return null;
+    if (order.status != OrderStatus.paid && order.status != OrderStatus.cooking) return null;
+    final readyAt = order.placedAt.add(Duration(minutes: prepMinutes));
+    final left = (readyAt.difference(now).inSeconds / 60).ceil();
+    return left < 1 ? 1 : left;
+  }
+
+  /// How far along the steps paid, cooking, ready, served the order is, from 0 to 1.
+  static double progress(OrderStatus status) => switch (status) {
+    OrderStatus.paid => 0.12,
+    OrderStatus.cooking => 0.45,
+    OrderStatus.ready => 0.8,
+    OrderStatus.served => 1,
+  };
+}

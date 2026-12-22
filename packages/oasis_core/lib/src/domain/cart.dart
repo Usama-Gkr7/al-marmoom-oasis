@@ -14,7 +14,7 @@ class Cart {
   int get vatFils => Money.vatIncluded(totalFils);
   int get points => LoyaltyRules.pointsFor(totalFils);
 
-  /// Adds [line], merging it with an identical line (same item and length).
+  /// Adds [line], merging it with an identical line (same item, length and kitchen note).
   Cart add(OrderLine line) {
     final i = lines.indexWhere((l) => _same(l, line));
     if (i < 0) return Cart([...lines, line]);
@@ -39,10 +39,11 @@ class Cart {
         photo: l.photo,
         unitName: l.unitName,
         minutes: l.minutes,
+        note: l.note,
       );
     }
     return Cart(next);
   }
 
-  static bool _same(OrderLine a, OrderLine b) => a.itemId == b.itemId && a.minutes == b.minutes;
+  static bool _same(OrderLine a, OrderLine b) => a.itemId == b.itemId && a.minutes == b.minutes && a.note == b.note;
 }

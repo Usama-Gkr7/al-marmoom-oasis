@@ -23,6 +23,7 @@ class OrderLine {
     this.photo,
     this.unitName,
     this.minutes,
+    this.note,
   });
 
   final String itemId;
@@ -33,6 +34,9 @@ class OrderLine {
   final String? photo;
   final String? unitName;
   final int? minutes;
+
+  /// The guest's pick from the dish's choices, for the kitchen (for example "Hot").
+  final String? note;
 
   int get totalFils => unitPriceFils * quantity;
 }
