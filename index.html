@@ -53,6 +53,17 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <script>
+    // Start the push helper early, so it is already active when the guest turns on alerts: Chrome
+    // refuses a push subscription while the helper is still installing. Same path and scope as Firebase.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker
+          .register('firebase-messaging-sw.js', { scope: 'firebase-cloud-messaging-push-scope' })
+          .catch(function (e) { console.warn('Push helper not started:', e); });
+      });
+    }
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
