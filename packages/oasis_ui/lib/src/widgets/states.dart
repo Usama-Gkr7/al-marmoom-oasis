@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/tokens.dart';
 import '../theme/typography.dart';
 import 'buttons.dart';
+import 'desert_scene.dart';
 import 'icons.dart';
 
 /// Shown when a list has nothing yet.
@@ -15,10 +16,14 @@ class EmptyState extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.picture,
+    this.scene = false,
   });
 
   /// A photo shown in a rounded frame instead of the icon tile.
   final Widget? picture;
+
+  /// The painted desert scene (sun, dunes and palms) instead of the icon tile.
+  final bool scene;
   final IconData icon;
   final String title;
   final String message;
@@ -31,7 +36,12 @@ class EmptyState extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 8),
       child: Column(
         children: [
-          if (picture != null)
+          if (scene)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(OasisRadius.card),
+              child: const SizedBox(height: 150, child: DesertScene(cast: DesertSceneCast.quiet, rise: false)),
+            )
+          else if (picture != null)
             ClipRRect(
               borderRadius: BorderRadius.circular(OasisRadius.card),
               child: SizedBox(height: 150, width: double.infinity, child: picture),
@@ -44,7 +54,7 @@ class EmptyState extends StatelessWidget {
               child: BrandIcon(icon, size: 34, color: OasisColors.gold),
             ),
           const SizedBox(height: 16),
-          Text(title, style: OasisText.heading, textAlign: TextAlign.center),
+          Text(title, style: OasisText.h2, textAlign: TextAlign.center),
           const SizedBox(height: 6),
           Text(message, style: OasisText.caption, textAlign: TextAlign.center),
           if (actionLabel != null) ...[

@@ -128,9 +128,14 @@ class _GlowPainter extends CustomPainter {
   const _GlowPainter();
 
   // (rx%, ry%, cx%, cy%, colour) from the prototype's final `.app::before`.
-  // Two quiet lights, champagne top left and gold bottom right: the warm neutral stays neutral
-  // and the colour is left to the cards and photos.
-  static const _lights = [(0.42, 0.30, 0.06, 0.02, Color(0x47F6DC98)), (0.50, 0.36, 0.94, 1.02, Color(0x24D9A94E))];
+  // Soft warm lights from the prototype, all in the gold family: white with a little golden feel.
+  static const _lights = [
+    (0.34, 0.26, 0.88, 0.04, Color(0x8CFFC98A)),
+    (0.40, 0.30, 0.04, 0.28, Color(0x73F2C25F)),
+    (0.36, 0.28, 0.96, 0.62, Color(0x47F6DC98)),
+    (0.50, 0.36, 0.30, 1.04, Color(0x4DFFBE80)),
+    (0.30, 0.24, 0.50, 0.45, Color(0x59FFE2AA)),
+  ];
 
   // At night the same lights, dimmer and warmer, so the dark glass still has something to bend.
   static const _nightLights = [
