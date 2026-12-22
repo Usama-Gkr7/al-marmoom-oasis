@@ -1,7 +1,7 @@
 # Graph Report - al-marmoom-oasis  (2026-12-22)
 
 ## Corpus Check
-- 149 files · ~82,670 words
+- 150 files · ~82,741 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 18 file(s) not represented in the graph (top: (none) 8, .ttf 8, .lock 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `61b963cc`
+- Built from commit: `5821847e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -617,24 +617,24 @@ Cohesion: 0.50
 Nodes (3): formatter, page_width, include
 
 ## Knowledge Gaps
-- **1265 isolated node(s):** `_public`, `null`, `rootNavigatorKey`, `refresh`, `redirectFor` (+1260 more)
+- **1265 isolated node(s):** `CatalogFixtures`, `menu`, `activities`, `promos`, `comingSoon` (+1260 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1531 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `sessionProvider` connect `verify_code_screen.dart` to `package:material_ui/material_ui.dart`, `session.dart`, `build`, `build`, `build`, `onboarding_screen.dart`, `ConsumerState`, `walletSummaryProvider`, `inputs.dart`, `invite_screen.dart`, `../../../core/providers/providers.dart`, `notification_settings.dart`?**
-  _High betweenness centrality (0.007) - this node is a cross-community bridge._
-- **What connects `_public`, `null`, `rootNavigatorKey` to the rest of the system?**
+- **Why does `NotificationSettingsController` connect `notification_settings.dart` to `verify_code_screen.dart`?**
+  _High betweenness centrality (0.009) - this node is a cross-community bridge._
+- **What connects `CatalogFixtures`, `menu`, `activities` to the rest of the system?**
   _1265 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Paid Services and Tools` be split into smaller, more focused modules?**
   _Cohesion score 0.11904761904761904 - nodes in this community are weakly interconnected._
-- **Why does `OrderRepository` connect `OrderRepository` to `repositories.dart`, `supabase_backend.dart`, `providers.dart`, `static_backend.dart`?**
+- **Why does `sessionProvider` connect `verify_code_screen.dart` to `package:material_ui/material_ui.dart`, `session.dart`, `build`, `build`, `build`, `onboarding_screen.dart`, `ConsumerState`, `walletSummaryProvider`, `inputs.dart`, `invite_screen.dart`, `../../../core/providers/providers.dart`, `notification_settings.dart`?**
   _High betweenness centrality (0.005) - this node is a cross-community bridge._
 - **Should `Open Business Decisions` be split into smaller, more focused modules?**
   _Cohesion score 0.11578947368421053 - nodes in this community are weakly interconnected._
-- **Why does `build` connect `build` to `build`, `build`, `home_screen.dart`, `walletSummaryProvider`, `verify_code_screen.dart`, `themeModeProvider`?**
+- **Why does `Activity` connect `catalog_widgets.dart` to `supabase_backend.dart`, `catalog_sheets.dart`, `catalog.dart`?**
   _High betweenness centrality (0.004) - this node is a cross-community bridge._
 - **Should `responsive_layout_test.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.11904761904761904 - nodes in this community are weakly interconnected._

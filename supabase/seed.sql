@@ -10,22 +10,22 @@ insert into public.menu_items (id, name, price_fils, category, description, art,
   ('burger', 'Al Marmoom Lamb Burger', 7900, 'mains', 'Juicy lamb patty with melted cheese and rocket in a toasted sesame brioche, served with crispy potato wedges.', 'burger', 'burger', null, array['Lamb'], false, 2),
   ('pizza', 'Pizza Margherita', 7400, 'mains', 'Tomato, mozzarella and basil on a thin crust.', 'pizza', 'pizza', null, array['Vegetarian'], false, 3),
   ('ouzi', 'Whole Ouzi Roast', 45000, 'mains', 'Slow-roasted whole lamb on spiced rice with nuts, roasted tomatoes, yoghurt and hot sauce. Made for sharing.', 'machboos', 'ouzi', null, array['Sharing', 'Emirati'], true, 4),
-  ('mashakik', 'Lamb Mashakik', 4000, 'mains', 'Charcoal-grilled lamb skewers, Emirati style.', 'mashakik', null, null, array['Grill'], false, 5),
+  ('mashakik', 'Lamb Mashakik', 4000, 'mains', 'Charcoal-grilled lamb skewers, Emirati style.', 'mashakik', 'mashakik', null, array['Grill'], false, 5),
   ('potato', 'Sweet Potato', 2600, 'sides', 'Crisp sweet potato wedges with a light dip.', 'potato', null, null, array['Vegetarian'], false, 6),
-  ('machboos', 'Chicken Machboos', 6500, 'mains', 'Spiced Emirati rice with tender chicken.', 'machboos', null, null, array['Emirati'], true, 7),
+  ('machboos', 'Chicken Machboos', 6500, 'mains', 'Spiced Emirati rice with tender chicken.', 'machboos', 'machboos', null, array['Emirati'], true, 7),
   ('luqaimat', 'Luqaimat', 2500, 'bites', 'Golden Emirati dumplings drizzled with date syrup and sesame.', 'luqaimat', null, 'Per plate', array['Emirati', 'Sweet'], false, 8),
   ('regag', 'Regag, plain', 2000, 'bites', 'Paper-thin Emirati flatbread, crisped on a hot griddle.', 'regag', null, 'Per piece', array['Emirati'], false, 9),
   ('regagc', 'Regag with cheese and Omani chips', 2500, 'bites', 'Crisp regag filled with melted cheese and crushed Omani chips.', 'regagc', null, 'Per piece', array['Emirati', 'Favourite'], false, 10),
   ('regagn', 'Regag with Nutella', 2500, 'bites', 'Crisp regag spread with warm Nutella.', 'regagn', null, 'Per piece', array['Sweet'], false, 11),
   ('karak', 'Karak Chai', 1200, 'drinks', 'Strong spiced milk tea with cardamom and saffron.', 'karak', 'karak', null, array['Hot'], true, 12),
-  ('coffee', 'Arabic Coffee & Dates', 1800, 'drinks', 'Cardamom gahwa served with dates.', 'coffee', null, null, array['Hot'], true, 13)
+  ('coffee', 'Arabic Coffee & Dates', 1800, 'drinks', 'Cardamom gahwa served with dates.', 'coffee', 'coffee', null, array['Hot'], true, 13)
 on conflict do nothing;
 
 insert into public.activities (id, name, kind, station, description, art, photo, unit_label, unit_name, wait_minutes, sort_order) values
   ('horse', 'Horse riding', 'ride', 'Stables', 'Guided ride on an Arabian horse through the oasis trails. Helmets provided and a guide walks with first-time riders.', 'horse', 'horse', null, 'rider', 12, 1),
   ('pony', 'Pony ride', 'ride', 'Pony ring', 'A gentle ride for young guests, led by staff around the ring. Helmets provided.', 'pony', 'pony', null, 'rider', 4, 2),
   ('camel', 'Camel ride', 'ride', 'Camel station', 'Ride a camel across the dunes in a guided caravan, with a handler leading the way.', 'camel', 'camel', null, 'rider', 8, 3),
-  ('stud', 'Arabian horse stud tour', 'tour', 'Al Salah Stud', 'Meet the stud’s Arabian horses and learn about the breed with a guide.', 'stud', null, null, 'rider', 4, 4),
+  ('stud', 'Arabian horse stud tour', 'tour', 'Al Salah Stud', 'Meet the stud’s Arabian horses and learn about the breed with a guide.', 'stud', 'stud', null, 'rider', 4, 4),
   ('henna', 'Henna painting', 'henna', 'Henna corner', 'Traditional henna, painted by hand by our henna artist. Choose how many hands to paint.', 'henna', null, 'Per hand', 'hand', 4, 5)
 on conflict do nothing;
 
