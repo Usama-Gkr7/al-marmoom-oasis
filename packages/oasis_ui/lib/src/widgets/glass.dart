@@ -79,7 +79,7 @@ class GlassStyle {
   // shadow and a long key shadow below.
   static const _cardDark = GlassStyle(
     // Matte olive-brown: no glare, only a faint warm edge and a soft lift.
-    fill: CssLinear(160, [Color(0xFF4E4A33), Color(0xFF46422C)]),
+    fill: CssLinear(160, [Color(0xFF221F1B), Color(0xFF1C1A17)]),
     border: Color(0x14FFF0D8),
     shadows: [
       CssShadow(Color(0x0FFFF0D8), dy: 1, blur: 1, inset: true),
@@ -101,7 +101,7 @@ class GlassStyle {
   /// Floating frosted layers: nav, tabs, bell, points pill (`blur(24px)`).
   static GlassStyle get frosted => OasisColors.isDark ? _frostedDark : _frostedLight;
   static const _frostedDark = GlassStyle(
-    fill: CssLinear(135, [Color(0xE63B3825), Color(0xD92F2B1C)]),
+    fill: CssLinear(135, [Color(0xE61E1C18), Color(0xD9171513)]),
     border: _darkEdge,
     shadows: [..._darkInsets, _darkSoft],
     blur: 24,
@@ -116,7 +116,7 @@ class GlassStyle {
   /// Frosted look without the blur, for frosted controls that sit inside scrolling content.
   static GlassStyle get frostedFlat => OasisColors.isDark ? _frostedFlatDark : _frostedFlatLight;
   static const _frostedFlatDark = GlassStyle(
-    fill: CssLinear(135, [Color(0xF53B3825), Color(0xF02F2B1C)]),
+    fill: CssLinear(135, [Color(0xF51E1C18), Color(0xF0171513)]),
     border: _darkEdge,
     shadows: [..._darkInsets, _darkSoft],
   );
@@ -145,10 +145,14 @@ class GlassStyle {
     ],
   );
 
-  /// Gold call to action (`Review order` in the cart bar).
+  /// Gold-edged black call to action: gold as metal trim, never a painted fill.
   static const gold = GlassStyle(
-    fill: CssLinear(135, [Color(0xFFFFE0A6), Color(0xFFF2C25F)]),
-    shadows: [CssShadow(Color(0x99E2B05A), dy: 8, blur: 20, spread: -8)],
+    fill: CssLinear(135, [Color(0xFF26231F), Color(0xFF0C0B0A)]),
+    border: Color(0xCCD9A94E),
+    shadows: [
+      CssShadow(Color(0x33F6DC98), dy: 1, inset: true),
+      CssShadow(Color(0x8C000000), dy: 10, blur: 22, spread: -10),
+    ],
   );
 
   /// Black wallet card.
@@ -164,7 +168,7 @@ class GlassStyle {
   /// White pill that slides inside segmented tabs.
   static GlassStyle get tabPill => OasisColors.isDark ? _tabPillDark : _tabPillLight;
   static const _tabPillDark = GlassStyle(
-    color: Color(0xFF5E5840),
+    color: Color(0xFF2E2A24),
     shadows: [
       CssShadow(Color(0x14FFF0D8), dy: 1, inset: true),
       CssShadow(Color(0x59140E06), dy: 6, blur: 14, spread: -6),
@@ -201,7 +205,7 @@ class GlassStyle {
   /// Bottom sheet glass.
   static GlassStyle get sheet => OasisColors.isDark ? _sheetDark : _sheetLight;
   static const _sheetDark = GlassStyle(
-    fill: CssLinear(160, [Color(0xF5373421), Color(0xF02D2A1A)]),
+    fill: CssLinear(160, [Color(0xF51E1C18), Color(0xF0161412)]),
     border: _darkEdge,
     shadows: [..._darkInsets, _darkSoft],
     blur: 24,
@@ -213,28 +217,27 @@ class GlassStyle {
     blur: 24,
   );
 
-  /// Soft gold invite card (`.refcard`).
+  /// Invite and points cards: the card surface with a thin gold rule, no gold wash.
   static GlassStyle get goldTint => OasisColors.isDark ? _goldTintDark : _goldTintLight;
   static const _goldTintDark = GlassStyle(
-    fill: CssLinear(135, [Color(0xFF524523), Color(0xFF5C4A27)]),
-    border: Color(0x40D9A94E),
+    fill: CssLinear(160, [Color(0xFF221F1B), Color(0xFF1C1A17)]),
+    border: Color(0x66D9A94E),
     shadows: [..._darkInsets, _darkSoft],
   );
   static const _goldTintLight = GlassStyle(
-    fill: CssLinear(135, [Color(0xFFFFF4D6), Color(0xFFFCE3AE)]),
-    border: Color(0x59C58A2A),
+    fill: CssLinear(160, [Color(0xFFFFFFFF), Color(0xFFFFFCF6)]),
+    border: Color(0x80C58A2A),
     shadows: [
       CssShadow(_white90, dy: 1, blur: 1, inset: true),
-      CssShadow(Color(0x1F8A5A12), dy: -2, blur: 3, inset: true),
-      CssShadow(Color(0x1F6B4A12), dy: 2, blur: 4),
-      CssShadow(Color(0x597A5212), dy: 18, blur: 34, spread: -16),
+      CssShadow(Color(0x1A281E0A), dy: 2, blur: 4),
+      CssShadow(Color(0x4D3C2A0E), dy: 18, blur: 34, spread: -16),
     ],
   );
 
   /// Coral-tinted info banner (`.banner`).
   static GlassStyle get banner => OasisColors.isDark ? _bannerDark : _bannerLight;
   static const _bannerDark = GlassStyle(
-    fill: CssLinear(120, [Color(0xFF5A3F2A), Color(0xFF4C4229)]),
+    fill: CssLinear(120, [Color(0xFF3A2A20), Color(0xFF2E2718)]),
     border: Color(0x66FF8C6E),
   );
   static const _bannerLight = GlassStyle(
@@ -245,7 +248,7 @@ class GlassStyle {
   /// White secondary button (`.btn.ghost`).
   static GlassStyle get ghost => OasisColors.isDark ? _ghostDark : _ghostLight;
   static const _ghostDark = GlassStyle(
-    color: Color(0xFF4A4630),
+    color: Color(0xFF1C1A17),
     border: _darkEdge,
     shadows: [..._darkInsets, _darkSoft],
   );
@@ -260,7 +263,7 @@ class GlassStyle {
 
   /// Solid white card that carries an animated glow border.
   static GlassStyle get white => OasisColors.isDark ? _whiteDark : _whiteLight;
-  static const _whiteDark = GlassStyle(color: Color(0xFF46422C), shadows: [..._darkInsets, _darkSoft]);
+  static const _whiteDark = GlassStyle(color: Color(0xFF1C1A17), shadows: [..._darkInsets, _darkSoft]);
   static const _whiteLight = GlassStyle(
     color: Color(0xFFFFFFFF),
     shadows: [

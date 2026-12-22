@@ -122,17 +122,17 @@ class _CartBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       child: PopOnChange(
         trigger: cart.itemCount,
-        scale: 1.04,
+        scale: 1.02,
         duration: const Duration(milliseconds: 500),
         child: GlassBox(
           style: GlassStyle.smoke,
-          radius: 22,
+          radius: OasisRadius.card + 4,
           padding: const EdgeInsets.fromLTRB(18, 10, 10, 10),
           child: Row(
             children: [
               PopOnChange(
                 trigger: cart.itemCount,
-                scale: 1.4,
+                scale: 1.15,
                 duration: const Duration(milliseconds: 400),
                 child: Container(
                   key: CartBadgeKey.instance,
@@ -140,10 +140,10 @@ class _CartBar extends StatelessWidget {
                   height: 24,
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: OasisColors.coral, borderRadius: BorderRadius.circular(12)),
+                  decoration: BoxDecoration(color: OasisColors.goldMid, borderRadius: BorderRadius.circular(12)),
                   child: Text(
                     '${cart.itemCount}',
-                    style: OasisText.micro.copyWith(color: OasisColors.onInk, fontSize: 12),
+                    style: OasisText.micro.copyWith(color: OasisColors.onGold, fontSize: 12),
                   ),
                 ),
               ),
@@ -160,11 +160,11 @@ class _CartBar extends StatelessWidget {
                 scale: 0.95,
                 child: GlassBox(
                   style: GlassStyle.gold,
-                  radius: 16,
+                  radius: OasisRadius.button,
                   height: 46,
                   padding: const EdgeInsets.symmetric(horizontal: 18),
                   alignment: Alignment.center,
-                  child: Text('Review order', style: OasisText.bodyStrong.copyWith(color: const Color(0xFF2A1D0C))),
+                  child: Text('Review order', style: OasisText.bodyStrong.copyWith(color: OasisColors.goldLight)),
                 ),
               ),
             ],

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Brand colours from docs/brand-guide.md. Never use raw colours in widgets.
 ///
-/// Brand colours (golds, coral, the black panels) are the same in both themes. Role colours
+/// Brand colours (golds, the black panels) are the same in both themes. Role colours
 /// (background, surfaces, text, lines, tints) follow the active theme: the app calls
 /// [useBrightness] from its theme, and rebuilds the screens when it changes.
 abstract final class OasisColors {
@@ -16,41 +16,34 @@ abstract final class OasisColors {
 
   static Color _pick(Color light, Color dark) => _dark ? dark : light;
 
-  // Roles: light value, then the "oasis night" dark value (olive from the website, lifted and warmed with desert brown, matte).
+  // Roles: light value, then the "Midnight Majlis" dark value: near-black night with ivory text and gold light.
   static const backgroundLight = Color(0xFFF5F4F1);
-  static const backgroundDark = Color(0xFF3B3B25);
+  static const backgroundDark = Color(0xFF0F0E0C);
   static Color get background => _pick(backgroundLight, backgroundDark);
-  static Color get surface => _pick(const Color(0xFFFFFFFF), const Color(0xFF4A4630));
-  static Color get surfaceAlt => _pick(const Color(0xFFECEBE7), const Color(0xFF565038));
+  static Color get surface => _pick(const Color(0xFFFFFFFF), const Color(0xFF1C1A17));
+  static Color get surfaceAlt => _pick(const Color(0xFFECEBE7), const Color(0xFF26231F));
 
   /// Main text and icons: near-black on light, warm ivory on dark.
   static Color get ink => _pick(const Color(0xFF111111), const Color(0xFFF4EFE6));
   static Color get inkSoft => _pick(const Color(0xFF3A3A3A), const Color(0xFFD8D1C4));
-  static Color get muted => _pick(const Color(0xFF666666), const Color(0xFFC9C4B2));
+  static Color get muted => _pick(const Color(0xFF666666), const Color(0xFFA39C8E));
   static Color get line => _pick(const Color(0x1A000000), const Color(0x1FFFFFFF));
-  static Color get goldTint => _pick(const Color(0xFFFFF2CF), const Color(0xFF524523));
+  static Color get goldTint => _pick(const Color(0xFFFFF2CF), const Color(0xFF2E2718));
   static Color get goldTextOnTint => _pick(const Color(0xFF8A5A12), const Color(0xFFF0CF85));
   static Color get danger => _pick(const Color(0xFFD13F3F), const Color(0xFFFF9E92));
   static Color get success => _pick(const Color(0xFF1D6B3A), const Color(0xFF8FD3A8));
-  static Color get successTint => _pick(const Color(0xFFE7F2EA), const Color(0xFF2F442D));
-  static Color get warningTint => _pick(const Color(0xFFFFF1D2), const Color(0xFF524523));
-  static Color get dangerTint => _pick(const Color(0xFFFDECEA), const Color(0xFF52302A));
+  static Color get successTint => _pick(const Color(0xFFE7F2EA), const Color(0xFF1F2B22));
+  static Color get warningTint => _pick(const Color(0xFFFFF1D2), const Color(0xFF2E2718));
+  static Color get dangerTint => _pick(const Color(0xFFFDECEA), const Color(0xFF3A221E));
 
   /// Bronze text and icons on light gold (about 6.5:1 either way).
   static Color get bronze => _pick(const Color(0xFF7A4E0E), const Color(0xFFEACB8A));
 
-  /// Solid champagne for the nav's active pill, light to deep (the same in both themes).
-  static const champagneSolid = Color(0xFFEFD8A6);
-  static const champagneDeep = Color(0xFFE0C084);
-
-  /// The text and icons on solid champagne.
-  static const onChampagne = Color(0xFF7A4E0E);
-
   /// Idle icons on the nav dock (about 4.8:1).
-  static Color get dockIdle => _pick(const Color(0xFF77726A), const Color(0xFFC9C4B2));
+  static Color get dockIdle => _pick(const Color(0xFF77726A), const Color(0xFFA39C8E));
 
   /// Switch track when off.
-  static Color get switchOff => _pick(const Color(0xFFE6E1D8), const Color(0xFF625B43));
+  static Color get switchOff => _pick(const Color(0xFFE6E1D8), const Color(0xFF3A352D));
   static Color get glassFill => _pick(const Color(0x94FFFFFF), const Color(0x1FFFF0D8));
   static Color get glassFill2 => _pick(const Color(0x57FFFFFF), const Color(0x14FFFFFF));
   static Color get glassEdge => _pick(const Color(0xD9FFFFFF), const Color(0x14FFF0D8));
@@ -60,7 +53,10 @@ abstract final class OasisColors {
   static const goldLight = Color(0xFFF6DC98);
   static const goldMid = Color(0xFFD9A94E);
   static const goldDeep = Color(0xFFB9852E);
-  static const coral = Color(0xFFFF6F5B);
+
+  /// Count badges and dots: black on light, gold at night. Never a bright alert colour.
+  static Color get badge => _pick(const Color(0xFF111111), goldLight);
+  static Color get onBadge => _pick(const Color(0xFFFFFFFF), onGold);
   static const onGold = Color(0xFF1B140A);
 
   /// Solid black for fills (buttons, chips, tiles), not text.
@@ -106,19 +102,20 @@ abstract final class OasisGradients {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: OasisColors.isDark
-        ? const [Color(0xFF524523), Color(0xFF5C4A27)]
+        ? const [Color(0xFF2E2718), Color(0xFF362D1C)]
         : const [Color(0xFFFFF2CF), Color(0xFFFFE0A6)],
   );
 }
 
 abstract final class OasisRadius {
-  static const small = 12.0;
-  static const input = 16.0;
-  static const row = 18.0;
-  static const button = 18.0;
-  static const card = 22.0;
-  static const nav = 26.0;
-  static const hero = 28.0;
+  // Tighter corners read as tailored rather than playful.
+  static const small = 10.0;
+  static const input = 12.0;
+  static const row = 14.0;
+  static const button = 14.0;
+  static const card = 16.0;
+  static const nav = 22.0;
+  static const hero = 20.0;
   static const pill = 999.0;
 }
 
@@ -171,7 +168,8 @@ abstract final class OasisLayout {
 }
 
 abstract final class OasisMotion {
-  static const spring = Cubic(0.34, 1.56, 0.64, 1);
+  /// Settles smoothly with no overshoot: weighted, never bouncy.
+  static const spring = Cubic(0.22, 1, 0.36, 1);
   static const ease = Cubic(0.2, 0.8, 0.2, 1);
   static const press = Duration(milliseconds: 180);
   static const chip = Duration(milliseconds: 400);

@@ -132,14 +132,14 @@ class _SideItem extends StatelessWidget {
                       constraints: const BoxConstraints(minWidth: 18),
                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                       decoration: BoxDecoration(
-                        color: OasisColors.coral,
+                        color: OasisColors.badge,
                         borderRadius: BorderRadius.circular(OasisRadius.pill),
                         border: Border.all(color: Colors.white, width: 1.5),
                       ),
                       child: Text(
                         '${item.badge}',
                         textAlign: TextAlign.center,
-                        style: OasisText.micro.copyWith(color: OasisColors.onInk, fontSize: 10),
+                        style: OasisText.micro.copyWith(color: OasisColors.onBadge, fontSize: 10),
                       ),
                     ),
                   ),

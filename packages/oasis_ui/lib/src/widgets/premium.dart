@@ -269,7 +269,7 @@ class PorcelainTile extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: dark ? const [Color(0xFF565138), Color(0xFF4A4630)] : const [Colors.white, Color(0xFFF3EFE7)],
+          colors: dark ? const [Color(0xFF565138), Color(0xFF1C1A17)] : const [Colors.white, Color(0xFFF3EFE7)],
         ),
         border: Border.all(color: dark ? const Color(0x14FFF0D8) : const Color(0x14000000), width: 0.5),
         boxShadow: dark

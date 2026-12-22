@@ -14,7 +14,7 @@ class OasisNavItem {
   final int badge;
 }
 
-/// The dock: a floating solid white capsule with a gold-foil edge. A solid champagne pill springs
+/// The dock: a floating solid white capsule with a gold-foil edge. A solid black pill glides
 /// to the active tab, whose icon turns bronze and shows its label and a bronze dot.
 class OasisBottomNav extends StatelessWidget {
   const OasisBottomNav({super.key, required this.items, required this.index, required this.onTap});
@@ -43,7 +43,7 @@ class OasisBottomNav extends StatelessWidget {
           height: _height,
           child: Stack(
             children: [
-              // The champagne pill under the active tab, springing from tab to tab.
+              // The black pill under the active tab, gliding from tab to tab.
               AnimatedAlign(
                 duration: const Duration(milliseconds: 550),
                 curve: OasisMotion.spring,
@@ -58,10 +58,10 @@ class OasisBottomNav extends StatelessWidget {
                         gradient: const LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [OasisColors.champagneSolid, OasisColors.champagneDeep],
+                          colors: [Color(0xFF2A2724), Color(0xFF0E0D0C)],
                         ),
                         borderRadius: BorderRadius.circular(_radius - 7),
-                        boxShadow: const [BoxShadow(color: Color(0x2E7A4E0E), offset: Offset(0, 4), blurRadius: 10)],
+                        boxShadow: const [BoxShadow(color: Color(0x40000000), offset: Offset(0, 4), blurRadius: 10)],
                       ),
                     ),
                   ),
@@ -100,7 +100,7 @@ class _DockButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? OasisColors.onChampagne : OasisColors.dockIdle;
+    final color = selected ? OasisColors.goldLight : OasisColors.dockIdle;
     return Semantics(
       selected: selected,
       button: true,
@@ -117,7 +117,7 @@ class _DockButton extends StatelessWidget {
                 children: [
                   PopOnChange(
                     trigger: selected,
-                    scale: selected ? 1.2 : 1,
+                    scale: selected ? 1.08 : 1,
                     duration: const Duration(milliseconds: 500),
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 250),
@@ -136,14 +136,14 @@ class _DockButton extends StatelessWidget {
                           constraints: const BoxConstraints(minWidth: 18),
                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                           decoration: BoxDecoration(
-                            color: OasisColors.coral,
+                            color: OasisColors.badge,
                             borderRadius: BorderRadius.circular(OasisRadius.pill),
                             border: Border.all(color: OasisColors.surface, width: 1.5),
                           ),
                           child: Text(
                             '${item.badge}',
                             textAlign: TextAlign.center,
-                            style: OasisText.micro.copyWith(color: OasisColors.onInk, fontSize: 10),
+                            style: OasisText.micro.copyWith(color: OasisColors.onBadge, fontSize: 10),
                           ),
                         ),
                       ),
@@ -164,13 +164,13 @@ class _DockButton extends StatelessWidget {
                                 maxLines: 1,
                                 softWrap: false,
                                 overflow: TextOverflow.fade,
-                                style: OasisText.micro.copyWith(color: OasisColors.onChampagne, fontSize: 11),
+                                style: OasisText.micro.copyWith(color: OasisColors.goldLight, fontSize: 11),
                               ),
                               const SizedBox(height: 3),
                               Container(
                                 width: 5,
                                 height: 5,
-                                decoration: BoxDecoration(shape: BoxShape.circle, color: OasisColors.onChampagne),
+                                decoration: BoxDecoration(shape: BoxShape.circle, color: OasisColors.goldLight),
                               ),
                             ],
                           ),

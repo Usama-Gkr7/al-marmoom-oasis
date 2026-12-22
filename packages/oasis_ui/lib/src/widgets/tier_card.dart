@@ -3,6 +3,7 @@ import 'dart:ui' as ui show Gradient;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/tokens.dart';
 import '../theme/typography.dart';
 import 'brand.dart';
 import 'horizon_line.dart';
@@ -72,7 +73,7 @@ class TierCard extends StatefulWidget {
   final String nextLabel;
 
   static const height = 178.0;
-  static const radius = 22.0;
+  static const radius = 16.0;
 
   /// How thick the card looks: the edge below its face.
   static const thickness = 4.0;
@@ -105,6 +106,9 @@ class _TierCardState extends State<TierCard> with SingleTickerProviderStateMixin
           children: [
             const Positioned.fill(
               child: RepaintBoundary(child: CustomPaint(painter: _CarbonPainter())),
+            ),
+            Positioned.fill(
+              child: RepaintBoundary(child: CustomPaint(painter: _StarLatticePainter(trim.metal.first))),
             ),
             Positioned.fill(
               child: IgnorePointer(
@@ -175,7 +179,7 @@ class _TierCardState extends State<TierCard> with SingleTickerProviderStateMixin
         child: TweenAnimationBuilder<double>(
           tween: Tween(begin: still ? 1 : 0, end: 1),
           duration: const Duration(milliseconds: 950),
-          curve: Curves.easeOutBack,
+          curve: OasisMotion.spring,
           child: floating,
           builder: (context, t, child) => Opacity(
             opacity: t.clamp(0.0, 1.0),
@@ -228,15 +232,31 @@ class _Face extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Al Marmoom Oasis', maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          const TextSpan(text: 'Al Marmoom Oasis  '),
+                          TextSpan(
+                            text: 'واحة المرموم',
+                            style: OasisText.arabic.copyWith(fontSize: 12, color: trim.name, shadows: etched),
+                          ),
+                        ],
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: small,
+                    ),
                     const SizedBox(height: 4),
                     Text(
                       card.tierLabel.toUpperCase(),
                       maxLines: 1,
                       style: OasisText.h2.copyWith(
-                        fontSize: 20,
+                        fontFamily: OasisText.serifFamily,
+                        package: 'oasis_ui',
+                        fontSize: 24,
+                        height: 1,
                         fontWeight: FontWeight.w600,
-                        letterSpacing: 3.4,
+                        letterSpacing: 4,
                         color: trim.name,
                         shadows: etched,
                       ),
@@ -277,7 +297,7 @@ class _Face extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      'pts',
+                      'points',
                       style: OasisText.label.copyWith(fontSize: 12, color: _soft, shadows: etched),
                     ),
                   ],
@@ -396,6 +416,37 @@ class _CarbonPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CarbonPainter old) => false;
+}
+
+/// A faint Arabic eight-point star lattice in the tier's metal, pressed into the carbon.
+/// Painted once and cached, so it costs nothing per frame.
+class _StarLatticePainter extends CustomPainter {
+  const _StarLatticePainter(this.metal);
+  final Color metal;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const cell = 30.0;
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.6
+      ..color = metal.withValues(alpha: 0.07);
+    for (var y = 0.0; y < size.height + cell; y += cell) {
+      for (var x = size.width; x > -cell; x -= cell) {
+        final c = Offset(x, y);
+        // Two squares, one turned 45 degrees: the khatam star.
+        canvas.drawRect(Rect.fromCenter(center: c, width: cell * 0.5, height: cell * 0.5), line);
+        canvas.save();
+        canvas.translate(c.dx, c.dy);
+        canvas.rotate(math.pi / 4);
+        canvas.drawRect(Rect.fromCenter(center: Offset.zero, width: cell * 0.5, height: cell * 0.5), line);
+        canvas.restore();
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StarLatticePainter old) => old.metal != metal;
 }
 
 /// The living part, from the loop's value [t]: the metal edge with a light that travels

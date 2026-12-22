@@ -51,10 +51,10 @@ class _SpotlightCarouselState extends State<SpotlightCarousel> {
   // Warm tints from the brand: champagne, coral, sand and pearl; deep versions at night.
   static List<List<Color>> get _tints => OasisColors.isDark ? _nightTints : _dayTints;
   static const _nightTints = [
-    [Color(0xFF524523), Color(0xFF5C4A27)],
+    [Color(0xFF2E2718), Color(0xFF362D1C)],
     [Color(0xFF573D2A), Color(0xFF624430)],
-    [Color(0xFF4E4A33), Color(0xFF5A5437)],
-    [Color(0xFF4A4630), Color(0xFF54503A)],
+    [Color(0xFF221F1B), Color(0xFF5A5437)],
+    [Color(0xFF1C1A17), Color(0xFF24211C)],
   ];
   static const _dayTints = [
     [Color(0xFFF8EAC6), Color(0xFFEDCF92)],

@@ -58,10 +58,7 @@ class OasisPage extends StatelessWidget {
                           if (showBack && title != null) const SizedBox(width: 14),
                           if (title != null)
                             Expanded(
-                              child: Semantics(
-                                header: true,
-                                child: Text(title!, style: OasisText.h2.copyWith(fontSize: 20)),
-                              ),
+                              child: Semantics(header: true, child: Text(title!, style: OasisText.heading)),
                             ),
                         ],
                       ),

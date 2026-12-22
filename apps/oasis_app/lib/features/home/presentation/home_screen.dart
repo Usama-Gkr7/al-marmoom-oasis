@@ -15,7 +15,6 @@ import '../../../core/widgets/fly_to_cart.dart';
 import '../../../core/widgets/member_tier_card.dart';
 import '../../../core/widgets/catalog_image.dart';
 import '../../../core/widgets/catalog_widgets.dart';
-import '../../../core/widgets/ledger_row.dart';
 import '../../../core/widgets/page.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -47,7 +46,7 @@ class HomeScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('${tier.label} member', style: OasisText.caption.copyWith(height: 20 / 13)),
-                Text(profile?.firstName ?? 'Guest', style: OasisText.h2.copyWith(fontSize: 22, letterSpacing: -0.4)),
+                Text(profile?.firstName ?? 'Guest', style: OasisText.headingLarge),
               ],
             ),
           ),
@@ -105,8 +104,11 @@ class HomeScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Invite friends, get 200 pts', style: OasisText.title.copyWith(fontSize: 15)),
-                  Text('They get AED 20 on their first top-up', style: OasisText.caption.copyWith(fontSize: 12)),
+                  Text('Share the oasis', style: OasisText.title.copyWith(fontSize: 15)),
+                  Text(
+                    '200 points for you, AED 20 for each friend who joins',
+                    style: OasisText.caption.copyWith(fontSize: 12),
+                  ),
                 ],
               ),
             ),
@@ -182,35 +184,6 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
       ],
-      if (wallet.ledger.isNotEmpty) ...[
-        SectionHeader(
-          title: 'Recent activity',
-          action: OasisLink(label: 'History', onPressed: () => context.go('/profile')),
-        ),
-        for (final e in wallet.ledger.take(3)) LedgerRow(entry: e),
-      ],
-      const SizedBox(height: 26),
-      GlassCard(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            const PorcelainTile(icon: Icons.place_outlined),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Al Marmoom Oasis · Al Qudra', style: OasisText.title.copyWith(fontSize: 15)),
-                  Text(
-                    'Café, horse riding, pony and camel rides, Arabian horse stud',
-                    style: OasisText.caption.copyWith(fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     ];
     final right = <Widget>[
       SectionHeader(
@@ -405,9 +378,7 @@ class _JourneyCard extends StatelessWidget {
             ],
           ),
           Text(
-            next == null
-                ? '${tier.label} · top tier reached'
-                : '${next.minPoints - points} pts to ${next.label} · every order earns points',
+            next == null ? '${tier.label} · top tier reached' : '${next.minPoints - points} points to ${next.label}',
             style: OasisText.caption.copyWith(fontSize: 12),
           ),
           const SizedBox(height: 16),

@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';
 
-/// Type scale from the brand guide. Plus Jakarta Sans everywhere; Reem Kufi for the Arabic name.
+/// Type scale from the brand guide. Plus Jakarta Sans for the interface; Cormorant Garamond for
+/// large titles only; Reem Kufi for the Arabic name.
 abstract final class OasisText {
   static const family = 'PlusJakartaSans';
   static const arabicFamily = 'ReemKufi';
+  static const serifFamily = 'CormorantGaramond';
   static const _pkg = 'oasis_ui';
   static const _tabular = [FontFeature.tabularFigures()];
 
@@ -19,6 +21,20 @@ abstract final class OasisText {
     color: OasisColors.ink,
     fontFeatures: _tabular,
   );
+
+  /// Section and screen titles: an engraved serif, set larger because its letters run small.
+  static TextStyle get heading => TextStyle(
+    fontFamily: serifFamily,
+    package: _pkg,
+    fontSize: 25,
+    height: 1.1,
+    fontWeight: FontWeight.w600,
+    color: OasisColors.ink,
+  );
+
+  /// The one big title on a screen, such as the guest's name on Home.
+  static TextStyle get headingLarge => heading.copyWith(fontSize: 32, height: 1.05);
+
   static TextStyle get h1 => TextStyle(
     fontFamily: family,
     package: _pkg,

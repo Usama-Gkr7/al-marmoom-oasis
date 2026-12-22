@@ -37,3 +37,8 @@ flutter:
           weight: 600
         - asset: fonts/ReemKufi-Bold.ttf
           weight: 700
+    # Large titles only (Latin subset, one weight) to keep the download small.
+    - family: CormorantGaramond
+      fonts:
+        - asset: fonts/CormorantGaramond-SemiBold.ttf
+          weight: 600

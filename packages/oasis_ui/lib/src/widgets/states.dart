@@ -106,11 +106,11 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 22, bottom: 10),
+      padding: const EdgeInsets.only(top: 32, bottom: 12),
       child: Row(
         children: [
           Expanded(
-            child: Semantics(header: true, child: Text(title, style: OasisText.h2)),
+            child: Semantics(header: true, child: Text(title, style: OasisText.heading)),
           ),
           ?action,
         ],

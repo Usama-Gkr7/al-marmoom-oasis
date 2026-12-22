@@ -33,7 +33,7 @@ class OasisButton extends StatelessWidget {
     final fg = switch (style) {
       OasisButtonStyle.primary => OasisColors.onInk,
       OasisButtonStyle.ghost => OasisColors.ink,
-      OasisButtonStyle.gold => OasisColors.onGold,
+      OasisButtonStyle.gold => OasisColors.goldLight,
     };
     final enabled = onPressed != null && !loading;
     final content = Row(
@@ -175,7 +175,7 @@ class OasisIconButton extends StatelessWidget {
                 child: Container(
                   width: 8,
                   height: 8,
-                  decoration: const BoxDecoration(color: OasisColors.coral, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: OasisColors.badge, shape: BoxShape.circle),
                 ),
               ),
           ],
