@@ -84,7 +84,7 @@ class TierCard extends StatefulWidget {
 
 class _TierCardState extends State<TierCard> with SingleTickerProviderStateMixin, AmbientLoop {
   @override
-  Duration get loopDuration => const Duration(seconds: 10);
+  Duration get loopDuration => const Duration(seconds: 6);
 
   _Trim get _trim => switch (widget.finish) {
     TierFinish.gold => _Trim.gold,
@@ -178,7 +178,7 @@ class _TierCardState extends State<TierCard> with SingleTickerProviderStateMixin
         // It flips up into place when it first appears.
         child: TweenAnimationBuilder<double>(
           tween: Tween(begin: still ? 1 : 0, end: 1),
-          duration: const Duration(milliseconds: 950),
+          duration: const Duration(milliseconds: 700),
           curve: OasisMotion.spring,
           child: floating,
           builder: (context, t, child) => Opacity(
@@ -407,11 +407,20 @@ class _CarbonPainter extends CustomPainter {
     final shade = Paint()
       ..color = const Color(0x40000000)
       ..strokeWidth = 2.2;
+    // Each set of threads is one path, so the weave is two draw calls.
     final span = size.width + size.height;
+    final litPath = Path();
+    final shadePath = Path();
     for (var d = -size.height; d < span; d += 6) {
-      canvas.drawLine(Offset(d, 0), Offset(d + size.height, size.height), lit);
-      canvas.drawLine(Offset(d + size.height, 0), Offset(d, size.height), shade);
+      litPath
+        ..moveTo(d, 0)
+        ..lineTo(d + size.height, size.height);
+      shadePath
+        ..moveTo(d + size.height, 0)
+        ..lineTo(d, size.height);
     }
+    canvas.drawPath(litPath, lit..style = PaintingStyle.stroke);
+    canvas.drawPath(shadePath, shade..style = PaintingStyle.stroke);
   }
 
   @override
@@ -431,18 +440,18 @@ class _StarLatticePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.6
       ..color = metal.withValues(alpha: 0.07);
+    // One path for the whole lattice: a single draw call however many stars there are.
+    final stars = Path();
+    const h = cell * 0.25;
+    final d = h * math.sqrt2;
     for (var y = 0.0; y < size.height + cell; y += cell) {
       for (var x = size.width; x > -cell; x -= cell) {
-        final c = Offset(x, y);
         // Two squares, one turned 45 degrees: the khatam star.
-        canvas.drawRect(Rect.fromCenter(center: c, width: cell * 0.5, height: cell * 0.5), line);
-        canvas.save();
-        canvas.translate(c.dx, c.dy);
-        canvas.rotate(math.pi / 4);
-        canvas.drawRect(Rect.fromCenter(center: Offset.zero, width: cell * 0.5, height: cell * 0.5), line);
-        canvas.restore();
+        stars.addRect(Rect.fromLTRB(x - h, y - h, x + h, y + h));
+        stars.addPolygon([Offset(x, y - d), Offset(x + d, y), Offset(x, y + d), Offset(x - d, y)], true);
       }
     }
+    canvas.drawPath(stars, line);
   }
 
   @override

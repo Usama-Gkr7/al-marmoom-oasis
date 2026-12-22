@@ -15,18 +15,31 @@ abstract final class OasisAmbient {
   static final paused = ValueNotifier<bool>(false);
 }
 
-/// A repeating controller for ambient motion: it ticks only while motion is allowed and nothing is scrolling.
+/// Ambient motion that plays once when it appears, then rests. A screen with nothing moving
+/// draws no frames at all, which keeps scrolling smooth and saves battery (on the web every
+/// frame redraws the whole screen). It holds still while scrolling or with reduce motion on,
+/// and finishes its one pass afterwards.
 mixin AmbientLoop<T extends StatefulWidget> on State<T>, SingleTickerProviderStateMixin<T> {
-  late final AnimationController loop = AnimationController(vsync: this, duration: loopDuration);
+  late final AnimationController loop = AnimationController(vsync: this, duration: loopDuration)
+    ..addStatusListener((s) {
+      if (s == AnimationStatus.completed) _done = true;
+    });
   Duration get loopDuration;
+
+  /// Kept for older call sites; a single pass never reverses.
   bool get reverse => false;
+
+  /// False for effects that should stay still (drawn at their first frame).
+  bool get plays => true;
   bool _reduceMotion = false;
+  bool _done = false;
 
   void _sync() {
+    if (!plays || _done) return;
     if (_reduceMotion || OasisAmbient.paused.value) {
       loop.stop(canceled: false);
     } else if (!loop.isAnimating) {
-      loop.repeat(reverse: reverse);
+      loop.forward();
     }
   }
 
@@ -67,7 +80,7 @@ class _OasisBackdropState extends State<OasisBackdrop> with SingleTickerProvider
   @override
   Duration get loopDuration => const Duration(seconds: 16);
   @override
-  bool get reverse => true;
+  bool get plays => false;
 
   @override
   Widget build(BuildContext context) {

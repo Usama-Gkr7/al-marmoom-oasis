@@ -191,15 +191,15 @@ class GlassStyle {
     ],
   );
 
-  /// The cart bar: near-solid black, so the page underneath never shows through its text.
+  /// The cart bar: solid black, so the page underneath never shows through its text.
+  /// No backdrop blur: the bar is opaque, and blur is the costliest effect on the web.
   static const smoke = GlassStyle(
-    fill: CssLinear(135, [Color(0xF51C1B19), Color(0xF50B0A09)]),
+    fill: CssLinear(135, [Color(0xFF1C1B19), Color(0xFF0B0A09)]),
     border: Color(0x2EFFFFFF),
     shadows: [
       CssShadow(Color(0x2EFFFFFF), dy: 1, inset: true),
       CssShadow(Color(0x8C000000), dy: 20, blur: 40, spread: -14),
     ],
-    blur: 22,
   );
 
   /// Bottom sheet glass.
