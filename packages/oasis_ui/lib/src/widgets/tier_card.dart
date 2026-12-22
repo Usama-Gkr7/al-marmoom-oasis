@@ -3,7 +3,6 @@ import 'dart:ui' as ui show Gradient;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/tokens.dart';
 import '../theme/typography.dart';
 import 'brand.dart';
 import 'horizon_line.dart';
@@ -85,6 +84,23 @@ class TierCard extends StatefulWidget {
 class _TierCardState extends State<TierCard> with SingleTickerProviderStateMixin, AmbientLoop {
   @override
   Duration get loopDuration => const Duration(seconds: 6);
+
+  /// The flip waits until the screen has settled, so the guest actually sees it.
+  static const _flipDelay = Duration(milliseconds: 600);
+  static const _flipDuration = Duration(milliseconds: 1300);
+  bool _flipped = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Counted from the first drawn frame, not from build: on a cold start the first frame can
+    // take longer than the delay itself.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.delayed(_flipDelay, () {
+        if (mounted) setState(() => _flipped = true);
+      });
+    });
+  }
 
   _Trim get _trim => switch (widget.finish) {
     TierFinish.gold => _Trim.gold,
@@ -177,9 +193,9 @@ class _TierCardState extends State<TierCard> with SingleTickerProviderStateMixin
       child: ExcludeSemantics(
         // It flips up into place when it first appears.
         child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: still ? 1 : 0, end: 1),
-          duration: const Duration(milliseconds: 700),
-          curve: OasisMotion.spring,
+          tween: Tween(begin: still ? 1 : 0, end: still || _flipped ? 1 : 0),
+          duration: _flipDuration,
+          curve: Curves.easeOutCubic,
           child: floating,
           builder: (context, t, child) => Opacity(
             opacity: t.clamp(0.0, 1.0),
