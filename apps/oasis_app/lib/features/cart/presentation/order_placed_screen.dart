@@ -244,15 +244,15 @@ class _AlertOfferState extends ConsumerState<_AlertOffer> {
 
   Future<void> _ask() async {
     setState(() => _busy = true);
-    final on = await ref.read(pushServiceProvider).askOnce();
+    final problem = await ref.read(pushServiceProvider).enable();
     if (!mounted) return;
     setState(() => _busy = false);
     widget.onAccepted();
     showOasisToast(
       context,
-      title: on ? "We'll tell you when it's ready" : 'Notifications are off',
-      message: on ? null : 'You can turn them on in your browser or phone settings.',
-      icon: on ? Icons.notifications_active_outlined : Icons.notifications_off_outlined,
+      title: problem == null ? "We'll tell you when it's ready" : 'Alerts are off',
+      message: problem,
+      icon: problem == null ? Icons.notifications_active_outlined : Icons.notifications_off_outlined,
     );
   }
 

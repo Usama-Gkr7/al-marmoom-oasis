@@ -69,27 +69,32 @@ class PushService {
     }
   }
 
+  /// Whether this build can do push at all (web with Firebase settings, or Android).
+  bool get available => _platform != null;
+
   /// Whether the "tell me when it's ready" offer should show: push works here and was never asked.
   bool get canAsk {
     final prefs = _ref.read(sharedPreferencesProvider);
     return _platform != null && prefs != null && !(prefs.getBool(_askedKey) ?? false);
   }
 
-  /// Asks for permission once, from the guest's tap after their order; later calls do nothing.
-  /// Returns whether notifications are now on.
-  Future<bool> askOnce() async {
-    final prefs = _ref.read(sharedPreferencesProvider);
-    if (prefs == null || (prefs.getBool(_askedKey) ?? false)) return false;
+  /// Asks for permission, from the guest's own tap, and links this device. Returns null when alerts
+  /// are on, or a short reason when they are not.
+  Future<String?> enable() async {
     try {
-      if (!await _init()) return false;
-      await prefs.setBool(_askedKey, true);
+      if (!await _init()) return 'Alerts are not available in this version of the app.';
+      await _ref.read(sharedPreferencesProvider)?.setBool(_askedKey, true);
       final settings = await FirebaseMessaging.instance.requestPermission();
-      if (settings.authorizationStatus != AuthorizationStatus.authorized) return false;
+      if (settings.authorizationStatus != AuthorizationStatus.authorized) {
+        return 'Notifications are blocked for this app in your browser or phone settings.';
+      }
       await _linkDevice();
-      return true;
+      return null;
+    } on AppFailure catch (e) {
+      return e.message;
     } on Object catch (e, s) {
-      debugPrint('Push permission failed: $e\n$s');
-      return false;
+      debugPrint('Push enable failed: $e\n$s');
+      return 'Could not turn on alerts: $e';
     }
   }
 
@@ -119,10 +124,25 @@ class PushService {
     }
   }
 
+  /// Gets this device's push address and saves it. Retried, because on the first visit the browser
+  /// can refuse while its push helper is still starting.
   Future<void> _linkDevice() async {
-    // ignore: deprecated_member_use
-    final token = await FirebaseMessaging.instance.getToken(vapidKey: kIsWeb ? _config.webPushKey : null);
-    if (token != null) await _register(token);
+    Object? lastError;
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        // ignore: deprecated_member_use
+        final token = await FirebaseMessaging.instance.getToken(vapidKey: kIsWeb ? _config.webPushKey : null);
+        if (token == null) throw StateError('no push address was given');
+        await _register(token);
+        return;
+      } on AppFailure {
+        rethrow;
+      } on Object catch (e) {
+        lastError = e;
+        await Future<void>.delayed(const Duration(milliseconds: 1500));
+      }
+    }
+    throw lastError!;
   }
 
   Future<void> _register(String token) async {

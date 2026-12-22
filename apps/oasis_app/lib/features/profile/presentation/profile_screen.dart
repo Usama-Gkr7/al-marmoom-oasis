@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
+import '../../../core/push/push_service.dart';
 import '../../../core/providers/notification_settings.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/providers/session.dart';
@@ -21,6 +22,17 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  Future<void> _enableDevice() async {
+    final problem = await ref.read(pushServiceProvider).enable();
+    if (!mounted) return;
+    showOasisToast(
+      context,
+      title: problem == null ? 'Alerts are on for this device' : 'Alerts are off',
+      message: problem,
+      icon: problem == null ? Icons.notifications_active_outlined : Icons.notifications_off_outlined,
+    );
+  }
+
   Future<void> _setAlerts(NotificationSettings next) async {
     try {
       await ref.read(notificationSettingsProvider.notifier).change(next);
@@ -224,6 +236,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               value: alerts.offers,
               onChanged: (v) => _setAlerts(alerts.copyWith(offers: v)),
             ),
+            if (ref.read(pushServiceProvider).available)
+              _InfoRow(
+                icon: Icons.notifications_active_outlined,
+                title: 'Alerts on this device',
+                subtitle: 'Tap to turn on push notifications here',
+                onTap: _enableDevice,
+              ),
           ],
         ),
         const SectionHeader(title: 'App'),
