@@ -70,7 +70,10 @@ class PushService {
   }
 
   /// Whether the "tell me when it's ready" offer should show: push works here and was never asked.
-  bool get canAsk => _platform != null && !(_ref.read(sharedPreferencesProvider)?.getBool(_askedKey) ?? true);
+  bool get canAsk {
+    final prefs = _ref.read(sharedPreferencesProvider);
+    return _platform != null && prefs != null && !(prefs.getBool(_askedKey) ?? false);
+  }
 
   /// Asks for permission once, from the guest's tap after their order; later calls do nothing.
   /// Returns whether notifications are now on.
