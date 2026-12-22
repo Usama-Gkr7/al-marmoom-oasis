@@ -44,7 +44,9 @@ class AppShell extends ConsumerWidget {
             Expanded(
               child: Stack(
                 children: [
-                  Positioned.fill(child: shell),
+                  Positioned.fill(
+                    child: _TabFade(index: shell.currentIndex, child: shell),
+                  ),
                   Positioned(
                     right: 8,
                     bottom: MediaQuery.paddingOf(context).bottom + 14,
@@ -60,7 +62,7 @@ class AppShell extends ConsumerWidget {
     }
     return Scaffold(
       extendBody: true,
-      body: shell,
+      body: _TabFade(index: shell.currentIndex, child: shell),
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -70,6 +72,44 @@ class AppShell extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// A soft fade and 8 px rise each time the tab changes. Only the opacity and position animate,
+/// and the tabs keep their state (the child is never rebuilt).
+class _TabFade extends StatefulWidget {
+  const _TabFade({required this.index, required this.child});
+  final int index;
+  final Widget child;
+
+  @override
+  State<_TabFade> createState() => _TabFadeState();
+}
+
+class _TabFadeState extends State<_TabFade> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 260), value: 1);
+  late final _a = CurvedAnimation(parent: _c, curve: OasisMotion.ease);
+
+  @override
+  void didUpdateWidget(_TabFade old) {
+    super.didUpdateWidget(old);
+    if (old.index != widget.index && !MediaQuery.disableAnimationsOf(context)) _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+    opacity: _a,
+    child: AnimatedBuilder(
+      animation: _a,
+      child: widget.child,
+      builder: (_, child) => Transform.translate(offset: Offset(0, 8 * (1 - _a.value)), child: child),
+    ),
+  );
 }
 
 class _CartBar extends StatelessWidget {

@@ -59,6 +59,8 @@ abstract final class OasisTheme {
           TargetPlatform.android: OasisPageTransitions(),
           TargetPlatform.iOS: OasisPageTransitions(),
           TargetPlatform.macOS: OasisPageTransitions(),
+          TargetPlatform.windows: OasisPageTransitions(),
+          TargetPlatform.linux: OasisPageTransitions(),
         },
       ),
     );
