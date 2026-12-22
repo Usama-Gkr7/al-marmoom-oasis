@@ -53,6 +53,8 @@ class Order {
     required this.points,
     this.station,
     this.queuePosition = 0,
+    this.guestName,
+    this.paidInCash = false,
   });
 
   final String id;
@@ -69,6 +71,12 @@ class Order {
   /// Activity tickets only: guests ahead in line (0 means "your turn").
   final int queuePosition;
 
+  /// Who the order is for, for staff: the guest's name, or the name a walk-in gave.
+  final String? guestName;
+
+  /// A walk-in order paid in cash at the counter: no wallet, no points.
+  final bool paidInCash;
+
   int get totalFils => lines.fold(0, (sum, l) => sum + l.totalFils);
 
   Order copyWith({OrderStatus? status, int? queuePosition}) => Order(
@@ -81,5 +89,7 @@ class Order {
     points: points,
     station: station,
     queuePosition: queuePosition ?? this.queuePosition,
+    guestName: guestName,
+    paidInCash: paidInCash,
   );
 }

@@ -18,10 +18,26 @@ void main() {
     expect(redirectFor(_as(UserType.guest), '/role'), '/home');
   });
 
-  test('staff, kitchen and admin accounts always land on the role screen', () {
-    for (final type in [UserType.staff, UserType.kitchen, UserType.admin]) {
+  test('staff use the staff app only', () {
+    final staff = _as(UserType.staff);
+    expect(redirectFor(staff, '/home'), '/staff');
+    expect(redirectFor(staff, '/top-up'), '/staff');
+    expect(redirectFor(staff, '/role'), '/staff');
+    expect(redirectFor(staff, '/staff'), isNull);
+    expect(redirectFor(staff, '/staff/cash'), isNull);
+    expect(redirectFor(staff, '/splash'), isNull);
+  });
+
+  test('guests never reach staff screens', () {
+    expect(redirectFor(_as(UserType.guest), '/staff'), '/home');
+    expect(redirectFor(_as(UserType.guest), '/staff/scan'), '/home');
+    expect(redirectFor(_as(UserType.guest), '/staffroom'), isNull);
+  });
+
+  test('kitchen and admin accounts land on the role screen', () {
+    for (final type in [UserType.kitchen, UserType.admin]) {
       expect(redirectFor(_as(type), '/home'), '/role', reason: type.name);
-      expect(redirectFor(_as(type), '/top-up'), '/role', reason: type.name);
+      expect(redirectFor(_as(type), '/staff'), '/role', reason: type.name);
       expect(redirectFor(_as(type), '/role'), isNull, reason: type.name);
     }
   });

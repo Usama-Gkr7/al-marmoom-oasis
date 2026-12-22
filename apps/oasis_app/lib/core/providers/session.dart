@@ -30,8 +30,30 @@ class SessionState {
 
 /// Sign-in state and the sign-in steps. Errors are thrown as [AppFailure].
 class SessionController extends Notifier<SessionState> {
+  StreamSubscription<UserProfile>? _watch;
+
   @override
-  SessionState build() => const SessionState();
+  SessionState build() {
+    ref.onDispose(() => _watch?.cancel());
+    return const SessionState();
+  }
+
+  /// Follows the signed-in profile live: when an admin changes the role (guest to staff, say),
+  /// the router sees the new profile and swaps the whole app at once. Sign-up is the same for all.
+  void _followProfile() {
+    unawaited(_watch?.cancel());
+    _watch = _auth.watchProfile().listen(
+      (p) {
+        final now = state.profile;
+        if (now == null || now.id != p.id) return;
+        if (p.userType != now.userType || p.fullName != now.fullName || p.mobile != now.mobile) {
+          state = state.copyWith(profile: p);
+        }
+      },
+      // A failed refresh keeps the last known profile; the stream tries again on its own.
+      onError: (Object _) {},
+    );
+  }
 
   AuthRepository get _auth => ref.read(authRepositoryProvider);
 
@@ -43,6 +65,7 @@ class SessionController extends Notifier<SessionState> {
     if (profile != null) {
       state = state.copyWith(profile: profile, email: profile.email, onboarded: true);
       _linkPush();
+      _followProfile();
     }
   }
 
@@ -60,6 +83,7 @@ class SessionController extends Notifier<SessionState> {
     if (profile != null) {
       state = state.copyWith(profile: profile);
       _linkPush();
+      _followProfile();
     }
     return profile != null;
   }
@@ -72,10 +96,13 @@ class SessionController extends Notifier<SessionState> {
       referralCode: referralCode,
     );
     state = state.copyWith(profile: profile, referralCode: referralCode);
+    _followProfile();
   }
 
   Future<void> signOut() async {
     await ref.read(pushServiceProvider).forget();
+    await _watch?.cancel();
+    _watch = null;
     await _auth.signOut();
     state = const SessionState(onboarded: true);
   }

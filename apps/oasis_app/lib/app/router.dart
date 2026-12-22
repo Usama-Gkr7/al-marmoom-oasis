@@ -26,6 +26,17 @@ import '../features/wallet/presentation/my_qr_screen.dart';
 import '../features/wallet/presentation/payment_screen.dart';
 import '../features/wallet/presentation/top_up_screen.dart';
 import 'shell.dart';
+import '../core/providers/staff.dart';
+import '../features/staff/presentation/cash_screen.dart';
+import '../features/staff/presentation/cash_top_up_screen.dart';
+import '../features/staff/presentation/end_shift_screen.dart';
+import '../features/staff/presentation/manual_order_screen.dart';
+import '../features/staff/presentation/rides_screen.dart';
+import '../features/staff/presentation/scan_guest_screen.dart';
+import '../features/staff/presentation/staff_account_screen.dart';
+import '../features/staff/presentation/staff_home_screen.dart';
+import '../features/staff/presentation/staff_orders_screen.dart';
+import '../features/staff/presentation/staff_shell.dart';
 
 const _public = {'/splash', '/onboarding', '/sign-in', '/verify', '/details'};
 
@@ -33,9 +44,16 @@ const _public = {'/splash', '/onboarding', '/sign-in', '/verify', '/details'};
 /// staff, kitchen and admin accounts see the role screen until their own screens exist.
 String? redirectFor(UserProfile? profile, String path) {
   if (profile == null) return _public.contains(path) ? null : '/sign-in';
-  if (profile.userType != UserType.guest) return path == '/role' ? null : '/role';
-  if (path == '/role' || path == '/sign-in' || path == '/verify' || path == '/details') return '/home';
-  return null;
+  final staffPath = path == '/staff' || path.startsWith('/staff/');
+  switch (profile.userType) {
+    case UserType.staff:
+      return staffPath || path == '/splash' ? null : '/staff';
+    case UserType.kitchen || UserType.admin:
+      return path == '/role' ? null : '/role';
+    case UserType.guest:
+      if (staffPath || const {'/role', '/sign-in', '/verify', '/details'}.contains(path)) return '/home';
+      return null;
+  }
 }
 
 /// App routes. Signed-out guests can only reach the sign-in flow.
@@ -80,6 +98,39 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/rewards', builder: (_, _) => const RewardsScreen()),
       GoRoute(path: '/invite', builder: (_, _) => const InviteScreen()),
+      // Staff app: the same sign-up; the router sends staff here once an admin gives them the role.
+      GoRoute(path: '/staff/scan', builder: (_, _) => const ScanGuestScreen()),
+      GoRoute(
+        path: '/staff/top-up',
+        redirect: (_, state) => state.extra is GuestMatch ? null : '/staff/cash',
+        builder: (_, state) => CashTopUpScreen(guest: state.extra! as GuestMatch),
+      ),
+      GoRoute(
+        path: '/staff/order',
+        builder: (_, state) =>
+            ManualOrderScreen(scanned: state.extra is ScannedGuest ? state.extra! as ScannedGuest : null),
+      ),
+      GoRoute(path: '/staff/rides', builder: (_, _) => const RidesScreen()),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => StaffShell(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/staff', builder: (_, _) => const StaffHomeScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/staff/orders', builder: (_, _) => const StaffOrdersScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/staff/cash', builder: (_, _) => const CashScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/staff/shift', builder: (_, _) => const EndShiftScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/staff/account', builder: (_, _) => const StaffAccountScreen())],
+          ),
+        ],
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [

@@ -23,4 +23,11 @@ Future<void> seedDemo(ProviderContainer c) async {
   cart.addActivity(camel, camel.options.first);
   await cart.placeOrder();
   cart.addItem(menu.firstWhere((m) => m.id == 'burger'));
+  // `--dart-define=DEMO_ROLE=staff` shows the staff app, as if an admin had changed the role.
+  if (const String.fromEnvironment('DEMO_ROLE') == 'staff') {
+    c.read(staticBackendProvider).changeRole(UserType.staff);
+    final staff = c.read(staffRepositoryProvider);
+    await staff.startShift(station: Station.cafe, openingFils: Money.aed(500));
+    await staff.cashTopUp(guestId: 'demo-khalid', amountFils: Money.aed(200), idempotencyKey: 'demo-cash');
+  }
 }

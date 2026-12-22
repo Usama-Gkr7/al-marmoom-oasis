@@ -19,6 +19,15 @@ class UserProfile {
   /// Code this guest shares with friends.
   final String? referralCode;
 
+  UserProfile copyWith({UserType? userType}) => UserProfile(
+    id: id,
+    email: email,
+    fullName: fullName,
+    mobile: mobile,
+    userType: userType ?? this.userType,
+    referralCode: referralCode,
+  );
+
   String get firstName => fullName.trim().split(' ').first;
   String get initial => fullName.trim().isEmpty ? 'G' : fullName.trim()[0].toUpperCase();
 }

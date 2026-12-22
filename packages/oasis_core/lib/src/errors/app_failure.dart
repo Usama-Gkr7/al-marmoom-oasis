@@ -53,3 +53,21 @@ class ServerFailure extends AppFailure {
 class UnknownFailure extends AppFailure {
   const UnknownFailure([String message = 'Something went wrong. Please try again.']) : super('UNKNOWN', message);
 }
+
+/// Staff tried a counter action without an open shift.
+class NoShiftFailure extends AppFailure {
+  const NoShiftFailure() : super('NO_SHIFT', 'Start your shift first.');
+}
+
+/// A cash top-up above what staff may add; an admin adds larger amounts.
+class CashLimitFailure extends AppFailure {
+  const CashLimitFailure(this.maxFils)
+    : super('CASH_LIMIT_EXCEEDED', 'Cash top-ups over this amount are added by an admin.');
+
+  final int maxFils;
+}
+
+/// A My QR code that is used up, expired or unknown: the guest opens My QR again.
+class QrExpiredFailure extends AppFailure {
+  const QrExpiredFailure() : super('QR_EXPIRED', 'This code has expired. Ask the guest to open My QR again.');
+}

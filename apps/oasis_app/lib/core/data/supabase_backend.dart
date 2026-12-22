@@ -14,8 +14,12 @@ class SupabaseBackend {
   /// Fires after a top-up or an order, so the wallet and orders refresh at once.
   final _changed = StreamController<void>.broadcast();
 
+  /// Fires when the signed-in user's profile row changes, for example a new role from an admin.
+  final _profileChanged = StreamController<void>.broadcast();
+
   late final CatalogRepository catalog = SupabaseCatalogRepository(_db);
-  late final AuthRepository auth = SupabaseAuthRepository(_db);
+  late final AuthRepository auth = SupabaseAuthRepository(_db, _profileChanged);
+  late final StaffRepository staff = SupabaseStaffRepository(_db, _changed);
   late final WalletRepository wallet = SupabaseWalletRepository(_db, _changed);
   late final OrderRepository orders = SupabaseOrderRepository(_db, _changed);
   late final NotificationRepository notifications = SupabaseNotificationRepository(_db, _changed);
@@ -24,8 +28,9 @@ class SupabaseBackend {
   String? _followed;
   StreamSubscription<AuthState>? _authSub;
 
-  /// Follows the signed-in guest's orders, wallet and notifications with Realtime, so every
-  /// screen refreshes the moment the server changes them.
+  /// Follows the signed-in user's profile, orders, wallet and notifications with Realtime, so every
+  /// screen refreshes the moment the server changes them. Orders are not filtered: the database
+  /// sends guests only their own and staff every order.
   void startRealtime() {
     _authSub ??= _db.auth.onAuthStateChange.listen((state) => _follow(state.session?.user.id));
     _follow(_db.auth.currentUser?.id);
@@ -38,8 +43,22 @@ class SupabaseBackend {
     _channel = null;
     if (old != null) unawaited(_db.removeChannel(old));
     if (uid == null) return;
-    var channel = _db.channel('guest-$uid');
-    for (final table in ['orders', 'wallet_entries', 'notifications']) {
+    var channel = _db
+        .channel('user-$uid')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.update,
+          schema: 'public',
+          table: 'profiles',
+          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'id', value: uid),
+          callback: (_) => _profileChanged.add(null),
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'orders',
+          callback: (_) => _changed.add(null),
+        );
+    for (final table in ['wallet_entries', 'notifications']) {
       channel = channel.onPostgresChanges(
         event: PostgresChangeEvent.all,
         schema: 'public',
@@ -93,8 +112,12 @@ class SupabaseCatalogRepository implements CatalogRepository {
 }
 
 class SupabaseAuthRepository implements AuthRepository {
-  SupabaseAuthRepository(this._db);
+  SupabaseAuthRepository(this._db, this._profileChanged);
   final SupabaseClient _db;
+  final StreamController<void> _profileChanged;
+
+  @override
+  Stream<UserProfile> watchProfile() => _poll(_profile, nudge: _profileChanged.stream);
 
   @override
   Future<void> sendCode(String email) => _guard(() async {
@@ -187,8 +210,14 @@ class SupabaseWalletRepository implements WalletRepository {
   @override
   List<TopUpPackage> packages() => CatalogFixtures.packages;
 
+  @override
+  Future<MyQrCode> myQrCode() => _guard(() async {
+    final r = await _db.rpc<dynamic>('my_qr_code') as Map<String, dynamic>;
+    return (code: r['code'] as String, expiresAt: DateTime.parse(r['expires_at'] as String).toLocal());
+  });
+
   /// Card, Apple Pay and Google Pay use the server's test top-up until Stripe is connected; no
-  /// card is charged. Cash is added by staff at the counter (staff app, step 20).
+  /// card is charged. Cash is added by staff at the counter.
   @override
   Future<WalletSummary> topUp({
     required int amountFils,
@@ -196,7 +225,7 @@ class SupabaseWalletRepository implements WalletRepository {
     required String idempotencyKey,
   }) => _guard(() async {
     if (method == PaymentMethod.cash) {
-      throw const NotAvailableYetFailure('Cash top-up at the counter arrives with the staff app.');
+      throw const NotAvailableYetFailure('Hand the cash to staff at the counter and show them My QR.');
     }
     await _db.rpc<dynamic>('test_top_up', params: {'p_amount_fils': amountFils, 'p_idempotency_key': idempotencyKey});
     _changed.add(null);
@@ -243,7 +272,135 @@ class SupabaseOrderRepository implements OrderRepository {
   });
 }
 
+/// Staff actions, all through server functions that check the role, the shift and the money.
+class SupabaseStaffRepository implements StaffRepository {
+  SupabaseStaffRepository(this._db, this._changed);
+  final SupabaseClient _db;
+  final StreamController<void> _changed;
+
+  Future<Map<String, dynamic>?> _call(String fn, [Map<String, dynamic>? params]) async =>
+      await _db.rpc<dynamic>(fn, params: params) as Map<String, dynamic>?;
+
+  @override
+  Future<Shift?> currentShift() => _guard(() async {
+    final r = await _call('current_shift');
+    return r == null ? null : shiftFromJson(r);
+  });
+
+  @override
+  Future<Shift> startShift({required Station station, required int openingFils}) => _guard(
+    () async =>
+        shiftFromJson((await _call('start_shift', {'p_station': station.name, 'p_opening_fils': openingFils}))!),
+  );
+
+  @override
+  Future<Shift> endShift({required Map<int, int> counts}) => _guard(
+    () async => shiftFromJson(
+      (await _call('end_shift', {
+        'p_counts': {for (final e in counts.entries) '${e.key}': e.value},
+      }))!,
+    ),
+  );
+
+  @override
+  Future<List<GuestMatch>> findGuests(String query) => _guard(() async {
+    final rows = await _db.rpc<dynamic>('staff_find_guest', params: {'p_query': query}) as List<dynamic>;
+    return rows.map((r) => guestMatchFromJson(r as Map<String, dynamic>)).toList();
+  });
+
+  @override
+  Future<GuestMatch> scanGuest(String qrCode) => _guard(() async {
+    final r = await _call('staff_scan_guest', {'p_code': qrCode.trim()});
+    if (r == null) throw const QrExpiredFailure();
+    return guestMatchFromJson(r);
+  });
+
+  @override
+  Future<int> cashTopUp({required String guestId, required int amountFils, required String idempotencyKey}) =>
+      _guard(() async {
+        final r = await _call('staff_cash_top_up', {
+          'p_guest': guestId,
+          'p_amount_fils': amountFils,
+          'p_idempotency_key': idempotencyKey,
+        });
+        _changed.add(null);
+        return (r!['balance_fils'] as num).toInt();
+      });
+
+  @override
+  Future<List<Order>> orderForGuest({
+    required String qrCode,
+    required List<OrderLine> lines,
+    required String idempotencyKey,
+  }) => _orders('staff_order_for_guest', {
+    'p_code': qrCode.trim(),
+    'p_lines': orderLinesJson(lines),
+    'p_idempotency_key': idempotencyKey,
+  });
+
+  @override
+  Future<List<Order>> cashOrder({
+    required String guestName,
+    required List<OrderLine> lines,
+    required String idempotencyKey,
+  }) => _orders('staff_cash_order', {
+    'p_guest_name': guestName.trim(),
+    'p_lines': orderLinesJson(lines),
+    'p_idempotency_key': idempotencyKey,
+  });
+
+  Future<List<Order>> _orders(String fn, Map<String, dynamic> params) => _guard(() async {
+    final r = await _call(fn, params);
+    _changed.add(null);
+    return (r!['orders'] as List<dynamic>).map((o) => orderFromRow(o as Map<String, dynamic>)).toList();
+  });
+
+  /// Orders still in progress plus today's served ones; Realtime nudges a refresh on every change.
+  @override
+  Stream<List<Order>> watchOrders() => _poll(() async {
+    final today = DateTime.now();
+    final since = DateTime(today.year, today.month, today.day).toUtc().toIso8601String();
+    final rows = await _db
+        .from('orders')
+        .select('*, order_items(*)')
+        .or('status.neq.served,created_at.gte.$since')
+        .order('created_at', ascending: false)
+        .order('id', referencedTable: 'order_items')
+        .limit(150);
+    return rows.map(orderFromRow).toList();
+  }, nudge: _changed.stream);
+
+  @override
+  Future<void> setStatus(String orderId, OrderStatus status) => _guard(() async {
+    await _db.rpc<dynamic>('set_order_status', params: {'p_order': orderId, 'p_status': status.name});
+    _changed.add(null);
+  });
+}
+
 // ---- Row mapping (public for tests) ----
+
+Shift shiftFromJson(Map<String, dynamic> r) => Shift(
+  id: r['id'] as String,
+  station: Station.values.asNameMap()[r['station']] ?? Station.cafe,
+  openingFils: (r['opening_fils'] as num).toInt(),
+  startedAt: DateTime.parse(r['started_at'] as String).toLocal(),
+  endedAt: r['ended_at'] == null ? null : DateTime.parse(r['ended_at'] as String).toLocal(),
+  status: ShiftStatus.values.asNameMap()[r['status']] ?? ShiftStatus.open,
+  cashTopUpsFils: (r['cash_top_ups_fils'] as num?)?.toInt() ?? 0,
+  cashTopUpCount: (r['cash_top_up_count'] as num?)?.toInt() ?? 0,
+  cashOrdersFils: (r['cash_orders_fils'] as num?)?.toInt() ?? 0,
+  cashOrderCount: (r['cash_order_count'] as num?)?.toInt() ?? 0,
+  expectedFils: (r['expected_fils'] as num).toInt(),
+  countedFils: (r['counted_fils'] as num?)?.toInt(),
+);
+
+GuestMatch guestMatchFromJson(Map<String, dynamic> r) => GuestMatch(
+  id: r['id'] as String,
+  fullName: (r['full_name'] as String?) ?? '',
+  mobile: r['mobile'] as String?,
+  balanceFils: (r['balance_fils'] as num?)?.toInt(),
+  points: (r['points'] as num?)?.toInt(),
+);
 
 MenuItem menuItemFromRow(Map<String, dynamic> r) => MenuItem(
   id: r['id'] as String,
@@ -411,6 +568,8 @@ Order orderFromRow(Map<String, dynamic> r) => Order(
   points: (r['points'] as num?)?.toInt() ?? 0,
   station: r['station'] as String?,
   queuePosition: (r['queue_position'] as num?)?.toInt() ?? 0,
+  guestName: r['guest_name'] as String?,
+  paidInCash: r['payment'] == 'cash',
 );
 
 LedgerEntry ledgerEntryFromRow(Map<String, dynamic> r) {
@@ -468,6 +627,14 @@ AppFailure appFailureFrom(Object error) {
         return ValidationFailure(error.hint ?? 'Please check the details and try again.');
       case 'FORBIDDEN':
         return const AuthFailure('You are not allowed to do this.');
+      case 'NO_SHIFT':
+        return const NoShiftFailure();
+      case 'CASH_LIMIT_EXCEEDED':
+        return CashLimitFailure((_details(error)?['max_fils'] as num?)?.toInt() ?? 0);
+      case 'QR_EXPIRED':
+        return const QrExpiredFailure();
+      case 'RATE_LIMITED':
+        return ValidationFailure(error.hint ?? 'Too many tries. Wait a minute and try again.');
     }
     if (error.code == '42501' || error.code == 'PGRST301') return const AuthFailure();
     return const ServerFailure();

@@ -7,6 +7,7 @@ import '../fixtures/catalog_fixtures.dart';
 import '../models/catalog.dart';
 import '../models/notification.dart';
 import '../models/order.dart';
+import '../models/staff.dart';
 import '../models/user.dart';
 import '../models/wallet.dart';
 import '../repositories/repositories.dart';
@@ -34,6 +35,11 @@ class StaticBackend {
   List<Order> _orderList = [];
   final Set<String> _soldOutIds = {'mashakik'};
   final Map<String, UserProfile> _accounts = {};
+
+  /// My QR codes handed out, and whether staff used them.
+  final Map<String, bool> _qrCodes = {};
+  final _profiles = StreamController<UserProfile>.broadcast();
+  UserProfile? _signedIn;
   int _nextOrderNo = 214;
 
   late final CatalogRepository catalog = _StaticCatalog(this);
@@ -41,6 +47,16 @@ class StaticBackend {
   late final WalletRepository wallet = _StaticWallet(this);
   late final OrderRepository orders = _StaticOrders(this);
   late final NotificationRepository notifications = _StaticNotifications(this);
+  late final StaffRepository staff = _StaticStaff(this);
+
+  /// Demo and tests: what an admin changing the signed-in user's role looks like to the app.
+  void changeRole(UserType type) {
+    final p = _signedIn;
+    if (p == null) return;
+    _signedIn = p.copyWith(userType: type);
+    _accounts[p.email] = _signedIn!;
+    _profiles.add(_signedIn!);
+  }
 
   Future<void> _wait() => Future<void>.delayed(latency);
 
@@ -157,6 +173,7 @@ class StaticBackend {
     _orders.close();
     _soldOut.close();
     _notes.close();
+    _profiles.close();
   }
 }
 
@@ -191,9 +208,10 @@ class _StaticAuth implements AuthRepository {
   @override
   Future<UserProfile?> verifyCode(String email, String code) async {
     await _b._wait();
-    if (code != CatalogFixtures.demoCode)
+    if (code != CatalogFixtures.demoCode) {
       throw const ValidationFailure('That code is not right. Check the email and try again.');
-    return _b._accounts[email.trim().toLowerCase()];
+    }
+    return _b._signedIn = _b._accounts[email.trim().toLowerCase()];
   }
 
   @override
@@ -215,14 +233,20 @@ class _StaticAuth implements AuthRepository {
           '${first.isEmpty ? 'GUEST' : first.substring(0, first.length.clamp(0, 6))}${DateTime.now().millisecond % 89 + 10}',
     );
     _b._accounts[profile.email] = profile;
-    return profile;
+    return _b._signedIn = profile;
   }
 
   @override
-  Future<void> signOut() => _b._wait();
+  Future<void> signOut() async {
+    await _b._wait();
+    _b._signedIn = null;
+  }
 
   @override
   Future<UserProfile?> restore() async => null;
+
+  @override
+  Stream<UserProfile> watchProfile() => _b._profiles.stream;
 }
 
 class _StaticWallet implements WalletRepository {
@@ -234,6 +258,14 @@ class _StaticWallet implements WalletRepository {
 
   @override
   List<TopUpPackage> packages() => CatalogFixtures.packages;
+
+  @override
+  Future<MyQrCode> myQrCode() async {
+    await _b._wait();
+    final code = 'AMO:${DateTime.now().microsecondsSinceEpoch.toRadixString(16).padLeft(64, '0')}';
+    _b._qrCodes[code] = false;
+    return (code: code, expiresAt: DateTime.now().add(const Duration(minutes: 2)));
+  }
 
   @override
   Future<WalletSummary> topUp({
@@ -350,4 +382,254 @@ class _StaticNotifications implements NotificationRepository {
 
   @override
   Future<void> forgetDevice(String token) async {}
+}
+
+/// Demo staff side: a shift in memory, a few sample guests and orders from other guests.
+class _StaticStaff implements StaffRepository {
+  _StaticStaff(this._b);
+  final StaticBackend _b;
+
+  Shift? _shift;
+  int _topUps = 0, _topUpCount = 0, _cash = 0, _cashCount = 0;
+  final _keys = <String, Object>{};
+
+  /// Orders from other guests, so the staff screens have something to show.
+  late final List<Order> _others = [
+    _sample('A211', 'Khalid A.', OrderStatus.ready, 'burger', 'Al Marmoom Lamb Burger', 7900, 2, note: 'Hot'),
+    _sample('A212', 'Fatima K.', OrderStatus.cooking, 'machboos', 'Chicken Machboos', 6500, 1, note: 'Medium'),
+    _ticket('R213', 'Omar S.', 'camel', 'Camel ride · 20 min', 10000, 2, 0),
+    _ticket('R216', 'Lina M.', 'henna', 'Henna painting', 5000, 1, 0),
+  ];
+
+  static Order _sample(
+    String no,
+    String name,
+    OrderStatus s,
+    String id,
+    String item,
+    int price,
+    int qty, {
+    String? note,
+  }) => Order(
+    id: 'S$no',
+    number: no,
+    type: OrderType.food,
+    lines: [OrderLine(itemId: id, name: item, unitPriceFils: price, quantity: qty, art: id, photo: id, note: note)],
+    status: s,
+    placedAt: DateTime.now().subtract(const Duration(minutes: 9)),
+    points: LoyaltyRules.pointsFor(price * qty),
+    guestName: name,
+  );
+
+  static Order _ticket(String no, String name, String id, String item, int price, int qty, int ahead) {
+    final a = CatalogFixtures.activities.firstWhere((x) => x.id == id);
+    return Order(
+      id: 'S$no',
+      number: no,
+      type: OrderType.activity,
+      lines: [
+        OrderLine(
+          itemId: id,
+          name: item,
+          unitPriceFils: price,
+          quantity: qty,
+          art: a.art,
+          photo: a.photo,
+          unitName: a.unitName,
+        ),
+      ],
+      status: OrderStatus.paid,
+      placedAt: DateTime.now().subtract(const Duration(minutes: 4)),
+      points: LoyaltyRules.pointsFor(price * qty),
+      station: a.station,
+      queuePosition: ahead,
+      guestName: name,
+    );
+  }
+
+  List<Order> get _all => [..._b._orderList.map(_named), ..._others];
+
+  Order _named(Order o) => o.guestName != null
+      ? o
+      : Order(
+          id: o.id,
+          number: o.number,
+          type: o.type,
+          lines: o.lines,
+          status: o.status,
+          placedAt: o.placedAt,
+          points: o.points,
+          station: o.station,
+          queuePosition: o.queuePosition,
+          guestName: _b._signedIn?.fullName,
+          paidInCash: o.paidInCash,
+        );
+
+  List<GuestMatch> get _guests => [
+    GuestMatch(
+      id: 'demo-sara',
+      fullName: _b._signedIn?.fullName ?? 'Sara Al Mansoori',
+      mobile: '••• 4567',
+      balanceFils: _b._summary.balanceFils,
+      points: _b._summary.points,
+    ),
+    const GuestMatch(
+      id: 'demo-khalid',
+      fullName: 'Khalid Al Ameri',
+      mobile: '••• 6543',
+      balanceFils: 12000,
+      points: 420,
+    ),
+    const GuestMatch(id: 'demo-fatima', fullName: 'Fatima Khalifa', mobile: '••• 2233', balanceFils: 4500, points: 95),
+  ];
+
+  static const _demoEmails = {'demo-sara': 'sara@example.com', 'demo-khalid': 'khalid@example.com'};
+
+  Shift _open() => _shift ?? (throw const NoShiftFailure());
+
+  Shift _with({DateTime? endedAt, int? counted, ShiftStatus? status}) {
+    final s = _open();
+    return Shift(
+      id: s.id,
+      station: s.station,
+      openingFils: s.openingFils,
+      startedAt: s.startedAt,
+      status: status ?? s.status,
+      cashTopUpsFils: _topUps,
+      cashTopUpCount: _topUpCount,
+      cashOrdersFils: _cash,
+      cashOrderCount: _cashCount,
+      expectedFils: s.openingFils + _topUps + _cash,
+      endedAt: endedAt,
+      countedFils: counted,
+    );
+  }
+
+  @override
+  Future<Shift?> currentShift() async => _shift == null ? null : _shift = _with();
+
+  @override
+  Future<Shift> startShift({required Station station, required int openingFils}) async {
+    if (openingFils < 0) throw const ValidationFailure('Enter the opening cash.');
+    await _b._wait();
+    return _shift ??= Shift(
+      id: 'SH${DateTime.now().millisecondsSinceEpoch}',
+      station: station,
+      openingFils: openingFils,
+      startedAt: DateTime.now(),
+      status: ShiftStatus.open,
+      expectedFils: openingFils,
+    );
+  }
+
+  @override
+  Future<Shift> endShift({required Map<int, int> counts}) async {
+    await _b._wait();
+    final counted = counts.entries.fold(0, (sum, e) => sum + e.key * e.value);
+    final done = _with(endedAt: DateTime.now(), counted: counted, status: ShiftStatus.submitted);
+    _shift = null;
+    _topUps = _topUpCount = _cash = _cashCount = 0;
+    return done;
+  }
+
+  @override
+  Future<List<GuestMatch>> findGuests(String query) async {
+    _open();
+    final q = query.trim().toLowerCase();
+    if (q.length < 3) throw const ValidationFailure('Type at least 3 letters or digits.');
+    final digits = q.replaceAll(RegExp(r'\D'), '');
+    return [
+      for (final g in _guests)
+        if (g.fullName.toLowerCase().split(' ').any((w) => w.startsWith(q)) ||
+            _demoEmails[g.id] == q ||
+            (digits.length >= 7 && digits.endsWith(g.mobile!.substring(4))))
+          GuestMatch(id: g.id, fullName: g.fullName, mobile: g.mobile),
+    ];
+  }
+
+  @override
+  Future<GuestMatch> scanGuest(String qrCode) async {
+    _open();
+    await _b._wait();
+    if (!qrCode.startsWith('AMO:')) throw const ValidationFailure('This is not an Al Marmoom QR code.');
+    if (_b._qrCodes[qrCode] == true) throw const QrExpiredFailure();
+    // Demo: a code from the guest screen belongs to the signed-in guest; any other to a sample guest.
+    return _b._qrCodes.containsKey(qrCode) ? _guests.first : _guests[1];
+  }
+
+  @override
+  Future<int> cashTopUp({required String guestId, required int amountFils, required String idempotencyKey}) async {
+    _open();
+    if (_keys[idempotencyKey] case final int balance) return balance;
+    if (amountFils < 100 || amountFils % 100 != 0) throw const ValidationFailure('Enter the cash in whole dirhams.');
+    if (amountFils > 200000) throw const CashLimitFailure(200000);
+    await _b._wait();
+    _topUps += amountFils;
+    _topUpCount++;
+    if (guestId == 'demo-sara') _b._credit(amountFils, 'Cash top-up', 'At the counter', LedgerKind.cash);
+    final balance = _guests.firstWhere((g) => g.id == guestId).balanceFils! + (guestId == 'demo-sara' ? 0 : amountFils);
+    _keys[idempotencyKey] = balance;
+    return balance;
+  }
+
+  @override
+  Future<List<Order>> orderForGuest({
+    required String qrCode,
+    required List<OrderLine> lines,
+    required String idempotencyKey,
+  }) async {
+    _open();
+    if (_keys[idempotencyKey] case final List<Order> made) return made;
+    if (_b._qrCodes[qrCode] == true) throw const QrExpiredFailure();
+    final made = await _b.orders.placeOrder(lines: lines, idempotencyKey: idempotencyKey);
+    if (_b._qrCodes.containsKey(qrCode)) _b._qrCodes[qrCode] = true;
+    _keys[idempotencyKey] = made;
+    return made;
+  }
+
+  @override
+  Future<List<Order>> cashOrder({
+    required String guestName,
+    required List<OrderLine> lines,
+    required String idempotencyKey,
+  }) async {
+    _open();
+    if (_keys[idempotencyKey] case final List<Order> made) return made;
+    if (guestName.trim().isEmpty) throw const ValidationFailure("Enter the guest's name.");
+    if (lines.isEmpty) throw const ValidationFailure('Your order is empty.');
+    await _b._wait();
+    final total = lines.fold(0, (s, l) => s + l.totalFils);
+    final order = Order(
+      id: 'C${DateTime.now().microsecondsSinceEpoch}',
+      number: 'A${_b._nextOrderNo++}',
+      type: OrderType.food,
+      lines: lines,
+      status: OrderStatus.paid,
+      placedAt: DateTime.now(),
+      points: 0,
+      guestName: guestName.trim(),
+      paidInCash: true,
+    );
+    _cash += total;
+    _cashCount++;
+    _others.insert(0, order);
+    _b._orders.add(_b._orderList);
+    _keys[idempotencyKey] = [order];
+    return [order];
+  }
+
+  @override
+  Stream<List<Order>> watchOrders() => _b._withCurrent(_all, _b._orders.stream.map((_) => _all));
+
+  @override
+  Future<void> setStatus(String orderId, OrderStatus status) async {
+    await _b._wait();
+    final i = _others.indexWhere((o) => o.id == orderId);
+    if (i >= 0) {
+      _others[i] = _others[i].copyWith(status: status);
+      _b._orders.add(_b._orderList);
+    } else {
+      _b._update(orderId, (o) => o.copyWith(status: status));
+    }
+  }
 }

@@ -1,6 +1,7 @@
 import '../models/catalog.dart';
 import '../models/notification.dart';
 import '../models/order.dart';
+import '../models/staff.dart';
 import '../models/user.dart';
 import '../models/wallet.dart';
 
@@ -31,6 +32,9 @@ abstract interface class AuthRepository {
 
   /// The signed-in guest from a saved session, or null.
   Future<UserProfile?> restore();
+
+  /// The signed-in user's profile as it changes, for example when an admin gives them a new role.
+  Stream<UserProfile> watchProfile();
 }
 
 /// Wallet balance, points and history.
@@ -40,6 +44,9 @@ abstract interface class WalletRepository {
 
   /// Credits the wallet after a confirmed payment. [idempotencyKey] stops double credits.
   Future<WalletSummary> topUp({required int amountFils, required PaymentMethod method, required String idempotencyKey});
+
+  /// A fresh My QR code for staff to scan: one charge, a couple of minutes.
+  Future<MyQrCode> myQrCode();
 }
 
 /// Places orders and follows their status.
@@ -51,6 +58,46 @@ abstract interface class OrderRepository {
 
   /// Usual minutes from payment until a food order is ready, for the estimate shown to guests.
   Future<int> foodPrepMinutes();
+}
+
+/// What staff do at the counter and stations. Every action needs an open shift; the server checks
+/// the role, the limits and the money.
+abstract interface class StaffRepository {
+  /// The staff member's open shift, or null.
+  Future<Shift?> currentShift();
+  Future<Shift> startShift({required Station station, required int openingFils});
+
+  /// Ends the shift with the drawer count ([counts] maps a note or coin in fils to how many).
+  Future<Shift> endShift({required Map<int, int> counts});
+
+  /// Guests for a cash top-up, by the start of a name, a full email or a mobile number.
+  Future<List<GuestMatch>> findGuests(String query);
+
+  /// The guest behind a scanned My QR code, with their balance.
+  Future<GuestMatch> scanGuest(String qrCode);
+
+  /// Adds cash the guest handed over; returns their new balance. Throws over the cash limit.
+  Future<int> cashTopUp({required String guestId, required int amountFils, required String idempotencyKey});
+
+  /// An order paid from the wallet of the guest whose My QR code was just scanned. Uses the code up.
+  Future<List<Order>> orderForGuest({
+    required String qrCode,
+    required List<OrderLine> lines,
+    required String idempotencyKey,
+  });
+
+  /// A walk-in order paid in cash, for a guest with no app.
+  Future<List<Order>> cashOrder({
+    required String guestName,
+    required List<OrderLine> lines,
+    required String idempotencyKey,
+  });
+
+  /// Every order still in progress plus today's served ones, newest first, live.
+  Stream<List<Order>> watchOrders();
+
+  /// Moves an order on: a ticket to ready (called) or served, food to served (handed over).
+  Future<void> setStatus(String orderId, OrderStatus status);
 }
 
 /// The guest's notifications, their switches and the devices that receive push.

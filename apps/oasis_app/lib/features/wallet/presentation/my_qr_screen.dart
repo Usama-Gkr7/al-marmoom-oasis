@@ -10,7 +10,8 @@ import '../../../core/providers/providers.dart';
 import '../../../core/providers/session.dart';
 import '../../../core/widgets/page.dart';
 
-/// Rotating account QR for cash top-ups and staff manual orders. Works without data.
+/// My QR for staff at the counter: a code from the server that pays for one order and lasts two
+/// minutes, so a charge proves the guest was there. A fresh code loads before the old one runs out.
 class MyQrScreen extends ConsumerStatefulWidget {
   const MyQrScreen({super.key});
 
@@ -20,21 +21,42 @@ class MyQrScreen extends ConsumerStatefulWidget {
 
 class _MyQrScreenState extends ConsumerState<MyQrScreen> {
   Timer? _timer;
-  int _seconds = 60;
-  int _rotation = 0;
+  MyQrCode? _code;
+  Object? _error;
+  bool _loading = false;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(
-      const Duration(seconds: 1),
-      (_) => setState(() {
-        if (--_seconds == 0) {
-          _seconds = 60;
-          _rotation++;
-        }
-      }),
-    );
+    unawaited(_load());
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      final code = _code;
+      // Refresh 10 seconds early, so staff never scan a code that runs out mid-order.
+      if (code != null && !_loading && _left(code) <= 10) unawaited(_load());
+      if (mounted) setState(() {});
+    });
+  }
+
+  int _left(MyQrCode c) => c.expiresAt.difference(DateTime.now()).inSeconds;
+
+  Future<void> _load() async {
+    _loading = true;
+    try {
+      final code = await ref.read(walletRepositoryProvider).myQrCode();
+      if (!mounted) return;
+      setState(() {
+        _code = code;
+        _error = null;
+      });
+    } on AppFailure catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _code = null;
+        _error = e;
+      });
+    } finally {
+      _loading = false;
+    }
   }
 
   @override
@@ -47,15 +69,15 @@ class _MyQrScreenState extends ConsumerState<MyQrScreen> {
   Widget build(BuildContext context) {
     final profile = ref.watch(sessionProvider).profile;
     final wallet = ref.watch(walletSummaryProvider);
-    // shortcut: static token; Part B signs a short-lived token on the server.
-    final token = 'AMO:${profile?.id ?? 'guest'}:$_rotation';
+    final code = _code;
+    final error = _error;
     return OasisPage(
       title: 'My account QR',
       showBack: true,
       bottomPadding: 40,
       children: [
         Text(
-          'Show this to counter staff to add cash or place an order for you. It works without mobile data.',
+          'Show this to counter staff to add cash or place an order for you. Each code pays for one order.',
           textAlign: TextAlign.center,
           style: OasisText.caption.copyWith(fontSize: 14),
         ),
@@ -78,27 +100,39 @@ class _MyQrScreenState extends ConsumerState<MyQrScreen> {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    QrImageView(
-                      data: token,
-                      size: 206,
-                      padding: EdgeInsets.zero,
-                      eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: OasisColors.ink),
-                      dataModuleStyle: QrDataModuleStyle(
-                        dataModuleShape: QrDataModuleShape.square,
-                        color: OasisColors.ink,
+                    if (code == null)
+                      SizedBox(
+                        width: 206,
+                        height: 206,
+                        child: error == null
+                            ? const LoadingView()
+                            : Center(
+                                child: OasisTextAction(label: 'No connection · try again', onPressed: _load),
+                              ),
+                      )
+                    else
+                      QrImageView(
+                        data: code.code,
+                        size: 206,
+                        padding: EdgeInsets.zero,
+                        eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: OasisColors.ink),
+                        dataModuleStyle: QrDataModuleStyle(
+                          dataModuleShape: QrDataModuleShape.square,
+                          color: OasisColors.ink,
+                        ),
                       ),
-                    ),
-                    Container(
-                      width: 54,
-                      height: 54,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF111111),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: const Color(0xFFF6F1E6), width: 4),
+                    if (code != null)
+                      Container(
+                        width: 54,
+                        height: 54,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF111111),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0xFFF6F1E6), width: 4),
+                        ),
+                        child: const OasisLogoMark(size: 30),
                       ),
-                      child: const OasisLogoMark(size: 30),
-                    ),
                   ],
                 ),
               ),
@@ -112,7 +146,10 @@ class _MyQrScreenState extends ConsumerState<MyQrScreen> {
             children: [
               const PulseDot(color: OasisColors.gold, ring: Color(0xB3B8862F)),
               const SizedBox(width: 6),
-              Text('Refreshes in ${_seconds}s', style: OasisText.micro.copyWith(color: OasisColors.gold)),
+              Text(
+                code == null ? 'Getting your code' : 'New code in ${(_left(code) - 10).clamp(0, 120)}s',
+                style: OasisText.micro.copyWith(color: OasisColors.gold),
+              ),
             ],
           ),
         ),
@@ -137,7 +174,7 @@ class _MyQrScreenState extends ConsumerState<MyQrScreen> {
           icon: Icons.lock_outline_rounded,
           tint: Color(0x1FE9C98F),
           title: 'Manual order',
-          body: 'Staff add your items. Confirm on their tablet, with your wallet PIN for large amounts.',
+          body: 'Staff scan this code and add your items. You get a message for every charge.',
         ),
       ],
     );

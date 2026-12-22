@@ -8,7 +8,7 @@ import '../../../core/providers/providers.dart';
 import '../../../core/providers/session.dart';
 import '../../../core/widgets/page.dart';
 
-/// Shown after sign-in to staff, kitchen and admin accounts until their own screens exist.
+/// Shown after sign-in to kitchen and admin accounts, whose screens are on the web.
 class RoleScreen extends ConsumerStatefulWidget {
   const RoleScreen({super.key});
 
@@ -39,11 +39,6 @@ class _RoleScreenState extends ConsumerState<RoleScreen> {
   Widget build(BuildContext context) {
     final profile = ref.watch(sessionProvider).profile;
     final (title, message, icon) = switch (profile?.userType) {
-      UserType.staff => (
-        'Staff app coming soon',
-        'Your account is set up as staff. The staff screens arrive in the next update.',
-        Icons.badge_outlined,
-      ),
       UserType.kitchen => (
         'Use the kitchen board',
         'Your account is set up for the kitchen. Please sign in on the kitchen board on the web.',
