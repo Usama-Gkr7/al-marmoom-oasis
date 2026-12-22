@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oasis_ui/oasis_ui.dart';
@@ -28,6 +30,9 @@ class OasisPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final wide = OasisLayout.isWide(context);
     final padH = wide ? OasisLayout.widePadH : OasisSpace.screen;
+    // The nav and cart bar float over the page (extendBody) and report their height as bottom
+    // padding, so the last item can always scroll clear of them.
+    final bottom = math.max(bottomPadding, MediaQuery.paddingOf(context).bottom + 24);
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -36,7 +41,7 @@ class OasisPage extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: maxWidth + padH * 2),
             child: ListView(
-              padding: EdgeInsets.fromLTRB(padH, wide ? OasisLayout.widePadTop : 12, padH, wide ? 100 : bottomPadding),
+              padding: EdgeInsets.fromLTRB(padH, wide ? OasisLayout.widePadTop : 12, padH, wide ? 100 : bottom),
               children: [
                 if (showBack || title != null)
                   EntryRise(

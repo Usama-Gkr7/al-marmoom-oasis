@@ -114,13 +114,9 @@ class _GlowPainter extends CustomPainter {
   const _GlowPainter();
 
   // (rx%, ry%, cx%, cy%, colour) from the prototype's final `.app::before`.
-  static const _lights = [
-    (0.34, 0.26, 0.88, 0.04, Color(0x8CFFA878)),
-    (0.40, 0.30, 0.04, 0.28, Color(0x73F2C25F)),
-    (0.36, 0.28, 0.96, 0.62, Color(0x59BEAAFF)),
-    (0.50, 0.36, 0.30, 1.04, Color(0x59FF8C6E)),
-    (0.30, 0.24, 0.50, 0.45, Color(0x59FFE2AA)),
-  ];
+  // Two quiet lights, champagne top left and gold bottom right: the warm neutral stays neutral
+  // and the colour is left to the cards and photos.
+  static const _lights = [(0.42, 0.30, 0.06, 0.02, Color(0x47F6DC98)), (0.50, 0.36, 0.94, 1.02, Color(0x24D9A94E))];
 
   // At night the same lights, dimmer and warmer, so the dark glass still has something to bend.
   static const _nightLights = [
@@ -161,7 +157,7 @@ class _GlowPainter extends CustomPainter {
 /// Content rises into place (`inU`): fades in and moves up 30 px. [index] staggers
 /// siblings by 50 ms each, capped at 300 ms, like `.st > *:nth-child(n)`.
 class EntryRise extends StatefulWidget {
-  const EntryRise({super.key, required this.child, this.index = 0, this.distance = 30, this.duration});
+  const EntryRise({super.key, required this.child, this.index = 0, this.distance = 16, this.duration});
 
   final Widget child;
   final int index;
@@ -685,10 +681,12 @@ class _SpinState extends State<Spin> with SingleTickerProviderStateMixin, Ambien
 }
 
 /// Card tilts toward the finger in 3D and springs back on release (prototype `tilt()`).
+/// With [glare], a soft light follows the finger across the surface, clipped to that shape.
 class Tilt extends StatefulWidget {
-  const Tilt({super.key, required this.child, this.maxDegrees = 5});
+  const Tilt({super.key, required this.child, this.maxDegrees = 5, this.glare});
   final Widget child;
   final double maxDegrees;
+  final BorderRadius? glare;
 
   @override
   State<Tilt> createState() => _TiltState();
@@ -720,14 +718,45 @@ class _TiltState extends State<Tilt> {
         duration: Duration(milliseconds: _t == Offset.zero ? 450 : 120),
         curve: _t == Offset.zero ? OasisMotion.spring : Curves.easeOut,
         child: widget.child,
-        builder: (_, t, child) => Transform(
-          alignment: Alignment.center,
-          transform: Matrix4.identity()
-            ..setEntry(3, 2, 1 / 700)
-            ..rotateY(t.dx * k)
-            ..rotateX(-t.dy * k),
-          child: child,
-        ),
+        builder: (_, t, child) {
+          final glare = widget.glare;
+          // Strongest at the edges, gone at rest; never above 22% white.
+          final light = (t.distance * 0.5).clamp(0.0, 0.22);
+          return Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 1 / 700)
+              ..rotateY(t.dx * k)
+              ..rotateX(-t.dy * k),
+            // Same tree at rest and in motion, so the card's own animations never restart.
+            child: glare == null
+                ? child
+                : Stack(
+                    children: [
+                      child!,
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: ClipRRect(
+                            borderRadius: glare,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: RadialGradient(
+                                  center: Alignment(t.dx * 2, t.dy * 2),
+                                  radius: 0.9,
+                                  colors: [
+                                    Colors.white.withValues(alpha: light),
+                                    Colors.white.withValues(alpha: 0),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+          );
+        },
       ),
     );
   }

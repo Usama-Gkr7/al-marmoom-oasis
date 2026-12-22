@@ -3,9 +3,9 @@ import 'dart:ui' as ui show Gradient;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/tokens.dart';
 import '../theme/typography.dart';
 import 'brand.dart';
+import 'horizon_line.dart';
 import 'motion.dart';
 import 'numbers.dart';
 
@@ -36,7 +36,7 @@ class _Trim {
 
 const _ink = Color(0xFFF2F2F2);
 const _soft = Color(0xFF9A9A9A);
-const _track = Color(0x1FFFFFFF);
+const _track = Color(0x38FFFFFF);
 
 /// The guest's membership card: black carbon fibre for every tier, like a private members'
 /// card. The tier shows only in its metal trim: a thin edge, the chip, the bar and the name.
@@ -209,7 +209,13 @@ class _Face extends StatelessWidget {
       Shadow(color: Color(0xCC000000), offset: Offset(0, -1)),
       Shadow(color: Color(0x1FFFFFFF), offset: Offset(0, 1)),
     ];
-    final small = OasisText.micro.copyWith(color: _soft, fontSize: 10, letterSpacing: 0.9, shadows: etched);
+    final small = OasisText.micro.copyWith(
+      color: _soft,
+      fontSize: 11,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0.2,
+      shadows: etched,
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 18, 11),
       child: Column(
@@ -222,19 +228,14 @@ class _Face extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'AL MARMOOM OASIS · MEMBER',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: small.copyWith(letterSpacing: 1.6),
-                    ),
+                    Text('Al Marmoom Oasis', maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
                     const SizedBox(height: 4),
                     Text(
                       card.tierLabel.toUpperCase(),
                       maxLines: 1,
                       style: OasisText.h2.copyWith(
                         fontSize: 20,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         letterSpacing: 3.4,
                         color: trim.name,
                         shadows: etched,
@@ -285,25 +286,26 @@ class _Face extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text('WALLET', style: small),
-                  Text(
-                    'AED ${_group(card.walletAed)}',
+                  Text('Wallet', style: small),
+                  CountUpText(
+                    value: card.walletAed,
+                    format: (v) => 'AED ${_group(v)}',
                     style: OasisText.number.copyWith(fontSize: 15, color: _ink, shadows: etched),
                   ),
                 ],
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          _Progress(value: card.progress, trim: trim),
-          const SizedBox(height: 6),
+          const SizedBox(height: 3),
+          HorizonLine(value: card.progress, colors: trim.metal.sublist(0, 3), track: _track, height: 10),
+          const SizedBox(height: 2),
           Row(
             children: [
               Expanded(
-                child: Text(card.name.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
+                child: Text(card.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
               ),
               const SizedBox(width: 8),
-              Text(card.nextLabel.toUpperCase(), style: small),
+              Text(card.nextLabel, style: small),
             ],
           ),
         ],
@@ -358,40 +360,6 @@ class _ChipLinesPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ChipLinesPainter old) => false;
-}
-
-class _Progress extends StatelessWidget {
-  const _Progress({required this.value, required this.trim});
-  final double value;
-  final _Trim trim;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(2),
-      child: SizedBox(
-        height: 3,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            const ColoredBox(color: _track),
-            TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: value.clamp(0, 1)),
-              duration: OasisMotion.countUp * 1.4,
-              curve: OasisMotion.ease,
-              builder: (context, v, _) => FractionallySizedBox(
-                alignment: Alignment.centerLeft,
-                widthFactor: v,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(gradient: LinearGradient(colors: trim.metal.sublist(0, 3))),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 /// The carbon itself, painted once: a soft pool of light at the top left over black, and a

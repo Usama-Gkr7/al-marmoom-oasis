@@ -14,7 +14,7 @@ abstract final class OasisText {
     package: _pkg,
     fontSize: 34,
     height: 38 / 34,
-    fontWeight: FontWeight.w800,
+    fontWeight: FontWeight.w700,
     letterSpacing: -0.8,
     color: OasisColors.ink,
     fontFeatures: _tabular,
@@ -24,7 +24,7 @@ abstract final class OasisText {
     package: _pkg,
     fontSize: 28,
     height: 31 / 28,
-    fontWeight: FontWeight.w800,
+    fontWeight: FontWeight.w700,
     letterSpacing: -0.7,
     color: OasisColors.ink,
   );
@@ -33,7 +33,7 @@ abstract final class OasisText {
     package: _pkg,
     fontSize: 18,
     height: 22 / 18,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     letterSpacing: -0.2,
     color: OasisColors.ink,
   );
@@ -42,7 +42,7 @@ abstract final class OasisText {
     package: _pkg,
     fontSize: 16,
     height: 22 / 16,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     color: OasisColors.ink,
   );
   static TextStyle get body => TextStyle(
@@ -58,7 +58,7 @@ abstract final class OasisText {
     package: _pkg,
     fontSize: 16,
     height: 1.5,
-    fontWeight: FontWeight.w800,
+    fontWeight: FontWeight.w700,
     color: OasisColors.ink,
     fontFeatures: _tabular,
   );
@@ -67,7 +67,7 @@ abstract final class OasisText {
     package: _pkg,
     fontSize: 13,
     height: 1.5,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     color: OasisColors.ink,
   );
   static TextStyle get caption => TextStyle(
@@ -83,7 +83,7 @@ abstract final class OasisText {
     package: _pkg,
     fontSize: 11,
     height: 16 / 11,
-    fontWeight: FontWeight.w800,
+    fontWeight: FontWeight.w700,
     letterSpacing: 0.3,
     color: OasisColors.ink,
   );
@@ -97,7 +97,7 @@ abstract final class OasisText {
   static TextStyle get number => TextStyle(
     fontFamily: family,
     package: _pkg,
-    fontWeight: FontWeight.w800,
+    fontWeight: FontWeight.w700,
     color: OasisColors.ink,
     fontFeatures: _tabular,
   );

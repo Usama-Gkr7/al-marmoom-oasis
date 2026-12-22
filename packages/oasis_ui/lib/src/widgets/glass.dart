@@ -187,9 +187,9 @@ class GlassStyle {
     ],
   );
 
-  /// Smoky cart bar.
+  /// The cart bar: near-solid black, so the page underneath never shows through its text.
   static const smoke = GlassStyle(
-    fill: CssLinear(135, [Color(0xD12A2817), Color(0xB83B3825)]),
+    fill: CssLinear(135, [Color(0xF51C1B19), Color(0xF50B0A09)]),
     border: Color(0x2EFFFFFF),
     shadows: [
       CssShadow(Color(0x2EFFFFFF), dy: 1, inset: true),

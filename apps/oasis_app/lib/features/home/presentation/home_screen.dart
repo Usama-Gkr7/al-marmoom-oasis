@@ -21,15 +21,6 @@ import '../../../core/widgets/page.dart';
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
-  static String _greeting() {
-    final h = DateTime.now().hour;
-    return h < 12
-        ? 'Good morning'
-        : h < 17
-        ? 'Good afternoon'
-        : 'Good evening';
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(sessionProvider).profile;
@@ -55,11 +46,8 @@ class HomeScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(_greeting(), style: OasisText.caption.copyWith(height: 20 / 13)),
-                Text(
-                  profile?.firstName ?? 'Guest',
-                  style: OasisText.h2.copyWith(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5),
-                ),
+                Text('${tier.label} member', style: OasisText.caption.copyWith(height: 20 / 13)),
+                Text(profile?.firstName ?? 'Guest', style: OasisText.h2.copyWith(fontSize: 22, letterSpacing: -0.4)),
               ],
             ),
           ),
@@ -75,7 +63,8 @@ class HomeScreen extends ConsumerWidget {
       ),
       const SizedBox(height: 20),
       Tilt(
-        maxDegrees: 3,
+        maxDegrees: 6,
+        glare: BorderRadius.circular(TierCard.radius),
         child: Pressable(
           onTap: () => context.go('/profile'),
           semanticLabel: 'Membership and wallet',
@@ -99,18 +88,17 @@ class HomeScreen extends ConsumerWidget {
       const SizedBox(height: 14),
       _JourneyCard(points: wallet.points, tier: tier, onTap: () => context.go('/profile')),
       const SizedBox(height: 12),
-      GoldTintCard(
+      GlassCard(
         onTap: () => context.push('/invite'),
+        semanticLabel: 'Invite friends',
+        padding: const EdgeInsets.all(14),
         child: Row(
           children: [
-            CoinSpin(
-              period: const Duration(milliseconds: 3200),
-              child: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(gradient: OasisGradients.black, borderRadius: BorderRadius.circular(14)),
-                child: const BrandIcon(Icons.card_giftcard_rounded, color: OasisColors.goldLight, size: 22),
-              ),
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(gradient: OasisGradients.black, borderRadius: BorderRadius.circular(14)),
+              child: const BrandIcon(Icons.card_giftcard_rounded, color: OasisColors.goldLight, size: 22),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -118,14 +106,11 @@ class HomeScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Invite friends, get 200 pts', style: OasisText.title.copyWith(fontSize: 15)),
-                  Text(
-                    'They get AED 20 on their first top-up',
-                    style: OasisText.caption.copyWith(fontSize: 12, color: OasisColors.goldTextOnTint),
-                  ),
+                  Text('They get AED 20 on their first top-up', style: OasisText.caption.copyWith(fontSize: 12)),
                 ],
               ),
             ),
-            BrandIcon(Icons.chevron_right_rounded, color: OasisColors.goldTextOnTint),
+            BrandIcon(Icons.chevron_right_rounded, color: OasisColors.muted),
           ],
         ),
       ),
@@ -138,7 +123,6 @@ class HomeScreen extends ConsumerWidget {
           child: Row(
             children: [
               const BrandIcon(Icons.account_balance_wallet_outlined, size: 22),
-              const SizedBox(width: 2),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
