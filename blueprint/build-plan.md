@@ -36,7 +36,7 @@ Run `/overview` to number these and generate the project overview, then
 - [x] 15. **Email code sign-in** - Supabase Auth email OTP via Resend, role routing by user_type
 - [ ] 16. **Card top-up** - Stripe packages and own amount, wallet credited only by the verified webhook
 - [x] 17. **Place order** - `pay_and_place_order`: server pricing, debit, paid order, points and tickets in one transaction
-- [ ] 18. **Realtime and push** - live order status, food-ready push via Firebase Cloud Messaging
+- [x] 18. **Realtime and push** - live order status, food-ready push via Firebase Cloud Messaging
 
 ### Part C: connect the guest app
 - [ ] 19. **Swap static repositories for Supabase ones** - feature by feature, keeping the screens unchanged, with error handling for every failure
