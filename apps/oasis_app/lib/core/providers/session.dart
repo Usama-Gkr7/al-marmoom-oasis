@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasis_core/oasis_core.dart';
 
+import '../push/push_service.dart';
 import 'providers.dart';
 
 class SessionState {
@@ -37,8 +40,14 @@ class SessionController extends Notifier<SessionState> {
   /// Picks up a saved sign-in when the app starts.
   Future<void> restore() async {
     final profile = await _auth.restore();
-    if (profile != null) state = state.copyWith(profile: profile, email: profile.email, onboarded: true);
+    if (profile != null) {
+      state = state.copyWith(profile: profile, email: profile.email, onboarded: true);
+      _linkPush();
+    }
   }
+
+  /// A signed-in guest who already allowed notifications gets them on this device.
+  void _linkPush() => unawaited(ref.read(pushServiceProvider).resume());
 
   Future<void> sendCode(String email) async {
     await _auth.sendCode(email);
@@ -48,7 +57,10 @@ class SessionController extends Notifier<SessionState> {
   /// Returns true when the guest already has an account.
   Future<bool> verify(String code) async {
     final profile = await _auth.verifyCode(state.email ?? '', code);
-    if (profile != null) state = state.copyWith(profile: profile);
+    if (profile != null) {
+      state = state.copyWith(profile: profile);
+      _linkPush();
+    }
     return profile != null;
   }
 
@@ -63,6 +75,7 @@ class SessionController extends Notifier<SessionState> {
   }
 
   Future<void> signOut() async {
+    await ref.read(pushServiceProvider).forget();
     await _auth.signOut();
     state = const SessionState(onboarded: true);
   }

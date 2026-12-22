@@ -178,6 +178,32 @@ Read-only for the apps. Guests read their own orders; staff, kitchen and admin r
 only by `place_order` (status changes come with the kitchen board, feature 21). Status:
 `paid`, `cooking`, `ready`, `served`.
 
+### Notifications and push (feature 18)
+
+**`notifications`**: a guest reads their own; the only change they can make is `read_at`.
+Written by the server: when an order moves on (food preparing and ready, tickets ready) and when
+money is added or refunded. `push` marks the ones sent to devices; `pushed_at` is set when
+`send-push` claims one (sent once). Profile switches `notify_orders`, `notify_rides`,
+`notify_offers` decide `push` for new ones.
+
+**`push_tokens`**: a guest's devices (`web`, `android`, `ios`), at most 10 each. Registered with
+**`register_push_token(p_token text, p_platform text)`**; a token moves to the last guest who
+signed in on it. Guests can delete their own (sign-out).
+
+**`set_order_status(p_order uuid, p_status order_status)`** (staff, kitchen, admin): forward only
+(`paid` → `cooking` → `ready` → `served`; tickets skip `cooking`). Errors: `FORBIDDEN`,
+`NOT_FOUND`, `INVALID_STATUS`. Returns the order in the `place_order` shape.
+
+**Edge Function `send-push`** (`POST { "id": <notification id> }`, no login, called by the
+database through pg_net with the URL in Vault `push_function_url`): claims an unsent push
+notification from the last 15 minutes, sends it through Firebase Cloud Messaging (HTTP v1, service
+account in the secret `FIREBASE_SERVICE_ACCOUNT`), removes tokens Firebase reports as gone.
+Returns `{ "data": { "sent", "removed", "failed" } }` or `{ "error": { code, message } }`
+(`VALIDATION_FAILED`, `NOT_CONFIGURED`, `SERVER_ERROR`).
+
+Realtime: `orders`, `wallet_entries` and `notifications` are published; the app follows the
+signed-in guest's rows (read policies apply).
+
 ### Server-only functions
 
 Not reachable from the apps; later server functions call them inside their own transaction.
@@ -212,6 +238,7 @@ the app reads the code from `message` and decodes `details`. Edge Functions pass
 | `NOT_FOUND` | 404 | The guest, item or ride length does not exist |
 | `SOLD_OUT` | 409 | An item in the order is sold out (details name it) |
 | `TEST_TOP_UPS_OFF` | 409 | Adding money without a card is switched off |
+| `INVALID_STATUS` | 409 | An order can only move forward |
 | `INSUFFICIENT_BALANCE` | 409 | Not enough money (details say how much is missing) |
 | `WALLET_LIMIT_EXCEEDED` | 409 | The wallet would go over its limit |
 | `IDEMPOTENCY_CONFLICT` | 409 | The key was already used for a different request |

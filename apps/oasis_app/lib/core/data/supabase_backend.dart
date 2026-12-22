@@ -18,11 +18,43 @@ class SupabaseBackend {
   late final AuthRepository auth = SupabaseAuthRepository(_db);
   late final WalletRepository wallet = SupabaseWalletRepository(_db, _changed);
   late final OrderRepository orders = SupabaseOrderRepository(_db, _changed);
+  late final NotificationRepository notifications = SupabaseNotificationRepository(_db, _changed);
+
+  RealtimeChannel? _channel;
+  String? _followed;
+  StreamSubscription<AuthState>? _authSub;
+
+  /// Follows the signed-in guest's orders, wallet and notifications with Realtime, so every
+  /// screen refreshes the moment the server changes them.
+  void startRealtime() {
+    _authSub ??= _db.auth.onAuthStateChange.listen((state) => _follow(state.session?.user.id));
+    _follow(_db.auth.currentUser?.id);
+  }
+
+  void _follow(String? uid) {
+    if (uid == _followed && (uid == null || _channel != null)) return;
+    _followed = uid;
+    final old = _channel;
+    _channel = null;
+    if (old != null) unawaited(_db.removeChannel(old));
+    if (uid == null) return;
+    var channel = _db.channel('guest-$uid');
+    for (final table in ['orders', 'wallet_entries', 'notifications']) {
+      channel = channel.onPostgresChanges(
+        event: PostgresChangeEvent.all,
+        schema: 'public',
+        table: table,
+        filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'user_id', value: uid),
+        callback: (_) => _changed.add(null),
+      );
+    }
+    _channel = channel..subscribe();
+  }
 }
 
 /// How often live reads refresh until Realtime arrives (step 18).
-// shortcut: polling every 20 s instead of Realtime, upgrade in step 18 (Realtime and push).
-const _refreshEvery = Duration(seconds: 20);
+// Realtime does the live work; this slow refresh only covers a dropped connection.
+const _refreshEvery = Duration(seconds: 60);
 
 class SupabaseCatalogRepository implements CatalogRepository {
   SupabaseCatalogRepository(this._db);
@@ -268,6 +300,81 @@ UserProfile profileFromRow(Map<String, dynamic> r) => UserProfile(
       (throw const ServerFailure('Your account type is not recognised. Please contact the oasis team.')),
 );
 
+class SupabaseNotificationRepository implements NotificationRepository {
+  SupabaseNotificationRepository(this._db, this._changed);
+  final SupabaseClient _db;
+  final StreamController<void> _changed;
+
+  @override
+  Stream<List<AppNotification>> watch() => _poll(() async {
+    final uid = _db.auth.currentUser?.id;
+    if (uid == null) return const <AppNotification>[];
+    final rows = await _db
+        .from('notifications')
+        .select('id, kind, title, body, data, read_at, created_at')
+        .eq('user_id', uid)
+        .order('created_at', ascending: false)
+        .limit(50);
+    return rows.map(notificationFromRow).toList();
+  }, nudge: _changed.stream);
+
+  @override
+  Future<void> markAllRead() => _guard(() async {
+    final uid = _db.auth.currentUser?.id;
+    if (uid == null) return;
+    await _db
+        .from('notifications')
+        .update({'read_at': DateTime.now().toUtc().toIso8601String()})
+        .eq('user_id', uid)
+        .isFilter('read_at', null);
+    _changed.add(null);
+  });
+
+  @override
+  Future<NotificationSettings> settings() => _guard(() async {
+    final row = await _db
+        .from('profiles')
+        .select('notify_orders, notify_rides, notify_offers')
+        .eq('id', _db.auth.currentUser!.id)
+        .single();
+    return settingsFromRow(row);
+  });
+
+  @override
+  Future<NotificationSettings> saveSettings(NotificationSettings s) => _guard(() async {
+    final row = await _db
+        .from('profiles')
+        .update({'notify_orders': s.orders, 'notify_rides': s.rides, 'notify_offers': s.offers})
+        .eq('id', _db.auth.currentUser!.id)
+        .select('notify_orders, notify_rides, notify_offers')
+        .single();
+    return settingsFromRow(row);
+  });
+
+  @override
+  Future<void> registerDevice({required String token, required String platform}) =>
+      _guard(() => _db.rpc<dynamic>('register_push_token', params: {'p_token': token, 'p_platform': platform}));
+
+  @override
+  Future<void> forgetDevice(String token) => _guard(() => _db.from('push_tokens').delete().eq('token', token));
+}
+
+AppNotification notificationFromRow(Map<String, dynamic> r) => AppNotification(
+  id: '${r['id']}',
+  kind: NotificationKind.values.asNameMap()[r['kind']] ?? NotificationKind.order,
+  title: r['title'] as String,
+  body: (r['body'] as String?) ?? '',
+  createdAt: DateTime.parse(r['created_at'] as String).toLocal(),
+  orderId: (r['data'] as Map?)?['order_id'] as String?,
+  read: r['read_at'] != null,
+);
+
+NotificationSettings settingsFromRow(Map<String, dynamic> r) => NotificationSettings(
+  orders: r['notify_orders'] as bool? ?? true,
+  rides: r['notify_rides'] as bool? ?? true,
+  offers: r['notify_offers'] as bool? ?? true,
+);
+
 /// What the app sends for an order: items and quantities only, never prices.
 List<Map<String, dynamic>> orderLinesJson(List<OrderLine> lines) => [
   for (final l in lines) {'item_id': l.itemId, 'quantity': l.quantity, 'minutes': ?l.minutes},
@@ -342,6 +449,8 @@ AppFailure appFailureFrom(Object error) {
         return SoldOutFailure((_details(error)?['name'] as String?) ?? 'This item');
       case 'NOT_FOUND':
         return ValidationFailure(error.hint ?? 'This item is no longer available.');
+      case 'INVALID_STATUS':
+        return ValidationFailure(error.hint ?? 'This order cannot move back.');
       case 'IDEMPOTENCY_CONFLICT':
         return const ValidationFailure('Something changed. Please check your order and try again.');
       case 'TEST_TOP_UPS_OFF':

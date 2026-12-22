@@ -85,3 +85,14 @@ flutter run -d chrome --dart-define=APP_ENV=live --dart-define=USE_STATIC_DATA=f
 1. Build: `cd apps/oasis_app && flutter build web --release --no-web-resources-cdn --dart-define=APP_ENV=live --dart-define=USE_STATIC_DATA=false --dart-define=SUPABASE_URL=https://yfqcponscwduapjpmilh.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=<publishable key>`
 2. Copy `build/web` (without `.map` and `.symbols` files) into the `vercel-web` branch, keeping its `vercel.json` and `README.md`; commit and push (with the owner's OK).
 3. Deploy to production from `vercel-web` (Vercel project `al-marmoom-oasis`, team Usama Work). Pushes to other branches are skipped by the project's ignore step.
+
+## Push notifications (feature 18)
+
+One-time live setup, already done on 22 Dec except the service account:
+1. Migration `20261222061000_notifications` enables pg_net.
+2. Deploy the function with JWT checks off: `supabase functions deploy send-push --no-verify-jwt` (also set in `config.jsonc`).
+3. Vault: `select vault.create_secret('https://<ref>.supabase.co/functions/v1/send-push', 'push_function_url');`
+4. Secret `FIREBASE_SERVICE_ACCOUNT`: the JSON key from Firebase (Project settings > Service accounts > Generate new private key), pasted by the owner in Edge Functions > Secrets. Never commit it.
+5. The app reads the public Firebase identifiers from `env/<env>.json` (`FIREBASE_*`); `apps/oasis_app/web/firebase-messaging-sw.js` carries the web ones.
+
+Check a send: `select status_code, content from net._http_response order by id desc limit 5;`

@@ -16,7 +16,9 @@ final staticBackendProvider = Provider<StaticBackend>((ref) {
 });
 
 /// The live backend, used when `USE_STATIC_DATA` is false. `main` initialises Supabase first.
-final supabaseBackendProvider = Provider<SupabaseBackend>((ref) => SupabaseBackend(Supabase.instance.client));
+final supabaseBackendProvider = Provider<SupabaseBackend>(
+  (ref) => SupabaseBackend(Supabase.instance.client)..startRealtime(),
+);
 
 bool _live(Ref ref) => !ref.watch(appConfigProvider).useStaticData;
 
@@ -32,6 +34,10 @@ final walletRepositoryProvider = Provider<WalletRepository>(
 final orderRepositoryProvider = Provider<OrderRepository>(
   (ref) => _live(ref) ? ref.watch(supabaseBackendProvider).orders : ref.watch(staticBackendProvider).orders,
 );
+final notificationRepositoryProvider = Provider<NotificationRepository>(
+  (ref) =>
+      _live(ref) ? ref.watch(supabaseBackendProvider).notifications : ref.watch(staticBackendProvider).notifications,
+);
 
 final menuProvider = FutureProvider<List<MenuItem>>((ref) => ref.watch(catalogRepositoryProvider).menu());
 final activitiesProvider = FutureProvider<List<Activity>>((ref) => ref.watch(catalogRepositoryProvider).activities());
@@ -44,7 +50,21 @@ final walletProvider = StreamProvider<WalletSummary>((ref) {
   ref.watch(sessionProvider.select((s) => s.profile?.id));
   return ref.watch(walletRepositoryProvider).watch();
 });
-final ordersProvider = StreamProvider<List<Order>>((ref) => ref.watch(orderRepositoryProvider).watch());
+final ordersProvider = StreamProvider<List<Order>>((ref) {
+  ref.watch(sessionProvider.select((s) => s.profile?.id));
+  return ref.watch(orderRepositoryProvider).watch();
+});
+
+/// The guest's notifications, newest first; restarts when the signed-in guest changes.
+final notificationsProvider = StreamProvider<List<AppNotification>>((ref) {
+  ref.watch(sessionProvider.select((s) => s.profile?.id));
+  return ref.watch(notificationRepositoryProvider).watch();
+});
+
+/// Unread notifications, for the bell badge.
+final unreadNotificationCountProvider = Provider<int>(
+  (ref) => (ref.watch(notificationsProvider).value ?? const []).where((n) => !n.read).length,
+);
 
 /// Wallet summary, or empty while loading, so headers never flash.
 final walletSummaryProvider = Provider<WalletSummary>((ref) => ref.watch(walletProvider).value ?? WalletSummary.empty);

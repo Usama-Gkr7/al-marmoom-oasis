@@ -8,6 +8,7 @@ import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
 import '../../../core/providers/providers.dart';
+import '../../../core/push/push_service.dart';
 import '../../../core/widgets/page.dart';
 import 'review_order_screen.dart';
 
@@ -22,6 +23,7 @@ class OrderPlacedScreen extends ConsumerStatefulWidget {
 
 class _OrderPlacedScreenState extends ConsumerState<OrderPlacedScreen> with SingleTickerProviderStateMixin {
   late final _burst = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..forward();
+  late bool _offerAlerts = ref.read(pushServiceProvider).canAsk;
 
   @override
   void initState() {
@@ -135,6 +137,10 @@ class _OrderPlacedScreenState extends ConsumerState<OrderPlacedScreen> with Sing
           ),
         ),
         for (final o in orders) ...[const SizedBox(height: 12), _Ticket(order: o)],
+        if (_offerAlerts) ...[
+          const SizedBox(height: 12),
+          _AlertOffer(onAccepted: () => setState(() => _offerAlerts = false)),
+        ],
         const SizedBox(height: 22),
         OasisButton(label: 'Track my order', onPressed: () => context.go('/orders')),
         const SizedBox(height: 10),
@@ -222,4 +228,56 @@ class _BurstPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BurstPainter old) => old.t != t;
+}
+
+/// "Tell me when it's ready": asks for notification permission from the guest's own tap.
+class _AlertOffer extends ConsumerStatefulWidget {
+  const _AlertOffer({required this.onAccepted});
+  final VoidCallback onAccepted;
+
+  @override
+  ConsumerState<_AlertOffer> createState() => _AlertOfferState();
+}
+
+class _AlertOfferState extends ConsumerState<_AlertOffer> {
+  bool _busy = false;
+
+  Future<void> _ask() async {
+    setState(() => _busy = true);
+    final on = await ref.read(pushServiceProvider).askOnce();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    widget.onAccepted();
+    showOasisToast(
+      context,
+      title: on ? "We'll tell you when it's ready" : 'Notifications are off',
+      message: on ? null : 'You can turn them on in your browser or phone settings.',
+      icon: on ? Icons.notifications_active_outlined : Icons.notifications_off_outlined,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => GoldTintCard(
+    padding: const EdgeInsets.all(14),
+    child: Row(
+      children: [
+        BrandIcon(Icons.notifications_active_outlined, color: OasisColors.goldTextOnTint),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text("Get an alert when it's ready", style: OasisText.title.copyWith(fontSize: 14)),
+              Text('No need to wait at the counter.', style: OasisText.caption.copyWith(fontSize: 12)),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        SizedBox(
+          width: 110,
+          child: OasisButton(label: 'Turn on', loading: _busy, onPressed: _ask, expand: false),
+        ),
+      ],
+    ),
+  );
 }

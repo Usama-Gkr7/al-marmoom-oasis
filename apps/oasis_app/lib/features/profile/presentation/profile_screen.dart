@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
+import '../../../core/providers/notification_settings.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/providers/session.dart';
 import '../../../core/widgets/catalog_image.dart';
@@ -20,9 +21,14 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  bool _orderAlerts = true;
-  bool _rideAlerts = true;
-  bool _offers = false;
+  Future<void> _setAlerts(NotificationSettings next) async {
+    try {
+      await ref.read(notificationSettingsProvider.notifier).change(next);
+    } on AppFailure catch (e) {
+      if (mounted) showOasisToast(context, title: 'Not saved', message: e.message, icon: Icons.error_outline_rounded);
+    }
+  }
+
   bool _allHistory = false;
 
   static const _rewards = [
@@ -59,6 +65,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget build(BuildContext context) {
     final profile = ref.watch(sessionProvider).profile;
     final wallet = ref.watch(walletSummaryProvider);
+    final alerts = ref.watch(notificationSettingsProvider).value ?? const NotificationSettings();
     final tier = LoyaltyRules.tierFor(wallet.points);
     final next = tier.next;
     final spent = wallet.ledger.where((e) => e.amountFils < 0).fold(0, (s, e) => s - e.amountFils);
@@ -92,7 +99,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             OasisIconButton(
               icon: Icons.notifications_none_rounded,
               semanticLabel: 'Notifications',
-              onPressed: () => context.go('/orders'),
+              badge: ref.watch(unreadNotificationCountProvider) > 0,
+              onPressed: () => context.push('/notifications'),
             ),
           ],
         ),
@@ -199,22 +207,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               icon: Icons.receipt_long_rounded,
               title: 'Order ready',
               subtitle: 'When the kitchen marks your food Ready',
-              value: _orderAlerts,
-              onChanged: (v) => setState(() => _orderAlerts = v),
+              value: alerts.orders,
+              onChanged: (v) => _setAlerts(alerts.copyWith(orders: v)),
             ),
             _Toggle(
               icon: Icons.explore_outlined,
               title: 'Ride alerts',
-              subtitle: 'When an animal is free for you',
-              value: _rideAlerts,
-              onChanged: (v) => setState(() => _rideAlerts = v),
+              subtitle: 'When your ride or henna ticket is ready',
+              value: alerts.rides,
+              onChanged: (v) => _setAlerts(alerts.copyWith(rides: v)),
             ),
             _Toggle(
               icon: Icons.card_giftcard_rounded,
               title: 'Offers & points',
               subtitle: 'Rewards news, now and then',
-              value: _offers,
-              onChanged: (v) => setState(() => _offers = v),
+              value: alerts.offers,
+              onChanged: (v) => _setAlerts(alerts.copyWith(offers: v)),
             ),
           ],
         ),

@@ -10,6 +10,7 @@ class AppConfig {
     required this.useStaticData,
     this.supabaseUrl = '',
     this.supabasePublishableKey = '',
+    this.firebase = const FirebaseConfig(),
   });
 
   /// Reads the values passed with `--dart-define-from-file`.
@@ -20,6 +21,15 @@ class AppConfig {
       useStaticData: const bool.fromEnvironment('USE_STATIC_DATA', defaultValue: true),
       supabaseUrl: const String.fromEnvironment('SUPABASE_URL'),
       supabasePublishableKey: const String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY'),
+      firebase: const FirebaseConfig(
+        projectId: String.fromEnvironment('FIREBASE_PROJECT_ID'),
+        senderId: String.fromEnvironment('FIREBASE_SENDER_ID'),
+        webApiKey: String.fromEnvironment('FIREBASE_WEB_API_KEY'),
+        webAppId: String.fromEnvironment('FIREBASE_WEB_APP_ID'),
+        webPushKey: String.fromEnvironment('FIREBASE_WEB_PUSH_KEY'),
+        androidApiKey: String.fromEnvironment('FIREBASE_ANDROID_API_KEY'),
+        androidAppId: String.fromEnvironment('FIREBASE_ANDROID_APP_ID'),
+      ),
     );
   }
 
@@ -31,4 +41,37 @@ class AppConfig {
 
   /// The project's publishable key: safe in the app, access is limited by Row Level Security.
   final String supabasePublishableKey;
+
+  /// Push notifications; empty in the static demo.
+  final FirebaseConfig firebase;
+}
+
+/// The Firebase project used for push. These are public identifiers, not secrets: the private
+/// service account that sends push lives only in Supabase secrets.
+class FirebaseConfig {
+  const FirebaseConfig({
+    this.projectId = '',
+    this.senderId = '',
+    this.webApiKey = '',
+    this.webAppId = '',
+    this.webPushKey = '',
+    this.androidApiKey = '',
+    this.androidAppId = '',
+  });
+
+  final String projectId;
+  final String senderId;
+  final String webApiKey;
+  final String webAppId;
+
+  /// The public key of the Web Push certificate (VAPID).
+  final String webPushKey;
+  final String androidApiKey;
+  final String androidAppId;
+
+  /// Whether push can be set up for the web build.
+  bool get web => projectId.isNotEmpty && webApiKey.isNotEmpty && webAppId.isNotEmpty && webPushKey.isNotEmpty;
+
+  /// Whether push can be set up for the Android build.
+  bool get android => projectId.isNotEmpty && androidApiKey.isNotEmpty && androidAppId.isNotEmpty;
 }

@@ -3,5 +3,12 @@
   "USE_STATIC_DATA": false,
   "SUPABASE_URL": "https://yfqcponscwduapjpmilh.supabase.co",
   "SUPABASE_PUBLISHABLE_KEY": "publishable key from the dashboard: Project Settings > API Keys",
-  "DEMO_SEED": false
+  "DEMO_SEED": false,
+  "FIREBASE_PROJECT_ID": "Firebase project id",
+  "FIREBASE_SENDER_ID": "Cloud Messaging sender id",
+  "FIREBASE_WEB_API_KEY": "web app apiKey (public)",
+  "FIREBASE_WEB_APP_ID": "web app appId",
+  "FIREBASE_WEB_PUSH_KEY": "Cloud Messaging > Web Push certificates > public key",
+  "FIREBASE_ANDROID_API_KEY": "google-services.json current_key (public)",
+  "FIREBASE_ANDROID_APP_ID": "google-services.json mobilesdk_app_id"
 }

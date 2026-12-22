@@ -1,4 +1,5 @@
 import '../models/catalog.dart';
+import '../models/notification.dart';
 import '../models/order.dart';
 import '../models/user.dart';
 import '../models/wallet.dart';
@@ -47,4 +48,19 @@ abstract interface class OrderRepository {
 
   /// Charges the wallet and places one order per type. Throws [InsufficientBalanceFailure].
   Future<List<Order>> placeOrder({required List<OrderLine> lines, required String idempotencyKey});
+}
+
+/// The guest's notifications, their switches and the devices that receive push.
+abstract interface class NotificationRepository {
+  /// Newest first.
+  Stream<List<AppNotification>> watch();
+  Future<void> markAllRead();
+  Future<NotificationSettings> settings();
+  Future<NotificationSettings> saveSettings(NotificationSettings settings);
+
+  /// Links this device's push token to the signed-in guest.
+  Future<void> registerDevice({required String token, required String platform});
+
+  /// Stops push to this device, for example on sign-out.
+  Future<void> forgetDevice(String token);
 }

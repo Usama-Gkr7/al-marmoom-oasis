@@ -68,8 +68,8 @@ class HomeScreen extends ConsumerWidget {
           OasisIconButton(
             icon: Icons.notifications_none_rounded,
             semanticLabel: 'Notifications',
-            badge: orders.isNotEmpty,
-            onPressed: () => context.go('/orders'),
+            badge: ref.watch(unreadNotificationCountProvider) > 0,
+            onPressed: () => context.push('/notifications'),
           ),
         ],
       ),

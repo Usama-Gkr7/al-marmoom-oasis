@@ -142,4 +142,36 @@ void main() {
       'Gone.',
     );
   });
+
+  test('a server notification becomes a notification, read or unread', () {
+    final n = notificationFromRow({
+      'id': 12,
+      'kind': 'ticket',
+      'title': 'Ticket R106 is ready',
+      'body': 'Please go to Stables.',
+      'data': {'order_id': 'b5c0', 'number': 'R106', 'status': 'ready'},
+      'read_at': null,
+      'created_at': '2026-12-22T08:00:00Z',
+    });
+    expect((n.id, n.kind, n.orderId, n.read), ('12', NotificationKind.ticket, 'b5c0', false));
+    expect(
+      notificationFromRow({
+        ...{
+          'id': 1,
+          'kind': 'wallet',
+          'title': 't',
+          'body': null,
+          'data': {},
+          'read_at': '2026-12-22T08:01:00Z',
+          'created_at': '2026-12-22T08:00:00Z',
+        },
+      }).read,
+      true,
+    );
+  });
+
+  test('notification switches default to on when a value is missing', () {
+    final s = settingsFromRow({'notify_orders': false, 'notify_rides': null});
+    expect((s.orders, s.rides, s.offers), (false, true, true));
+  });
 }

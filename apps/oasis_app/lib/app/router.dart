@@ -6,6 +6,7 @@ import 'package:oasis_core/oasis_core.dart';
 
 import '../core/providers/session.dart';
 import '../features/auth/presentation/role_screen.dart';
+import '../features/notifications/presentation/notifications_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/auth/presentation/sign_up_details_screen.dart';
 import '../features/auth/presentation/verify_code_screen.dart';
@@ -36,12 +37,16 @@ String? redirectFor(UserProfile? profile, String path) {
 }
 
 /// App routes. Signed-out guests can only reach the sign-in flow.
+/// Lets services outside the widget tree (push banners) show messages on top of any screen.
+final rootNavigatorKey = GlobalKey<NavigatorState>();
+
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier(0);
   ref.listen(sessionProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: const String.fromEnvironment('START_ROUTE', defaultValue: '/splash'),
     refreshListenable: refresh,
     redirect: (context, state) => redirectFor(ref.read(sessionProvider).profile, state.matchedLocation),
@@ -52,6 +57,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/verify', builder: (_, _) => const VerifyCodeScreen()),
       GoRoute(path: '/details', builder: (_, _) => const SignUpDetailsScreen()),
       GoRoute(path: '/role', builder: (_, _) => const RoleScreen()),
+      GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
       GoRoute(path: '/ready', builder: (_, _) => const WalletReadyScreen()),
       GoRoute(path: '/review', builder: (_, _) => const ReviewOrderScreen()),
       GoRoute(

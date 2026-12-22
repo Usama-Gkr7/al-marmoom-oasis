@@ -9,6 +9,7 @@ export 'src/domain/money.dart';
 export 'src/errors/app_failure.dart';
 export 'src/fixtures/catalog_fixtures.dart';
 export 'src/models/catalog.dart';
+export 'src/models/notification.dart';
 export 'src/models/order.dart';
 export 'src/models/user.dart';
 export 'src/models/wallet.dart';

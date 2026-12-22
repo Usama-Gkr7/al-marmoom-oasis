@@ -5,6 +5,7 @@ import '../domain/money.dart';
 import '../errors/app_failure.dart';
 import '../fixtures/catalog_fixtures.dart';
 import '../models/catalog.dart';
+import '../models/notification.dart';
 import '../models/order.dart';
 import '../models/user.dart';
 import '../models/wallet.dart';
@@ -23,6 +24,9 @@ class StaticBackend {
   final _wallet = StreamController<WalletSummary>.broadcast();
   final _orders = StreamController<List<Order>>.broadcast();
   final _soldOut = StreamController<Set<String>>.broadcast();
+  final _notes = StreamController<List<AppNotification>>.broadcast();
+  List<AppNotification> _noteList = [];
+  NotificationSettings _settings = const NotificationSettings();
   final _timers = <Timer>[];
   final _seenKeys = <String, Object>{};
 
@@ -36,6 +40,7 @@ class StaticBackend {
   late final AuthRepository auth = _StaticAuth(this);
   late final WalletRepository wallet = _StaticWallet(this);
   late final OrderRepository orders = _StaticOrders(this);
+  late final NotificationRepository notifications = _StaticNotifications(this);
 
   Future<void> _wait() => Future<void>.delayed(latency);
 
@@ -101,8 +106,47 @@ class StaticBackend {
     );
   }
 
-  void _update(String id, Order Function(Order) change) =>
-      _emitOrders([for (final o in _orderList) o.id == id ? change(o) : o]);
+  void _update(String id, Order Function(Order) change) {
+    final before = _orderList.where((o) => o.id == id).firstOrNull;
+    _emitOrders([for (final o in _orderList) o.id == id ? change(o) : o]);
+    final after = _orderList.where((o) => o.id == id).firstOrNull;
+    if (before != null && after != null && before.status != after.status) _notifyStatus(after);
+  }
+
+  /// The same messages the server writes when an order moves on.
+  void _notifyStatus(Order o) {
+    final (kind, title, body) = switch ((o.type, o.status)) {
+      (OrderType.food, OrderStatus.cooking) => (
+        NotificationKind.order,
+        "We're preparing ${o.number}",
+        "We'll tell you when it's ready.",
+      ),
+      (OrderType.food, OrderStatus.ready) => (
+        NotificationKind.order,
+        'Your order ${o.number} is ready',
+        'Collect it at the counter.',
+      ),
+      (OrderType.activity, OrderStatus.ready) => (
+        NotificationKind.ticket,
+        'Ticket ${o.number} is ready',
+        'Please go to ${o.station ?? 'the activity desk'}.',
+      ),
+      _ => (null, '', ''),
+    };
+    if (kind == null) return;
+    _noteList = [
+      AppNotification(
+        id: 'N${DateTime.now().microsecondsSinceEpoch}',
+        kind: kind,
+        title: title,
+        body: body,
+        createdAt: DateTime.now(),
+        orderId: o.id,
+      ),
+      ..._noteList,
+    ];
+    _notes.add(_noteList);
+  }
 
   /// Stops timers and closes streams.
   void dispose() {
@@ -112,6 +156,7 @@ class StaticBackend {
     _wallet.close();
     _orders.close();
     _soldOut.close();
+    _notes.close();
   }
 }
 
@@ -273,4 +318,33 @@ class _StaticOrders implements OrderRepository {
     _b._seenKeys[idempotencyKey] = made;
     return made;
   }
+}
+
+class _StaticNotifications implements NotificationRepository {
+  _StaticNotifications(this._b);
+  final StaticBackend _b;
+
+  @override
+  Stream<List<AppNotification>> watch() => _b._withCurrent(_b._noteList, _b._notes.stream);
+
+  @override
+  Future<void> markAllRead() async {
+    _b._noteList = [for (final n in _b._noteList) n.markRead()];
+    _b._notes.add(_b._noteList);
+  }
+
+  @override
+  Future<NotificationSettings> settings() async => _b._settings;
+
+  @override
+  Future<NotificationSettings> saveSettings(NotificationSettings settings) async {
+    await _b._wait();
+    return _b._settings = settings;
+  }
+
+  @override
+  Future<void> registerDevice({required String token, required String platform}) async {}
+
+  @override
+  Future<void> forgetDevice(String token) async {}
 }
