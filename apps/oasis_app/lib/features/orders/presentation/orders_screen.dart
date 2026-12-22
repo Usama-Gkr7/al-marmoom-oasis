@@ -7,6 +7,7 @@ import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
 import '../../../core/providers/providers.dart';
+import '../../../core/widgets/oasis_photo.dart';
 import '../../../core/widgets/page.dart';
 import '../../../core/widgets/points_strip.dart';
 
@@ -37,7 +38,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
         if (all.isNotEmpty) ...[
           const SizedBox(height: 14),
           PointsStrip(
-            title: Text('$earned pts earned'),
+            title: Text('$earned points earned'),
             subtitle: 'from ${all.length} order${all.length > 1 ? 's' : ''} · every order earns points',
             trailing: OasisLink(label: 'Rewards', onPressed: () => context.go('/profile')),
           ),
@@ -51,7 +52,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
           ErrorView(message: friendlyMessage(async.error!), onRetry: () => ref.invalidate(ordersProvider))
         else if (list.isEmpty)
           EmptyState(
-            scene: true,
+            picture: const OasisPhoto(OasisPhoto.dusk, alignment: Alignment(0, 0.1)),
             icon: Icons.receipt_long_outlined,
             title: _tab == 0 ? 'Nothing in progress' : 'No past orders yet',
             message: 'Paid orders and ride tickets show up here.',
@@ -83,71 +84,80 @@ class _FoodOrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final step = order.status.index;
-    return GlassCard(
-      borderColor: order.status == OrderStatus.ready ? OasisColors.goldMid : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text('#${order.number}', style: OasisText.h2.copyWith(fontSize: 20, fontWeight: FontWeight.w800)),
-              const Spacer(),
-              PointsBadge(points: order.points),
-              const SizedBox(width: 8),
-              if (order.status.isActive) const LiveBadge() else Text('Served', style: OasisText.caption),
-            ],
-          ),
-          Text(
-            '${_time(order.placedAt)} · ${Money.format(order.totalFils)}',
-            style: OasisText.caption.copyWith(fontSize: 12),
-          ),
-          const SizedBox(height: 16),
-          Semantics(
-            label: 'Status: ${order.status.label}',
-            child: ExcludeSemantics(
-              child: Row(
-                children: [
-                  for (final s in OrderStatus.values) ...[
-                    if (s.index > 0)
-                      Expanded(
-                        child: Container(
-                          height: 3,
-                          margin: const EdgeInsets.only(bottom: 22),
-                          decoration: BoxDecoration(
-                            gradient: s.index <= step ? OasisGradients.gold : null,
-                            color: s.index <= step ? null : OasisColors.line,
-                            borderRadius: BorderRadius.circular(2),
+    // The moment the food is ready: one sweep of light across the card and a soft tap.
+    return GlintOnChange<OrderStatus>(
+      value: order.status,
+      shouldGlint: (_, now) => now == OrderStatus.ready,
+      borderRadius: BorderRadius.circular(OasisRadius.card),
+      child: GlassCard(
+        borderColor: order.status == OrderStatus.ready ? OasisColors.goldMid : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text('#${order.number}', style: OasisText.heading.copyWith(fontSize: 26)),
+                const Spacer(),
+                PointsBadge(points: order.points),
+                const SizedBox(width: 8),
+                if (order.status.isActive) const LiveBadge() else Text('Served', style: OasisText.caption),
+              ],
+            ),
+            Text(
+              '${_time(order.placedAt)} · ${Money.format(order.totalFils)}',
+              style: OasisText.caption.copyWith(fontSize: 12),
+            ),
+            const SizedBox(height: 16),
+            Semantics(
+              label: 'Status: ${order.status.label}',
+              child: ExcludeSemantics(
+                child: Row(
+                  children: [
+                    for (final s in OrderStatus.values) ...[
+                      if (s.index > 0)
+                        Expanded(
+                          child: Container(
+                            height: 3,
+                            margin: const EdgeInsets.only(bottom: 22),
+                            decoration: BoxDecoration(
+                              gradient: s.index <= step ? OasisGradients.gold : null,
+                              color: s.index <= step ? null : OasisColors.line,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
                           ),
                         ),
+                      _StepDot(
+                        label: s.label,
+                        done: s.index < step || order.status == OrderStatus.served,
+                        now: s.index == step && order.status.isActive,
                       ),
-                    _StepDot(
-                      label: s.label,
-                      done: s.index < step || order.status == OrderStatus.served,
-                      now: s.index == step && order.status.isActive,
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(order.lines.map((l) => '${l.quantity}× ${l.name}').join(' · '), style: OasisText.caption),
+            if (order.status == OrderStatus.ready) ...[
+              const SizedBox(height: 12),
+              GoldTintCard(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    BrandIcon(Icons.notifications_active_outlined, color: OasisColors.goldTextOnTint),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Your order is ready. Collect it at the counter',
+                        style: OasisText.title.copyWith(fontSize: 14),
+                      ),
                     ),
                   ],
-                ],
+                ),
               ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(order.lines.map((l) => '${l.quantity}× ${l.name}').join(' · '), style: OasisText.caption),
-          if (order.status == OrderStatus.ready) ...[
-            const SizedBox(height: 12),
-            GoldTintCard(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                children: [
-                  BrandIcon(Icons.notifications_active_outlined, color: OasisColors.goldTextOnTint),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text('Ready! Collect it at the counter.', style: OasisText.title.copyWith(fontSize: 14)),
-                  ),
-                ],
-              ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

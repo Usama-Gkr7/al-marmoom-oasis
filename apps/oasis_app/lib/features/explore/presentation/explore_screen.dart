@@ -82,7 +82,7 @@ class ExploreScreen extends ConsumerWidget {
                   children: [
                     const OasisIcon(OasisIcons.star, size: 18, color: OasisColors.gold),
                     const SizedBox(width: 6),
-                    ShineText('$points pts', style: OasisText.number.copyWith(fontSize: 14)),
+                    ShineText('$points points', style: OasisText.number.copyWith(fontSize: 14)),
                   ],
                 ),
               ),

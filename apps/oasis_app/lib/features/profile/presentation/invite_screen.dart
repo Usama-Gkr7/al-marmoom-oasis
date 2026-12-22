@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
 import '../../../core/providers/session.dart';
-import '../../../core/widgets/catalog_image.dart';
+import '../../../core/widgets/oasis_photo.dart';
 import '../../../core/widgets/page.dart';
 
 import 'package:url_launcher/url_launcher.dart';
@@ -32,15 +32,16 @@ class InviteScreen extends ConsumerWidget {
       children: [
         GlassBox(
           style: const GlassStyle(shadows: [CssShadow(Color(0x99785014), dy: 20, blur: 40, spread: -20)]),
-          radius: 26,
+          radius: OasisRadius.hero,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(26),
+            borderRadius: BorderRadius.circular(OasisRadius.hero),
             child: Sheen(
               period: const Duration(milliseconds: 4500),
               opacity: 0.2,
               color: const Color(0xFFFFE2A0),
               child: Container(
                 height: 177,
+                width: double.infinity,
                 decoration: const BoxDecoration(
                   gradient: RadialGradient(
                     center: Alignment(0.7, -0.7),
@@ -51,12 +52,16 @@ class InviteScreen extends ConsumerWidget {
                 ),
                 child: Stack(
                   children: [
-                    const Positioned(
-                      right: 0,
-                      top: 0,
-                      bottom: 0,
-                      width: 168,
-                      child: KenBurns(child: CatalogImage(art: 'khayma_gold', preferArt: true)),
+                    const Positioned.fill(child: OasisPhoto(OasisPhoto.dusk, alignment: Alignment(0, 0.25))),
+                    const Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [Color(0xF0140D05), Color(0x99140D05), Color(0x00140D05)],
+                            stops: [0, 0.5, 0.9],
+                          ),
+                        ),
+                      ),
                     ),
                     Padding(
                       padding: const EdgeInsets.all(18),
@@ -78,11 +83,9 @@ class InviteScreen extends ConsumerWidget {
                               ),
                             ),
                             const SizedBox(height: 8),
-                            ShineText(
-                              'Give AED 20, get 200 points',
-                              colors: ShineText.champagne,
-                              period: const Duration(seconds: 5),
-                              style: OasisText.h2.copyWith(fontSize: 21, fontWeight: FontWeight.w800, height: 1.15),
+                            Text(
+                              'Give AED 20, receive 200 points',
+                              style: OasisText.heading.copyWith(fontSize: 22, color: const Color(0xFFF3D892)),
                             ),
                             const SizedBox(height: 6),
                             Text(

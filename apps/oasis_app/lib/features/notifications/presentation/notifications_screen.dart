@@ -7,6 +7,7 @@ import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
 import '../../../core/providers/providers.dart';
+import '../../../core/widgets/oasis_photo.dart';
 import '../../../core/widgets/page.dart';
 
 /// The bell: order, ticket and wallet messages, newest first. Opening it marks them read.
@@ -47,10 +48,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           ErrorView(message: friendlyMessage(async.error!), onRetry: () => ref.invalidate(notificationsProvider))
         else if (list.isEmpty)
           const EmptyState(
-            scene: true,
+            picture: OasisPhoto(OasisPhoto.dusk, alignment: Alignment(0, 0.1)),
             icon: Icons.notifications_none_rounded,
-            title: 'No notifications yet',
-            message: "We'll let you know when your food or ride is ready.",
+            title: 'Nothing new for now',
+            message: "We'll tell you here when your food or ride is ready",
           )
         else
           GlassGroup(children: [for (final n in list) _NotificationRow(note: n)]),

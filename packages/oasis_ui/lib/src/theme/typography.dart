@@ -35,15 +35,8 @@ abstract final class OasisText {
   /// The one big title on a screen, such as the guest's name on Home.
   static TextStyle get headingLarge => heading.copyWith(fontSize: 32, height: 1.05);
 
-  static TextStyle get h1 => TextStyle(
-    fontFamily: family,
-    package: _pkg,
-    fontSize: 28,
-    height: 31 / 28,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -0.7,
-    color: OasisColors.ink,
-  );
+  /// Screen titles (Explore, Order history): the engraved serif at its largest.
+  static TextStyle get h1 => headingLarge.copyWith(fontSize: 34);
   static TextStyle get h2 => TextStyle(
     fontFamily: family,
     package: _pkg,

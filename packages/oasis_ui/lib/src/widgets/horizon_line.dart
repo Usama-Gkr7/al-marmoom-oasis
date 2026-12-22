@@ -14,6 +14,7 @@ class HorizonLine extends StatelessWidget {
     this.colors = const [OasisColors.goldLight, OasisColors.goldMid, OasisColors.goldDeep],
     this.track,
     this.height = 12,
+    this.animate = true,
   });
 
   final double value;
@@ -25,6 +26,9 @@ class HorizonLine extends StatelessWidget {
   final Color? track;
   final double height;
 
+  /// Fill from empty when first shown. Turn off when the caller drives [value] itself.
+  final bool animate;
+
   @override
   Widget build(BuildContext context) {
     final end = value.clamp(0.0, 1.0);
@@ -33,8 +37,8 @@ class HorizonLine extends StatelessWidget {
       height: height,
       width: double.infinity,
       child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: still ? end : 0, end: end),
-        duration: OasisMotion.countUp * 1.4,
+        tween: Tween(begin: still || !animate ? end : 0, end: end),
+        duration: animate ? OasisMotion.countUp * 1.4 : Duration.zero,
         curve: OasisMotion.ease,
         builder: (context, v, _) => CustomPaint(painter: _HorizonPainter(v, colors, track ?? OasisColors.line)),
       ),

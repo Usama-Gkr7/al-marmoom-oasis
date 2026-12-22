@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui show Gradient;
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
@@ -268,6 +269,79 @@ class _SheenState extends State<Sheen> with SingleTickerProviderStateMixin, Ambi
                     );
                   },
                 ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A signature moment: one sweep of warm light across [child] and a soft tap on the phone,
+/// played when [value] changes and [shouldGlint] agrees (for example, money arrived or an
+/// order became ready). Nothing runs until then, so it costs no frames at rest.
+class GlintOnChange<T> extends StatefulWidget {
+  const GlintOnChange({
+    super.key,
+    required this.value,
+    required this.child,
+    this.shouldGlint,
+    this.borderRadius,
+    this.delay = Duration.zero,
+  });
+
+  final T value;
+  final Widget child;
+
+  /// Whether a change from the old to the new value deserves the moment; any change if null.
+  final bool Function(T old, T now)? shouldGlint;
+  final BorderRadius? borderRadius;
+
+  /// Wait before the sweep, so it lands after the screen has moved into view.
+  final Duration delay;
+
+  @override
+  State<GlintOnChange<T>> createState() => _GlintOnChangeState<T>();
+}
+
+class _GlintOnChangeState<T> extends State<GlintOnChange<T>> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
+
+  @override
+  void didUpdateWidget(GlintOnChange<T> old) {
+    super.didUpdateWidget(old);
+    if (old.value == widget.value || _still(context)) return;
+    if (!(widget.shouldGlint?.call(old.value, widget.value) ?? true)) return;
+    Future.delayed(widget.delay, () {
+      if (!mounted) return;
+      HapticFeedback.lightImpact();
+      _c.forward(from: 0);
+    });
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        widget.child,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: ClipRRect(
+              borderRadius: widget.borderRadius ?? BorderRadius.zero,
+              child: AnimatedBuilder(
+                animation: _c,
+                builder: (_, _) => _c.isAnimating
+                    ? CustomPaint(
+                        painter: _SheenPainter(Curves.easeInOut.transform(_c.value), 0.35, const Color(0xFFFFE2A0)),
+                      )
+                    : const SizedBox.shrink(),
               ),
             ),
           ),

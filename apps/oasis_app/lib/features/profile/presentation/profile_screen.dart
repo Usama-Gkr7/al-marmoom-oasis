@@ -12,6 +12,7 @@ import '../../../core/widgets/catalog_image.dart';
 import '../../../core/widgets/ledger_row.dart';
 import '../../../core/widgets/member_tier_card.dart';
 import '../../../core/widgets/page.dart';
+import '../../../core/widgets/share_oasis_card.dart';
 
 /// Profile: loyalty, rewards, wallet, history and settings.
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -126,45 +127,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: _Stat(label: 'Next reward', value: '$toReward pts'),
+              child: _Stat(label: 'Next reward', value: '$toReward points'),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: _Stat(
                 label: next == null ? 'Tier' : 'To ${next.label}',
-                value: next == null ? 'Top' : '${next.minPoints - wallet.points} pts',
+                value: next == null ? 'Top' : '${next.minPoints - wallet.points} points',
               ),
             ),
           ],
         ),
         const SizedBox(height: 12),
-        GoldTintCard(
-          onTap: () => context.push('/invite'),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(gradient: OasisGradients.black, borderRadius: BorderRadius.circular(14)),
-                child: const BrandIcon(Icons.card_giftcard_rounded, color: OasisColors.goldLight, size: 22),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Invite friends, get 200 pts', style: OasisText.title.copyWith(fontSize: 15)),
-                    Text(
-                      'They get AED 20 on their first top-up',
-                      style: OasisText.caption.copyWith(fontSize: 12, color: OasisColors.goldTextOnTint),
-                    ),
-                  ],
-                ),
-              ),
-              BrandIcon(Icons.chevron_right_rounded, color: OasisColors.goldTextOnTint),
-            ],
-          ),
-        ),
+        const ShareOasisCard(),
         const SectionHeader(
           title: 'Rewards',
           action: StatusPill(label: 'Redeem soon'),
@@ -332,7 +307,8 @@ class _RewardCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              CatalogImage(art: art),
+              // The photo of the same name when there is one, otherwise the illustration.
+              CatalogImage(art: art, photo: art),
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -351,7 +327,7 @@ class _RewardCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      ready ? 'Ready to redeem' : '${points - have} pts to go',
+                      ready ? 'Ready to redeem' : '${points - have} points to go',
                       style: OasisText.micro.copyWith(color: OasisColors.goldLight),
                     ),
                     const SizedBox(height: 2),
@@ -362,7 +338,7 @@ class _RewardCard extends StatelessWidget {
                       style: OasisText.title.copyWith(fontSize: 14, color: OasisColors.onInk),
                     ),
                     const SizedBox(height: 8),
-                    GoldProgressBar(value: have / points, height: 5),
+                    HorizonLine(value: have / points, track: const Color(0x40FFFFFF), height: 10),
                   ],
                 ),
               ),

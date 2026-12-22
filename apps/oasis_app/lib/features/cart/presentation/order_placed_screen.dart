@@ -121,7 +121,7 @@ class _OrderPlacedScreenState extends ConsumerState<OrderPlacedScreen> with Sing
                   const Spacer(),
                   CountUpText(
                     value: wallet.points,
-                    format: (v) => '$v pts',
+                    format: (v) => '$v points',
                     style: OasisText.number.copyWith(fontSize: 15),
                   ),
                 ],
@@ -130,7 +130,7 @@ class _OrderPlacedScreenState extends ConsumerState<OrderPlacedScreen> with Sing
               GoldProgressBar(value: LoyaltyRules.tierProgress(wallet.points)),
               const SizedBox(height: 8),
               Text(
-                '${next == null ? 'Top tier reached' : '${next.minPoints - wallet.points} pts to ${next.label} tier'} · wallet balance ${Money.format(wallet.balanceFils)}',
+                '${next == null ? 'Top tier reached' : '${next.minPoints - wallet.points} points to ${next.label} tier'} · wallet balance ${Money.format(wallet.balanceFils)}',
                 style: OasisText.caption.copyWith(fontSize: 12),
               ),
             ],

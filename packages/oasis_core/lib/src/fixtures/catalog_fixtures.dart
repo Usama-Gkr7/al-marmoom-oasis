@@ -209,7 +209,7 @@ abstract final class CatalogFixtures {
     Promo(
       tag: 'Most ordered today',
       title: 'Al Marmoom Lamb Burger',
-      subtitle: 'AED 79 · earns 79 pts',
+      subtitle: 'AED 79 · earns 79 points',
       cta: 'Order now',
       art: 'burger_gold',
       photo: 'burger',

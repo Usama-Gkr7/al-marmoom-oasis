@@ -276,7 +276,7 @@ class _PointsArt extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const BrandIcon(Icons.star_rounded, color: OasisColors.onInk, size: 44),
-            Text('+79 pts', style: OasisText.h2.copyWith(color: OasisColors.onGold)),
+            Text('+79 points', style: OasisText.h2.copyWith(color: OasisColors.onGold)),
           ],
         ),
       ),

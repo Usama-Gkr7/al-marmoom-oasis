@@ -21,7 +21,7 @@ class PointsBadge extends StatelessWidget {
         border: Border.all(color: OasisColors.gold.withValues(alpha: 0.25)),
       ),
       child: Text(
-        '$prefix$points pts',
+        '$prefix$points points',
         style: OasisText.micro.copyWith(fontSize: 12, color: OasisColors.goldTextOnTint),
       ),
     );

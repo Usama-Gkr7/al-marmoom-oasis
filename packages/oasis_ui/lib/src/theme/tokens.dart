@@ -103,7 +103,7 @@ abstract final class OasisGradients {
     end: Alignment.bottomRight,
     colors: OasisColors.isDark
         ? const [Color(0xFF2E2718), Color(0xFF362D1C)]
-        : const [Color(0xFFFFF2CF), Color(0xFFFFE0A6)],
+        : const [Color(0xFFFFFDF8), Color(0xFFF8F1E3)],
   );
 }
 

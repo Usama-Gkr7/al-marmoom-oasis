@@ -16,6 +16,7 @@ import '../../../core/widgets/member_tier_card.dart';
 import '../../../core/widgets/catalog_image.dart';
 import '../../../core/widgets/catalog_widgets.dart';
 import '../../../core/widgets/page.dart';
+import '../../../core/widgets/share_oasis_card.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -87,35 +88,7 @@ class HomeScreen extends ConsumerWidget {
       const SizedBox(height: 14),
       _JourneyCard(points: wallet.points, tier: tier, onTap: () => context.go('/profile')),
       const SizedBox(height: 12),
-      GlassCard(
-        onTap: () => context.push('/invite'),
-        semanticLabel: 'Invite friends',
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(gradient: OasisGradients.black, borderRadius: BorderRadius.circular(14)),
-              child: const BrandIcon(Icons.card_giftcard_rounded, color: OasisColors.goldLight, size: 22),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Share the oasis', style: OasisText.title.copyWith(fontSize: 15)),
-                  Text(
-                    '200 points for you, AED 20 for each friend who joins',
-                    style: OasisText.caption.copyWith(fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
-            BrandIcon(Icons.chevron_right_rounded, color: OasisColors.muted),
-          ],
-        ),
-      ),
+      const ShareOasisCard(),
       if (wallet.balanceFils < Money.aed(50)) ...[
         const SizedBox(height: 16),
         GlassBox(
@@ -261,7 +234,7 @@ class _PopularGrid extends ConsumerWidget {
                       );
                       showOasisToast(
                         context,
-                        title: 'Added · +${LoyaltyRules.pointsFor(item.priceFils)} pts when you order',
+                        title: 'Added · +${LoyaltyRules.pointsFor(item.priceFils)} points when you order',
                         message: item.name,
                         icon: Icons.add_rounded,
                       );

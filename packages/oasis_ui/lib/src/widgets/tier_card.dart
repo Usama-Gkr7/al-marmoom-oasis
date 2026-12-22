@@ -141,6 +141,37 @@ class _TierCardState extends State<TierCard> with SingleTickerProviderStateMixin
         ),
       ),
     );
+    // Money arriving: one sweep of light after the balance goes up (it counts up meanwhile).
+    final lit = GlintOnChange<int>(
+      value: widget.walletAed,
+      shouldGlint: (old, now) => now > old,
+      borderRadius: r,
+      delay: const Duration(milliseconds: 400),
+      // A new tier turns the card over once to show its new metal; the old face turns away first.
+      child: AnimatedSwitcher(
+        duration: still ? Duration.zero : const Duration(milliseconds: 1100),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, a) => AnimatedBuilder(
+          animation: a,
+          child: child,
+          builder: (context, child) {
+            final angle = (1 - a.value) * math.pi;
+            return Opacity(
+              opacity: angle < math.pi / 2 ? 1 : 0,
+              child: Transform(
+                alignment: Alignment.center,
+                transform: Matrix4.identity()
+                  ..setEntry(3, 2, 0.0012)
+                  ..rotateY(angle),
+                child: child,
+              ),
+            );
+          },
+        ),
+        child: KeyedSubtree(key: ValueKey(widget.finish), child: face),
+      ),
+    );
 
     // The card itself: its edge peeks out below the face, and two shadows lift it.
     final card = Padding(
@@ -162,7 +193,7 @@ class _TierCardState extends State<TierCard> with SingleTickerProviderStateMixin
               ),
             ),
           ),
-          face,
+          lit,
         ],
       ),
     );

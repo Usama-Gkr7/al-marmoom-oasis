@@ -289,18 +289,11 @@ class _Slide extends StatelessWidget {
                   _Rise(
                     active: active,
                     index: 1,
-                    child: ShineText(
+                    child: Text(
                       promo.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      colors: ShineText.champagne,
-                      period: const Duration(seconds: 5),
-                      style: OasisText.h2.copyWith(
-                        fontSize: 19,
-                        height: 1.18,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.19,
-                      ),
+                      style: OasisText.heading.copyWith(fontSize: 24, height: 1.05, color: const Color(0xFFF3D892)),
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -327,25 +320,16 @@ class _Slide extends StatelessWidget {
                       semanticLabel: '${promo.cta}: ${promo.title}',
                       scale: 0.95,
                       child: GlassBox(
-                        style: const GlassStyle(
-                          fill: CssLinear(135, [Color(0xFFFBE7B0), Color(0xFFE2B05A), Color(0xFFB9832C)], [0, 0.55, 1]),
-                          shadows: [CssShadow(Color(0xCCE2B05A), dy: 6, blur: 16, spread: -6)],
-                        ),
-                        radius: 12,
+                        style: GlassStyle.gold,
+                        radius: OasisRadius.small,
                         height: 36,
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
-                              promo.cta,
-                              style: OasisText.label.copyWith(
-                                color: const Color(0xFF2A1A05),
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
+                            Text(promo.cta, style: OasisText.label.copyWith(color: OasisColors.goldLight)),
                             const SizedBox(width: 4),
-                            const OasisIcon(OasisIcons.chevronRight, size: 16, color: Color(0xFF2A1A05)),
+                            const OasisIcon(OasisIcons.chevronRight, size: 16, color: OasisColors.goldLight),
                           ],
                         ),
                       ),

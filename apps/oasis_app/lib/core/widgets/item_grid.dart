@@ -51,7 +51,7 @@ class ItemGrid extends ConsumerWidget {
                 );
                 showOasisToast(
                   context,
-                  title: 'Added · +${LoyaltyRules.pointsFor(item.priceFils)} pts when you order',
+                  title: 'Added · +${LoyaltyRules.pointsFor(item.priceFils)} points when you order',
                   message: item.name,
                   icon: Icons.add_rounded,
                 );

@@ -5,6 +5,7 @@ import 'package:oasis_ui/oasis_ui.dart';
 
 import '../../../core/providers/providers.dart';
 import '../../../core/providers/session.dart';
+import '../../../core/widgets/oasis_photo.dart';
 import '../../../core/widgets/page.dart';
 
 /// One screen for sign in and sign up: email, then a one-time code.
@@ -46,11 +47,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     return OasisPage(
       bottomPadding: 32,
       children: [
-        const Padding(
-          padding: EdgeInsets.only(top: 8, bottom: 28),
-          child: Align(alignment: Alignment.centerLeft, child: OasisHeaderLogo()),
-        ),
-        Semantics(header: true, child: Text('Sign in or sign up', style: OasisText.h1)),
+        const _WelcomeHero(),
+        const SizedBox(height: 28),
+        Semantics(header: true, child: Text('Sign in or sign up', style: OasisText.headingLarge)),
         const SizedBox(height: 8),
         Text(
           'Enter your email and we’ll send you a one-time code. No password needed, and new accounts are created automatically.',
@@ -94,6 +93,63 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           style: OasisText.caption.copyWith(fontSize: 12),
         ),
       ],
+    );
+  }
+}
+
+/// The oasis at dusk with the logo and a royal welcome, above the sign-in form.
+class _WelcomeHero extends StatelessWidget {
+  const _WelcomeHero();
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(OasisRadius.hero),
+      child: SizedBox(
+        height: 260,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            const OasisPhoto(OasisPhoto.dusk, alignment: Alignment(0, 0.15)),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x990B0A09), Color(0x000B0A09), Color(0xCC0B0A09)],
+                  stops: [0, 0.4, 1],
+                ),
+              ),
+            ),
+            const Positioned(
+              left: 20,
+              top: 18,
+              child: Row(
+                children: [OasisLogoMark(size: 32, onDark: true), SizedBox(width: 10), OasisArabicName(size: 18)],
+              ),
+            ),
+            Positioned(
+              left: 20,
+              right: 20,
+              bottom: 18,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Welcome to the oasis',
+                    style: OasisText.headingLarge.copyWith(color: OasisColors.onInk, fontSize: 30),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Dining, rides and rewards at Al Marmoom, Al Qudra',
+                    style: OasisText.caption.copyWith(color: OasisColors.onInkMuted),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

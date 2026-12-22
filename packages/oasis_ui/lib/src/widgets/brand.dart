@@ -40,10 +40,13 @@ class OasisArabicName extends StatelessWidget {
 
 /// Full lockup: mark, Arabic name and AL MARMOOM OASIS.
 class OasisLockup extends StatelessWidget {
-  const OasisLockup({super.key, this.markSize = 96, this.tagline});
+  const OasisLockup({super.key, this.markSize = 96, this.tagline, this.onDark = false});
 
   final double markSize;
   final String? tagline;
+
+  /// Light mark and ivory lettering, for black or photo backgrounds.
+  final bool onDark;
 
   @override
   Widget build(BuildContext context) {
@@ -53,31 +56,26 @@ class OasisLockup extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            OasisLogoMark(size: markSize),
+            OasisLogoMark(size: markSize, onDark: onDark),
             const SizedBox(height: 10),
             OasisArabicName(size: markSize * 0.4),
             const SizedBox(height: 4),
             Text(
               'AL MARMOOM OASIS',
-              style: OasisText.label.copyWith(fontWeight: FontWeight.w800, letterSpacing: 4, fontSize: 14),
+              style: OasisText.label.copyWith(
+                fontWeight: FontWeight.w600,
+                letterSpacing: 4,
+                fontSize: 14,
+                color: onDark ? OasisColors.onInk : null,
+              ),
             ),
-            if (tagline != null) ...[const SizedBox(height: 6), Text(tagline!, style: OasisText.caption)],
+            if (tagline != null) ...[
+              const SizedBox(height: 6),
+              Text(tagline!, style: OasisText.caption.copyWith(color: onDark ? OasisColors.onInkMuted : null)),
+            ],
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Mark and Arabic name side by side, for headers.
-class OasisHeaderLogo extends StatelessWidget {
-  const OasisHeaderLogo({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [OasisLogoMark(size: 36), SizedBox(width: 10), OasisArabicName(size: 20)],
     );
   }
 }

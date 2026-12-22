@@ -3,22 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Celebrates over the whole screen (coins and confetti from [origin]) and keeps playing while
-/// the app moves to the next screen, e.g. after a successful top-up.
-void showCelebration(BuildContext context, {Alignment origin = const Alignment(0, -0.35)}) {
-  final overlay = Overlay.maybeOf(context, rootOverlay: true);
-  if (overlay == null) return;
-  late OverlayEntry entry;
-  entry = OverlayEntry(
-    builder: (_) => Positioned.fill(
-      child: IgnorePointer(
-        child: Celebration(origin: origin, pieces: 60, onDone: () => entry.remove(), child: const SizedBox.expand()),
-      ),
-    ),
-  );
-  overlay.insert(entry);
-}
-
 /// One-shot celebration over [child]: gold coins and confetti burst from [origin] (a point in
 /// the child's box, as an alignment), arc up and fall with gravity, spinning, then fade.
 /// Plays when the widget first appears and again whenever [trigger] changes.

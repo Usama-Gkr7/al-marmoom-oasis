@@ -322,7 +322,7 @@ class _ItemSheetState extends ConsumerState<_ItemSheet> {
             showOasisToast(
               context,
               title: 'Added to your order',
-              message: '${item.name} · +${LoyaltyRules.pointsFor(total)} pts when you order',
+              message: '${item.name} · +${LoyaltyRules.pointsFor(total)} points when you order',
               icon: Icons.add_rounded,
             );
           },
@@ -417,7 +417,7 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
             showOasisToast(
               context,
               title: 'Added to your order',
-              message: '${a.name} · +${LoyaltyRules.pointsFor(total)} pts when you order',
+              message: '${a.name} · +${LoyaltyRules.pointsFor(total)} points when you order',
               icon: Icons.add_rounded,
             );
           },

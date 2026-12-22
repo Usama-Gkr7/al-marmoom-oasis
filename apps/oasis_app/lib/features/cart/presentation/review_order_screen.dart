@@ -7,6 +7,7 @@ import 'package:oasis_ui/oasis_ui.dart';
 import '../../../core/providers/cart.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/widgets/catalog_image.dart';
+import '../../../core/widgets/oasis_photo.dart';
 import '../../../core/widgets/page.dart';
 import '../../../core/widgets/points_strip.dart';
 
@@ -57,7 +58,7 @@ class _ReviewOrderScreenState extends ConsumerState<ReviewOrderScreen> {
         showBack: true,
         children: [
           EmptyState(
-            scene: true,
+            picture: const OasisPhoto(OasisPhoto.dusk, alignment: Alignment(0, 0.1)),
             icon: Icons.shopping_bag_outlined,
             title: 'Your order is empty',
             message: 'Pick dishes or rides to get started.',
@@ -107,7 +108,7 @@ class _ReviewOrderScreenState extends ConsumerState<ReviewOrderScreen> {
         PointsStrip(
           title: Text('+${cart.points} loyalty points'),
           subtitle: 'added the moment this order is placed',
-          trailing: ShineText('${wallet.points + cart.points} pts', style: OasisText.number.copyWith(fontSize: 12)),
+          trailing: ShineText('${wallet.points + cart.points} points', style: OasisText.number.copyWith(fontSize: 12)),
         ),
         if (short) ...[
           const SizedBox(height: 12),
