@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
@@ -39,7 +40,20 @@ class _EndShiftScreenState extends ConsumerState<EndShiftScreen> {
   @override
   Widget build(BuildContext context) {
     final done = _done;
-    if (done != null) return _Submitted(shift: done, onNext: () => ref.invalidate(currentShiftProvider));
+    if (done != null) {
+      return _Submitted(
+        shift: done,
+        onNext: () {
+          // Back to a clean Shift tab for the next shift, and Home offers to start one.
+          setState(() {
+            _done = null;
+            _counts.clear();
+          });
+          ref.invalidate(currentShiftProvider);
+          context.go('/staff');
+        },
+      );
+    }
     final shift = ref.watch(currentShiftProvider);
     return shift.when(
       loading: () => const Scaffold(body: LoadingView()),
@@ -160,10 +174,12 @@ class _Submitted extends StatelessWidget {
   Widget build(BuildContext context) => OasisPage(
     children: [
       const SizedBox(height: OasisSpace.xxl),
-      const EmptyState(
+      EmptyState(
         icon: Icons.verified_outlined,
         title: 'Shift sent for sign-off',
-        message: 'An admin reviews the count in the admin panel.',
+        message:
+            '${shift.station.label} · ${clockTime(shift.startedAt)}–${clockTime(shift.endedAt ?? DateTime.now())}. '
+            'An admin reviews the count in the admin panel.',
       ),
       _Totals(expected: shift.expectedFils, counted: shift.countedFils ?? 0),
       const SizedBox(height: OasisSpace.xl),

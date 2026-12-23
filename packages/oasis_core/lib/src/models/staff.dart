@@ -26,6 +26,8 @@ class Shift {
     this.cashTopUpCount = 0,
     this.cashOrdersFils = 0,
     this.cashOrderCount = 0,
+    this.walletOrdersFils = 0,
+    this.orderCount = 0,
     this.endedAt,
     this.countedFils,
   });
@@ -40,6 +42,12 @@ class Shift {
   final int cashTopUpCount;
   final int cashOrdersFils;
   final int cashOrderCount;
+
+  /// Counter orders taken in this shift and paid from guests' wallets (no cash in the drawer).
+  final int walletOrdersFils;
+
+  /// Every counter order taken in this shift, cash and wallet.
+  final int orderCount;
 
   /// Opening float + cash top-ups + cash orders, worked out by the server.
   final int expectedFils;
@@ -78,6 +86,7 @@ class CashTopUpRecord {
     required this.amountFils,
     required this.guestName,
     this.guestEmail,
+    this.shiftId,
   });
 
   final String id;
@@ -85,15 +94,39 @@ class CashTopUpRecord {
   final int amountFils;
   final String guestName;
   final String? guestEmail;
+  final String? shiftId;
 }
 
-/// What one staff member took on one day: cash top-ups and counter orders, newest first.
+/// A counter order in the history, with the guest's email and the shift it was taken in.
+typedef CounterOrderRecord = ({Order order, String? guestEmail, String? shiftId});
+
+/// What one staff member took on one day: their shifts in order, and cash top-ups and counter
+/// orders newest first. [forShift] narrows it to one shift.
 class StaffHistory {
-  const StaffHistory({required this.day, required this.topUps, required this.orders});
+  const StaffHistory({required this.day, required this.topUps, required this.orders, this.shifts = const []});
 
   final DateTime day;
+  final List<Shift> shifts;
   final List<CashTopUpRecord> topUps;
-  final List<({Order order, String? guestEmail})> orders;
+  final List<CounterOrderRecord> orders;
+
+  StaffHistory forShift(String? shiftId) => shiftId == null
+      ? this
+      : StaffHistory(
+          day: day,
+          shifts: [
+            for (final s in shifts)
+              if (s.id == shiftId) s,
+          ],
+          topUps: [
+            for (final t in topUps)
+              if (t.shiftId == shiftId) t,
+          ],
+          orders: [
+            for (final o in orders)
+              if (o.shiftId == shiftId) o,
+          ],
+        );
 
   int get topUpsFils => topUps.fold(0, (s, t) => s + t.amountFils);
   int get cashOrdersFils => orders.where((o) => o.order.paidInCash).fold(0, (s, o) => s + o.order.totalFils);

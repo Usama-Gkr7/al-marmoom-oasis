@@ -1,7 +1,7 @@
 -- Staff app: shifts, cash top-ups, My QR codes and orders taken by staff, all through server functions.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(56);
+select plan(60);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'sara@example.com'),
@@ -114,6 +114,10 @@ select is((select r -> 'top_ups' -> 0 ->> 'guest_email' from h), 'sara@example.c
 select is((select jsonb_array_length(r -> 'orders') from h), 2, 'history lists the wallet order and the cash order');
 select is((select jsonb_array_length(public.staff_history((now() at time zone 'Asia/Dubai')::date - 1) -> 'orders')), 0,
   'yesterday is empty');
+select is((select jsonb_array_length(r -> 'shifts') from h), 1, 'history lists the day''s shift');
+select is((select r -> 'shifts' -> 0 ->> 'order_count' from h), '2', 'the shift counts its counter orders');
+select is((select r -> 'orders' -> 0 ->> 'shift_id' from h), (select r ->> 'id' from s1), 'each order names its shift');
+select is((select r -> 'top_ups' -> 0 ->> 'shift_id' from h), (select r ->> 'id' from s1), 'each top-up names its shift');
 select throws_ok($$ select public.staff_history(null) $$, 'PT400', 'VALIDATION_FAILED', 'a day is needed');
 
 select throws_ok($$ select count(*) from generate_series(1, 40) n, lateral public.staff_find_guest('sar' || left(n::text, 0)) $$,

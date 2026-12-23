@@ -376,6 +376,7 @@ class SupabaseStaffRepository implements StaffRepository {
     final r = (await _call('staff_history', {'p_day': d}))!;
     return StaffHistory(
       day: day,
+      shifts: [for (final s in r['shifts'] as List<dynamic>? ?? const []) shiftFromJson(s as Map<String, dynamic>)],
       topUps: [
         for (final t in r['top_ups'] as List<dynamic>)
           CashTopUpRecord(
@@ -384,11 +385,16 @@ class SupabaseStaffRepository implements StaffRepository {
             amountFils: (t['amount_fils'] as num).toInt(),
             guestName: (t['guest_name'] as String?) ?? 'Guest',
             guestEmail: t['guest_email'] as String?,
+            shiftId: t['shift_id'] as String?,
           ),
       ],
       orders: [
         for (final o in r['orders'] as List<dynamic>)
-          (order: orderFromRow(o as Map<String, dynamic>), guestEmail: o['guest_email'] as String?),
+          (
+            order: orderFromRow(o as Map<String, dynamic>),
+            guestEmail: o['guest_email'] as String?,
+            shiftId: o['shift_id'] as String?,
+          ),
       ],
     );
   });
@@ -413,6 +419,8 @@ Shift shiftFromJson(Map<String, dynamic> r) => Shift(
   cashTopUpCount: (r['cash_top_up_count'] as num?)?.toInt() ?? 0,
   cashOrdersFils: (r['cash_orders_fils'] as num?)?.toInt() ?? 0,
   cashOrderCount: (r['cash_order_count'] as num?)?.toInt() ?? 0,
+  walletOrdersFils: (r['wallet_orders_fils'] as num?)?.toInt() ?? 0,
+  orderCount: (r['order_count'] as num?)?.toInt() ?? 0,
   expectedFils: (r['expected_fils'] as num).toInt(),
   countedFils: (r['counted_fils'] as num?)?.toInt(),
 );

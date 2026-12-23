@@ -25,15 +25,20 @@ class StaffHistoryScreen extends ConsumerStatefulWidget {
 class _StaffHistoryScreenState extends ConsumerState<StaffHistoryScreen> {
   late DateTime _day = DateUtils.dateOnly(DateTime.now());
   late int _tab = widget.ordersFirst ? 1 : 0;
+  String? _shiftId;
 
   bool get _today => DateUtils.isSameDay(_day, DateTime.now());
 
-  void _move(int days) => setState(() => _day = DateUtils.addDaysToDate(_day, days));
+  void _move(int days) => setState(() {
+    _day = DateUtils.addDaysToDate(_day, days);
+    _shiftId = null;
+  });
 
   @override
   Widget build(BuildContext context) {
     final history = ref.watch(staffHistoryProvider(_day));
-    final h = history.value;
+    final all = history.value;
+    final h = all?.forShift(_shiftId);
     return OasisPage(
       title: 'My history',
       showBack: true,
@@ -51,7 +56,28 @@ class _StaffHistoryScreenState extends ConsumerState<StaffHistoryScreen> {
           ],
         ),
         const SizedBox(height: OasisSpace.md),
-        if (h != null) _Totals(history: h),
+        if (all != null && all.shifts.isNotEmpty) ...[
+          Text(all.shifts.length == 1 ? 'Your shift' : 'Your ${all.shifts.length} shifts', style: OasisText.label),
+          const SizedBox(height: OasisSpace.sm),
+          for (final s in all.shifts)
+            Padding(
+              padding: const EdgeInsets.only(bottom: OasisSpace.sm),
+              child: _ShiftCard(
+                shift: s,
+                selected: s.id == _shiftId,
+                onTap: () => setState(() => _shiftId = s.id == _shiftId ? null : s.id),
+              ),
+            ),
+          if (all.shifts.length > 1)
+            Text(
+              _shiftId == null
+                  ? 'Tap a shift to see only its top-ups and orders'
+                  : 'Tap the shift again to see the whole day',
+              style: OasisText.caption,
+            ),
+          const SizedBox(height: OasisSpace.md),
+        ],
+        if (h != null) _Totals(history: h, label: _shiftId == null ? 'Cash you took today' : 'Cash in this shift'),
         const SizedBox(height: OasisSpace.md),
         SegmentedTabs(
           labels: ['Cash top-ups · ${h?.topUps.length ?? 0}', 'Counter orders · ${h?.orders.length ?? 0}'],
@@ -93,9 +119,66 @@ class _StaffHistoryScreenState extends ConsumerState<StaffHistoryScreen> {
   }
 }
 
+/// One shift: where, when, its status, and the money it took, so two shifts in a day read apart.
+class _ShiftCard extends StatelessWidget {
+  const _ShiftCard({required this.shift, required this.selected, required this.onTap});
+  final Shift shift;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final diff = shift.differenceFils;
+    final status = switch (shift.status) {
+      ShiftStatus.open => ('On shift now', StatusTone.warning),
+      ShiftStatus.submitted => ('Sent for sign-off', StatusTone.neutral),
+      ShiftStatus.approved => ('Signed off', StatusTone.success),
+    };
+    return Semantics(
+      selected: selected,
+      child: GlassCard(
+        onTap: onTap,
+        semanticLabel: '${shift.station.label} shift',
+        borderColor: selected ? OasisColors.gold : null,
+        padding: const EdgeInsets.all(OasisSpace.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text(shift.station.label, style: OasisText.title.copyWith(fontSize: 16))),
+                StatusPill(label: status.$1, tone: status.$2),
+              ],
+            ),
+            Text(
+              '${clockTime(shift.startedAt)} – ${shift.endedAt == null ? 'now' : clockTime(shift.endedAt!)}'
+              ' · ${shift.orderCount} counter ${shift.orderCount == 1 ? 'order' : 'orders'}',
+              style: OasisText.caption,
+            ),
+            const SizedBox(height: OasisSpace.sm),
+            Text(
+              'Top-ups ${Money.format(shift.cashTopUpsFils)} · Cash orders ${Money.format(shift.cashOrdersFils)}'
+              ' · Wallet orders ${Money.format(shift.walletOrdersFils)}',
+              style: OasisText.caption.copyWith(color: OasisColors.ink),
+            ),
+            Text(
+              diff == null
+                  ? 'Expected in drawer ${Money.format(shift.expectedFils)}'
+                  : 'Expected ${Money.format(shift.expectedFils)} · Counted ${Money.format(shift.countedFils!)}'
+                        ' · ${diff == 0 ? 'Exact' : '${diff < 0 ? 'Short' : 'Over'} ${Money.format(diff.abs())}'}',
+              style: OasisText.caption.copyWith(color: diff != null && diff < 0 ? OasisColors.danger : null),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _Totals extends StatelessWidget {
-  const _Totals({required this.history});
+  const _Totals({required this.history, required this.label});
   final StaffHistory history;
+  final String label;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -108,7 +191,7 @@ class _Totals extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Cash you took', style: OasisText.caption.copyWith(color: OasisColors.onInkMuted)),
+        Text(label, style: OasisText.caption.copyWith(color: OasisColors.onInkMuted)),
         Text(
           Money.format(history.topUpsFils + history.cashOrdersFils),
           style: OasisText.display.copyWith(color: OasisColors.onInk, fontSize: 30),

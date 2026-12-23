@@ -52,6 +52,20 @@ void main() {
     await _settle(t);
     expect(find.text('Order #A211 handed over'), findsOneWidget);
 
+    // End the shift; Done goes back to Home, ready for the next shift.
+    c.read(routerProvider).go('/staff/shift');
+    await _settle(t);
+    await t.scrollUntilVisible(find.text('Send to the admin to sign off'), 300, scrollable: find.byType(Scrollable).last);
+    await _settle(t, 400);
+    await t.tap(find.text('Send to the admin to sign off'));
+    await _settle(t);
+    expect(find.text('Shift sent for sign-off'), findsOneWidget);
+    await t.scrollUntilVisible(find.text('Done'), 300, scrollable: find.byType(Scrollable).last);
+    await _settle(t, 400);
+    await t.tap(find.text('Done'));
+    await _settle(t);
+    expect(find.text('Where are you working?'), findsOneWidget);
+
     backend.changeRole(UserType.guest);
     await _settle(t);
     expect(find.text('Scan guest QR'), findsNothing);
@@ -85,5 +99,16 @@ void main() {
     final done = await staff.endShift(counts: {50000: 1, 20000: 1, 2000: 1});
     expect(done.expectedFils, 50000 + 20000 + 2400);
     expect(done.differenceFils, -400);
+
+    // A second shift the same day at another station is kept apart from the first.
+    await staff.startShift(station: Station.stables, openingFils: 0);
+    await staff.cashTopUp(guestId: 'demo-khalid', amountFils: 5000, idempotencyKey: 'k4');
+    final day = await staff.history(DateTime.now());
+    expect(day.shifts.map((s) => s.station), [Station.cafe, Station.stables]);
+    expect(day.topUpsFils, 25000);
+    final second = day.forShift(day.shifts.last.id);
+    expect(second.topUpsFils, 5000);
+    expect(second.orders, isEmpty);
+    expect(day.forShift(day.shifts.first.id).cashOrdersFils, 2400);
   });
 }

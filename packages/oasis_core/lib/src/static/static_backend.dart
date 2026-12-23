@@ -390,7 +390,7 @@ class _StaticStaff implements StaffRepository {
   final StaticBackend _b;
 
   Shift? _shift;
-  int _topUps = 0, _topUpCount = 0, _cash = 0, _cashCount = 0;
+  int _topUps = 0, _topUpCount = 0, _cash = 0, _cashCount = 0, _walletFils = 0, _walletCount = 0;
   final _keys = <String, Object>{};
 
   /// Orders from other guests, so the staff screens have something to show.
@@ -501,6 +501,8 @@ class _StaticStaff implements StaffRepository {
       cashTopUpCount: _topUpCount,
       cashOrdersFils: _cash,
       cashOrderCount: _cashCount,
+      walletOrdersFils: _walletFils,
+      orderCount: _cashCount + _walletCount,
       expectedFils: s.openingFils + _topUps + _cash,
       endedAt: endedAt,
       countedFils: counted,
@@ -529,8 +531,9 @@ class _StaticStaff implements StaffRepository {
     await _b._wait();
     final counted = counts.entries.fold(0, (sum, e) => sum + e.key * e.value);
     final done = _with(endedAt: DateTime.now(), counted: counted, status: ShiftStatus.submitted);
+    _pastShifts.add(done);
     _shift = null;
-    _topUps = _topUpCount = _cash = _cashCount = 0;
+    _topUps = _topUpCount = _cash = _cashCount = _walletFils = _walletCount = 0;
     return done;
   }
 
@@ -576,6 +579,7 @@ class _StaticStaff implements StaffRepository {
         amountFils: amountFils,
         guestName: guest.fullName,
         guestEmail: guest.email,
+        shiftId: _shift!.id,
       ),
     );
     if (guestId == 'demo-sara') _b._credit(amountFils, 'Cash top-up', 'At the counter', LedgerKind.cash);
@@ -595,8 +599,10 @@ class _StaticStaff implements StaffRepository {
     if (_b._qrCodes[qrCode] == true) throw const QrExpiredFailure();
     final made = await _b.orders.placeOrder(lines: lines, idempotencyKey: idempotencyKey);
     if (_b._qrCodes.containsKey(qrCode)) _b._qrCodes[qrCode] = true;
+    _walletFils += made.fold(0, (sum, o) => sum + o.totalFils);
+    _walletCount += made.length;
     for (final o in made) {
-      _taken.add((order: _named(o), guestEmail: 'sara@example.com'));
+      _taken.add((order: _named(o), guestEmail: 'sara@example.com', shiftId: _shift!.id));
     }
     _keys[idempotencyKey] = made;
     return made;
@@ -627,7 +633,7 @@ class _StaticStaff implements StaffRepository {
     );
     _cash += total;
     _cashCount++;
-    _taken.add((order: order, guestEmail: null));
+    _taken.add((order: order, guestEmail: null, shiftId: _shift!.id));
     _others.insert(0, order);
     _b._orders.add(_b._orderList);
     _keys[idempotencyKey] = [order];
@@ -635,13 +641,18 @@ class _StaticStaff implements StaffRepository {
   }
 
   final _history = <CashTopUpRecord>[];
-  final _taken = <({Order order, String? guestEmail})>[];
+  final _taken = <CounterOrderRecord>[];
+  final _pastShifts = <Shift>[];
 
   @override
   Future<StaffHistory> history(DateTime day) async {
     bool same(DateTime d) => d.year == day.year && d.month == day.month && d.day == day.day;
     return StaffHistory(
       day: day,
+      shifts: [
+        for (final s in [..._pastShifts, if (_shift != null) _with()])
+          if (same(s.startedAt)) s,
+      ],
       topUps: [
         for (final t in _history.reversed)
           if (same(t.at)) t,
