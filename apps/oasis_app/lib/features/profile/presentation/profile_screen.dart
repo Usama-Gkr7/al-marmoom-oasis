@@ -51,26 +51,37 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     ('Horse ride upgrade', 2000, 'horse'),
   ];
 
-  Future<void> _confirmDelete() async {
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Delete your account?'),
-        content: const Text(
-          'Your profile and history will be removed. Any wallet balance must be used or refunded first.',
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Keep account')),
-          TextButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: Text('Delete', style: TextStyle(color: OasisColors.danger)),
-          ),
-        ],
-      ),
+  Future<void> _confirmLogOut() async {
+    final email = ref.read(sessionProvider).profile?.email ?? '';
+    final yes = await showOasisConfirm(
+      context,
+      title: 'Log out?',
+      message: 'You are signed in as $email. Your wallet and points stay safe; sign in again with a code.',
+      confirmLabel: 'Log out',
     );
-    if (yes == true && mounted) {
+    if (yes && mounted) await _signOut();
+  }
+
+  Future<void> _confirmDelete() async {
+    final yes = await showOasisConfirm(
+      context,
+      title: 'Delete your account?',
+      message: 'Your profile and history will be removed. Any wallet balance must be used or refunded first.',
+      confirmLabel: 'Delete account',
+      cancelLabel: 'Keep account',
+      icon: Icons.delete_outline_rounded,
+      destructive: true,
+    );
+    if (yes && mounted) await _signOut();
+  }
+
+  Future<void> _signOut() async {
+    try {
       await ref.read(sessionProvider.notifier).signOut();
       if (mounted) context.go('/sign-in');
+    } on AppFailure catch (e) {
+      if (!mounted) return;
+      showOasisToast(context, title: 'Not signed out', message: e.message, icon: Icons.error_outline_rounded);
     }
   }
 
@@ -100,12 +111,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: OasisText.h2.copyWith(fontSize: 20, fontWeight: FontWeight.w800),
                   ),
-                  Text(
-                    (profile?.mobile?.isNotEmpty ?? false) ? profile!.mobile! : (profile?.email ?? ''),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: OasisText.caption,
-                  ),
+                  Text(profile?.email ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: OasisText.caption),
                 ],
               ),
             ),
@@ -239,14 +245,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         const SizedBox(height: 12),
         GlassGroup(
           children: [
-            _InfoRow(
-              icon: Icons.logout_rounded,
-              title: 'Log out',
-              onTap: () async {
-                await ref.read(sessionProvider.notifier).signOut();
-                if (context.mounted) context.go('/sign-in');
-              },
-            ),
+            _InfoRow(icon: Icons.alternate_email_rounded, title: 'Signed in with', subtitle: profile?.email ?? ''),
+            _InfoRow(icon: Icons.logout_rounded, title: 'Log out', onTap: _confirmLogOut),
             _InfoRow(
               icon: Icons.delete_outline_rounded,
               title: 'Delete account',

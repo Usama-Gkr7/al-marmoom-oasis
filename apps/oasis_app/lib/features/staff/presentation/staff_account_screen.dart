@@ -25,7 +25,9 @@ class StaffAccountScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(profile?.fullName ?? '', style: OasisText.title),
-              Text(profile?.email ?? '', style: OasisText.caption),
+              const SizedBox(height: OasisSpace.sm),
+              Text('Signed in with', style: OasisText.caption),
+              Text(profile?.email ?? '', style: OasisText.body),
               const SizedBox(height: OasisSpace.sm),
               Text(
                 shift == null ? 'No shift open' : 'On shift at ${shift.station.label}',
@@ -43,6 +45,15 @@ class StaffAccountScreen extends ConsumerWidget {
           icon: Icons.logout_rounded,
           style: OasisButtonStyle.ghost,
           onPressed: () async {
+            final yes = await showOasisConfirm(
+              context,
+              title: 'Sign out?',
+              message: shift == null
+                  ? 'You are signed in as ${profile?.email ?? ''}.'
+                  : 'Your shift at ${shift.station.label} stays open. End it on the Shift tab when you finish.',
+              confirmLabel: 'Sign out',
+            );
+            if (!yes) return;
             try {
               await ref.read(sessionProvider.notifier).signOut();
               if (context.mounted) context.go('/sign-in');

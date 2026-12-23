@@ -21,6 +21,13 @@ class _RoleScreenState extends ConsumerState<RoleScreen> {
   String? _error;
 
   Future<void> _signOut() async {
+    final yes = await showOasisConfirm(
+      context,
+      title: 'Sign out?',
+      message: 'You are signed in as ${ref.read(sessionProvider).profile?.email ?? ''}.',
+      confirmLabel: 'Sign out',
+    );
+    if (!yes || !mounted) return;
     setState(() {
       _busy = true;
       _error = null;
