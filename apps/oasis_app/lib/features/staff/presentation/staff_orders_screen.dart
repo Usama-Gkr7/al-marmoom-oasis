@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
@@ -41,6 +42,13 @@ class _StaffOrdersScreenState extends ConsumerState<StaffOrdersScreen> {
       maxWidth: OasisLayout.maxContent,
       children: [
         const StaffHeader(eyebrow: 'Live from the kitchen', title: 'Orders'),
+        Align(
+          alignment: Alignment.centerRight,
+          child: OasisTextAction(
+            label: 'My counter orders',
+            onPressed: () => context.push('/staff/history?tab=orders'),
+          ),
+        ),
         SegmentedTabs(
           labels: [
             'Ready · ${board.ready.length}',

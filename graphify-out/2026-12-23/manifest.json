@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/profile/presentation/profile_screen.dart": {
-    "mtime": 1797941643.116882,
-    "seen": 1797945208.4982445,
-    "ast_hash": "1313cb506174b8c577bd67bd95bb63fa",
+    "mtime": 1798006861.402012,
+    "seen": 1798006886.9713655,
+    "ast_hash": "63f7bbb137ae9facc4bf82585d75565a",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/wallet/presentation/my_qr_screen.dart": {
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "packages/oasis_ui/lib/oasis_ui.dart": {
-    "mtime": 1797941643.1288822,
-    "seen": 1797945208.4986649,
-    "ast_hash": "fad60698dbac259fff5e1d111eefdde7",
+    "mtime": 1798006832.0120022,
+    "seen": 1798006886.9725518,
+    "ast_hash": "3f61cd2a88231da8c2456d4d5f23fa35",
     "semantic_hash": ""
   },
   "packages/oasis_ui/lib/src/theme/oasis_theme.dart": {
@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/auth/presentation/role_screen.dart": {
-    "mtime": 1797944080.1848695,
-    "seen": 1797945208.4981234,
-    "ast_hash": "c8d8a1a40e035eec65e7ef15812d0c6d",
+    "mtime": 1798006848.1733828,
+    "seen": 1798006886.970717,
+    "ast_hash": "0daa4a9dd3c258b76e7d3db97899e0c0",
     "semantic_hash": ""
   },
   "apps/oasis_app/test/role_routing_test.dart": {
@@ -786,9 +786,9 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/staff/presentation/cash_top_up_screen.dart": {
-    "mtime": 1797943892.815713,
-    "seen": 1797945208.4982488,
-    "ast_hash": "6429fbd42e00fe14b7a9d96ace76083f",
+    "mtime": 1798005863.6183703,
+    "seen": 1798006886.971427,
+    "ast_hash": "3d717c2af5642124eb7c17c5534925f8",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/staff/presentation/end_shift_screen.dart": {
@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/staff/presentation/qr_scan_panel.dart": {
-    "mtime": 1797943781.0260358,
-    "seen": 1797945208.498252,
-    "ast_hash": "742c6401d9e20eb6776921a0796f7637",
+    "mtime": 1798005851.9342427,
+    "seen": 1798006886.9714816,
+    "ast_hash": "7cad007ad2a0f83a34bab0ab6637b732",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/staff/presentation/rides_screen.dart": {
@@ -816,15 +816,15 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/staff/presentation/scan_guest_screen.dart": {
-    "mtime": 1797943781.0274656,
-    "seen": 1797945208.498254,
-    "ast_hash": "b3e6c56a5bd5479a385d88122a05b918",
+    "mtime": 1798005851.9357533,
+    "seen": 1798006886.9715078,
+    "ast_hash": "b54e3c5b50bd6e471967148533bdbb4b",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/staff/presentation/staff_account_screen.dart": {
-    "mtime": 1797943892.835713,
-    "seen": 1797945208.498255,
-    "ast_hash": "556b282c86f016fe7e0602a62b5f1809",
+    "mtime": 1798006844.427651,
+    "seen": 1798006886.971509,
+    "ast_hash": "4e0fcf90f42fc57cca78feae14fe57fd",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/staff/presentation/staff_home_screen.dart": {
@@ -873,6 +873,18 @@
     "mtime": 1797943687.3534038,
     "seen": 1797945208.498619,
     "ast_hash": "e3483203753b3c54ac3674bc8969c713",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/test/confirm_dialog_test.dart": {
+    "mtime": 1798006861.404507,
+    "seen": 1798006886.971775,
+    "ast_hash": "8c27e944474d904974e9d4c40ff8a8fc",
+    "semantic_hash": ""
+  },
+  "packages/oasis_ui/lib/src/widgets/dialogs.dart": {
+    "mtime": 1798006832.0103555,
+    "seen": 1798006886.9727967,
+    "ast_hash": "160edb63c499fb09b6f6ddf869a3c67c",
     "semantic_hash": ""
   }
 }

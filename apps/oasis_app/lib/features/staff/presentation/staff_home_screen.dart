@@ -56,6 +56,28 @@ class _ShiftHome extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: OasisSpace.md),
+        GlassCard(
+          onTap: () => context.push('/staff/history'),
+          semanticLabel: 'My history',
+          padding: const EdgeInsets.all(OasisSpace.md),
+          child: Row(
+            children: [
+              const BrandIcon(Icons.history_rounded, color: OasisColors.gold),
+              const SizedBox(width: OasisSpace.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('My history', style: OasisText.title.copyWith(fontSize: 15)),
+                    Text('Cash top-ups and counter orders, day by day', style: OasisText.caption),
+                  ],
+                ),
+              ),
+              BrandIcon(Icons.chevron_right_rounded, color: OasisColors.muted),
+            ],
+          ),
+        ),
+        const SizedBox(height: OasisSpace.md),
         _Grid(
           children: [
             ActionTile(

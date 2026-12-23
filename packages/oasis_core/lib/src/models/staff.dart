@@ -1,3 +1,5 @@
+import 'order.dart';
+
 /// Where a staff member works during a shift.
 enum Station {
   cafe('Café counter'),
@@ -47,9 +49,8 @@ class Shift {
   int? get differenceFils => countedFils == null ? null : countedFils! - expectedFils;
 }
 
-/// A guest found by staff, with enough to confirm who they are serving. The mobile (last 4 digits)
-/// and email (first 3 letters and domain) are partly hidden; the balance comes only from a scanned
-/// My QR code, never from a search.
+/// A guest found by staff, with enough to confirm who they are serving: name, email and the last
+/// 4 digits of the mobile. The balance comes only from a scanned My QR code, never from a search.
 class GuestMatch {
   const GuestMatch({required this.id, required this.fullName, this.mobile, this.email, this.balanceFils, this.points});
 
@@ -68,3 +69,33 @@ const drawerDenominations = [100000, 50000, 20000, 10000, 5000, 2000, 1000, 500,
 
 /// A My QR code from the server: single use, valid until [expiresAt].
 typedef MyQrCode = ({String code, DateTime expiresAt});
+
+/// Cash a staff member added to a guest's wallet.
+class CashTopUpRecord {
+  const CashTopUpRecord({
+    required this.id,
+    required this.at,
+    required this.amountFils,
+    required this.guestName,
+    this.guestEmail,
+  });
+
+  final String id;
+  final DateTime at;
+  final int amountFils;
+  final String guestName;
+  final String? guestEmail;
+}
+
+/// What one staff member took on one day: cash top-ups and counter orders, newest first.
+class StaffHistory {
+  const StaffHistory({required this.day, required this.topUps, required this.orders});
+
+  final DateTime day;
+  final List<CashTopUpRecord> topUps;
+  final List<({Order order, String? guestEmail})> orders;
+
+  int get topUpsFils => topUps.fold(0, (s, t) => s + t.amountFils);
+  int get cashOrdersFils => orders.where((o) => o.order.paidInCash).fold(0, (s, o) => s + o.order.totalFils);
+  int get walletOrdersFils => orders.where((o) => !o.order.paidInCash).fold(0, (s, o) => s + o.order.totalFils);
+}

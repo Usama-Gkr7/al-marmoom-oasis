@@ -77,6 +77,11 @@ void main() {
     final line = const OrderLine(itemId: 'karak', name: 'Karak', unitPriceFils: 1200, quantity: 2, art: '');
     await staff.cashOrder(guestName: 'Walk-in', lines: [line], idempotencyKey: 'k3');
     await staff.cashOrder(guestName: 'Walk-in', lines: [line], idempotencyKey: 'k3');
+    final h = await staff.history(DateTime.now());
+    expect(h.topUps.length, 1);
+    expect(h.topUpsFils, 20000);
+    expect(h.cashOrdersFils, 2400);
+    expect(h.orders.single.order.guestName, 'Walk-in');
     final done = await staff.endShift(counts: {50000: 1, 20000: 1, 2000: 1});
     expect(done.expectedFils, 50000 + 20000 + 2400);
     expect(done.differenceFils, -400);

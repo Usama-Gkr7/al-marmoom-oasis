@@ -96,6 +96,9 @@ abstract interface class StaffRepository {
   /// Every order still in progress plus today's served ones, newest first, live.
   Stream<List<Order>> watchOrders();
 
+  /// The cash top-ups and counter orders this staff member took on [day].
+  Future<StaffHistory> history(DateTime day);
+
   /// Moves an order on: a ticket to ready (called) or served, food to served (handed over).
   Future<void> setStatus(String orderId, OrderStatus status);
 }

@@ -34,6 +34,7 @@ import '../features/staff/presentation/manual_order_screen.dart';
 import '../features/staff/presentation/rides_screen.dart';
 import '../features/staff/presentation/scan_guest_screen.dart';
 import '../features/staff/presentation/staff_account_screen.dart';
+import '../features/staff/presentation/staff_history_screen.dart';
 import '../features/staff/presentation/staff_home_screen.dart';
 import '../features/staff/presentation/staff_orders_screen.dart';
 import '../features/staff/presentation/staff_shell.dart';
@@ -111,6 +112,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             ManualOrderScreen(scanned: state.extra is ScannedGuest ? state.extra! as ScannedGuest : null),
       ),
       GoRoute(path: '/staff/rides', builder: (_, _) => const RidesScreen()),
+      GoRoute(
+        path: '/staff/history',
+        builder: (_, state) => StaffHistoryScreen(ordersFirst: state.uri.queryParameters['tab'] == 'orders'),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => StaffShell(shell: shell),
         branches: [

@@ -45,6 +45,10 @@ class _CashScreenState extends ConsumerState<CashScreen> {
     return OasisPage(
       children: [
         const StaffHeader(eyebrow: 'Guest hands over cash', title: 'Cash top-up'),
+        Align(
+          alignment: Alignment.centerRight,
+          child: OasisTextAction(label: "Today's top-ups", onPressed: () => context.push('/staff/history')),
+        ),
         ActionTile(
           icon: Icons.qr_code_scanner_rounded,
           label: 'Scan My QR',

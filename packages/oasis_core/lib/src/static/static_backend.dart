@@ -470,7 +470,7 @@ class _StaticStaff implements StaffRepository {
       id: 'demo-sara',
       fullName: _b._signedIn?.fullName ?? 'Sara Al Mansoori',
       mobile: '••• 4567',
-      email: 'sar•••@example.com',
+      email: 'sara@example.com',
       balanceFils: _b._summary.balanceFils,
       points: _b._summary.points,
     ),
@@ -478,7 +478,7 @@ class _StaticStaff implements StaffRepository {
       id: 'demo-khalid',
       fullName: 'Khalid Al Ameri',
       mobile: '••• 6543',
-      email: 'kha•••@example.com',
+      email: 'khalid@example.com',
       balanceFils: 12000,
       points: 420,
     ),
@@ -568,6 +568,16 @@ class _StaticStaff implements StaffRepository {
     await _b._wait();
     _topUps += amountFils;
     _topUpCount++;
+    final guest = _guests.firstWhere((g) => g.id == guestId);
+    _history.add(
+      CashTopUpRecord(
+        id: idempotencyKey,
+        at: DateTime.now(),
+        amountFils: amountFils,
+        guestName: guest.fullName,
+        guestEmail: guest.email,
+      ),
+    );
     if (guestId == 'demo-sara') _b._credit(amountFils, 'Cash top-up', 'At the counter', LedgerKind.cash);
     final balance = _guests.firstWhere((g) => g.id == guestId).balanceFils! + (guestId == 'demo-sara' ? 0 : amountFils);
     _keys[idempotencyKey] = balance;
@@ -585,6 +595,9 @@ class _StaticStaff implements StaffRepository {
     if (_b._qrCodes[qrCode] == true) throw const QrExpiredFailure();
     final made = await _b.orders.placeOrder(lines: lines, idempotencyKey: idempotencyKey);
     if (_b._qrCodes.containsKey(qrCode)) _b._qrCodes[qrCode] = true;
+    for (final o in made) {
+      _taken.add((order: _named(o), guestEmail: 'sara@example.com'));
+    }
     _keys[idempotencyKey] = made;
     return made;
   }
@@ -614,10 +627,30 @@ class _StaticStaff implements StaffRepository {
     );
     _cash += total;
     _cashCount++;
+    _taken.add((order: order, guestEmail: null));
     _others.insert(0, order);
     _b._orders.add(_b._orderList);
     _keys[idempotencyKey] = [order];
     return [order];
+  }
+
+  final _history = <CashTopUpRecord>[];
+  final _taken = <({Order order, String? guestEmail})>[];
+
+  @override
+  Future<StaffHistory> history(DateTime day) async {
+    bool same(DateTime d) => d.year == day.year && d.month == day.month && d.day == day.day;
+    return StaffHistory(
+      day: day,
+      topUps: [
+        for (final t in _history.reversed)
+          if (same(t.at)) t,
+      ],
+      orders: [
+        for (final o in _taken.reversed)
+          if (same(o.order.placedAt)) o,
+      ],
+    );
   }
 
   @override

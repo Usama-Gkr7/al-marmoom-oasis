@@ -1,7 +1,7 @@
 -- Staff app: shifts, cash top-ups, My QR codes and orders taken by staff, all through server functions.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(50);
+select plan(56);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'sara@example.com'),
@@ -21,6 +21,7 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
 select throws_ok($$ select public.start_shift('cafe', 50000) $$, 'PT403', 'FORBIDDEN', 'a guest cannot start a shift');
 select throws_ok($$ select public.staff_find_guest('Sara') $$, 'PT403', 'FORBIDDEN', 'a guest cannot look up other guests');
+select throws_ok($$ select public.staff_history(current_date) $$, 'PT403', 'FORBIDDEN', 'a guest has no staff history');
 select throws_ok($$ select public.staff_scan_guest('AMO:' || repeat('a', 64)) $$, 'PT403', 'FORBIDDEN',
   'a guest cannot scan a code');
 
@@ -53,7 +54,7 @@ select is(jsonb_array_length(public.staff_find_guest('ans')), 0, 'the middle of 
 select is(public.staff_find_guest('050 123 4567') -> 0 ->> 'id', '11111111-1111-1111-1111-111111111111',
   'a mobile number finds the guest');
 select is(public.staff_find_guest('sara@example.com') -> 0 ->> 'mobile', '••• 4567', 'an email finds the guest, mobile masked');
-select is(public.staff_find_guest('sara') -> 0 ->> 'email', 'sar•••@example.com', 'the email shows partly hidden');
+select is(public.staff_find_guest('sara') -> 0 ->> 'email', 'sara@example.com', 'the full email shows');
 select ok(not (public.staff_find_guest('sara') -> 0 ? 'balance_fils'), 'a search shows no balance');
 select throws_ok($$ select public.staff_find_guest('sa') $$, 'PT400', 'VALIDATION_FAILED', 'two letters are not enough');
 select is(jsonb_array_length(public.staff_find_guest('Aisha')), 0, 'staff accounts are not offered as guests');
@@ -106,6 +107,14 @@ select throws_ok($$ select public.staff_cash_order('Khalid', '[{"item_id":"visit
     'key-cash-order-1') $$, 'PT409', 'IDEMPOTENCY_CONFLICT', 'the same request for another guest is refused');
 select lives_ok($$ select public.set_order_status((select (r -> 'orders' -> 0 ->> 'id')::uuid from c), 'ready') $$,
   'a walk-in order moves on without a guest to notify');
+
+create temp table h on commit drop as select public.staff_history((now() at time zone 'Asia/Dubai')::date) as r;
+select is((select jsonb_array_length(r -> 'top_ups') from h), 1, 'history lists today''s cash top-up once');
+select is((select r -> 'top_ups' -> 0 ->> 'guest_email' from h), 'sara@example.com', 'with the guest''s email');
+select is((select jsonb_array_length(r -> 'orders') from h), 2, 'history lists the wallet order and the cash order');
+select is((select jsonb_array_length(public.staff_history((now() at time zone 'Asia/Dubai')::date - 1) -> 'orders')), 0,
+  'yesterday is empty');
+select throws_ok($$ select public.staff_history(null) $$, 'PT400', 'VALIDATION_FAILED', 'a day is needed');
 
 select throws_ok($$ select count(*) from generate_series(1, 40) n, lateral public.staff_find_guest('sar' || left(n::text, 0)) $$,
   'PT409', 'RATE_LIMITED', 'searches are limited per minute');

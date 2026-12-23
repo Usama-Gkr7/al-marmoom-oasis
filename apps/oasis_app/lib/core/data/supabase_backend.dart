@@ -371,6 +371,29 @@ class SupabaseStaffRepository implements StaffRepository {
   }, nudge: _changed.stream);
 
   @override
+  Future<StaffHistory> history(DateTime day) => _guard(() async {
+    final d = '${day.year}-${'${day.month}'.padLeft(2, '0')}-${'${day.day}'.padLeft(2, '0')}';
+    final r = (await _call('staff_history', {'p_day': d}))!;
+    return StaffHistory(
+      day: day,
+      topUps: [
+        for (final t in r['top_ups'] as List<dynamic>)
+          CashTopUpRecord(
+            id: '${(t as Map<String, dynamic>)['id']}',
+            at: DateTime.parse(t['created_at'] as String).toLocal(),
+            amountFils: (t['amount_fils'] as num).toInt(),
+            guestName: (t['guest_name'] as String?) ?? 'Guest',
+            guestEmail: t['guest_email'] as String?,
+          ),
+      ],
+      orders: [
+        for (final o in r['orders'] as List<dynamic>)
+          (order: orderFromRow(o as Map<String, dynamic>), guestEmail: o['guest_email'] as String?),
+      ],
+    );
+  });
+
+  @override
   Future<void> setStatus(String orderId, OrderStatus status) => _guard(() async {
     await _db.rpc<dynamic>('set_order_status', params: {'p_order': orderId, 'p_status': status.name});
     _changed.add(null);
