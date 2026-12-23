@@ -35,6 +35,8 @@ class EmptyState extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 8),
       child: Column(
+        // Only as tall as its content, so a parent can centre it on an empty screen.
+        mainAxisSize: MainAxisSize.min,
         children: [
           if (scene)
             ClipRRect(

@@ -61,11 +61,21 @@ class _EndShiftScreenState extends ConsumerState<EndShiftScreen> {
         body: ErrorView(message: failureMessage(e), onRetry: () => ref.invalidate(currentShiftProvider)),
       ),
       data: (s) => s == null
-          ? const Scaffold(
-              body: EmptyState(
-                icon: Icons.schedule_rounded,
-                title: 'No shift open',
-                message: 'Start a shift on Home to take cash and orders.',
+          ? Scaffold(
+              body: SafeArea(
+                child: Center(
+                  child: Padding(
+                    // Bottom space for the nav bar, so it sits in the middle of what is visible.
+                    padding: const EdgeInsets.fromLTRB(OasisSpace.screen, 0, OasisSpace.screen, 96),
+                    child: EmptyState(
+                      icon: Icons.schedule_rounded,
+                      title: 'No shift open',
+                      message: 'Start a shift on Home to take cash and orders.',
+                      actionLabel: 'Start a shift',
+                      onAction: () => context.go('/staff'),
+                    ),
+                  ),
+                ),
               ),
             )
           : _count(s),
