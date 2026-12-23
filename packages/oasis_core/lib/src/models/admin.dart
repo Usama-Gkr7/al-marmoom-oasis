@@ -205,3 +205,67 @@ class DayReport {
   /// More orders than the list holds (the totals still cover them all).
   final bool ordersTruncated;
 }
+
+/// How the trend is grouped: by the hour for one day, by day up to two months, by month beyond.
+enum ReportBucket { hour, day, month }
+
+/// One point of the trend; [previousSalesFils] is the same point of the period before.
+class TrendPoint {
+  const TrendPoint({
+    required this.at,
+    this.salesFils = 0,
+    this.orders = 0,
+    this.topUpsFils = 0,
+    this.previousSalesFils = 0,
+  });
+  final DateTime at;
+  final int salesFils;
+  final int orders;
+  final int topUpsFils;
+  final int previousSalesFils;
+}
+
+/// A ranked line of an analytics list: a dish or an area, with what it sold.
+typedef RankedSales = ({String label, int salesFils, int count});
+
+/// Analytics for a range of Dubai days, compared with the period just before it.
+class RangeReport {
+  const RangeReport({
+    required this.from,
+    required this.to,
+    this.bucket = ReportBucket.day,
+    this.totals = const DayTotals(),
+    this.previous = const DayTotals(),
+    this.series = const [],
+    this.topItems = const [],
+    this.byArea = const [],
+    this.topUpsByMethod = const {},
+    this.peakHours = const [],
+    this.waitingSignOff = 0,
+    this.live = const {},
+  });
+
+  final DateTime from;
+  final DateTime to;
+  final ReportBucket bucket;
+  final DayTotals totals;
+
+  /// The same totals for the period of the same length that ends the day before [from].
+  final DayTotals previous;
+  final List<TrendPoint> series;
+  final List<RankedSales> topItems;
+  final List<RankedSales> byArea;
+
+  /// Card, test and cash top-ups in fils.
+  final Map<String, int> topUpsByMethod;
+
+  /// Orders in each hour of the day, 0 to 23 (Dubai time).
+  final List<int> peakHours;
+  final int waitingSignOff;
+  final Map<OrderStatus, int> live;
+
+  int get days => to.difference(from).inDays + 1;
+}
+
+/// Change from [before] to [now] as a share (0.12 is +12%); null when there was nothing before.
+double? changeShare(int now, int before) => before == 0 ? null : (now - before) / before;

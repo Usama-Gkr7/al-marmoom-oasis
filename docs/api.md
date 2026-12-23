@@ -193,6 +193,13 @@ which check `is_admin()` again:
   sales, order count and average, refunds, cash handed back by an admin, cancelled, points issued),
   `top_ups`, `refunds`, `orders` (newest 1,000, `orders_truncated`), `shifts` (the day's, plus any still
   waiting for sign-off), `waiting_sign_off` and `live` counts. Errors: `FORBIDDEN`, `VALIDATION_FAILED`.
+- **`admin_range_report(p_from date, p_to date)`**: analytics for Dubai days `p_from` to `p_to`
+  (both included, at most 400): `totals` and `previous` (the same totals for the period of the same
+  length just before), `bucket` (`hour` for one day, `day` up to 62 days, `month` beyond), `series`
+  (every bucket with `sales_fils`, `orders`, `top_ups_fils` and `previous_sales_fils`), `top_items`
+  (8), `by_area`, `top_ups_by_method` (card, test, cash), `peak_hours` (24 order counts),
+  `waiting_sign_off` and `live`. Shares its totals with `admin_day_report`. Errors: `FORBIDDEN`,
+  `VALIDATION_FAILED`.
 - **`cancel_order`** also lets an admin cancel a cash order after its shift closed; the cash is handed
   back by the admin and the counted shift keeps the order in its totals.
 

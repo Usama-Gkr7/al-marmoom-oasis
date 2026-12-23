@@ -565,11 +565,21 @@ class SupabaseAdminRepository implements AdminRepository {
   });
 
   @override
-  Future<DayReport> dayReport(DateTime day) => _guard(() async {
-    final d =
-        '${day.year.toString().padLeft(4, '0')}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
-    return dayReportFromJson(await _call('admin_day_report', {'p_day': d}) as Map<String, dynamic>, day);
-  });
+  Future<DayReport> dayReport(DateTime day) => _guard(
+    () async => dayReportFromJson(await _call('admin_day_report', {'p_day': _date(day)}) as Map<String, dynamic>, day),
+  );
+
+  @override
+  Future<RangeReport> rangeReport(DateTime from, DateTime to) => _guard(
+    () async => rangeReportFromJson(
+      await _call('admin_range_report', {'p_from': _date(from), 'p_to': _date(to)}) as Map<String, dynamic>,
+      from,
+      to,
+    ),
+  );
+
+  static String _date(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   @override
   Future<Shift> signOffShift(String shiftId, {String? note}) => _guard(
@@ -750,26 +760,32 @@ ReportMoneyLine _moneyLine(Map<String, dynamic> r) => ReportMoneyLine(
   reference: r['reference'] as String?,
 );
 
+DayTotals dayTotalsFromJson(Map<String, dynamic>? t) {
+  int n(String k) => (t?[k] as num?)?.toInt() ?? 0;
+  return DayTotals(
+    cardTopUpsFils: n('card_top_ups_fils'),
+    cashTopUpsFils: n('cash_top_ups_fils'),
+    walletSalesFils: n('wallet_sales_fils'),
+    cashSalesFils: n('cash_sales_fils'),
+    orderCount: n('order_count'),
+    averageOrderFils: n('average_order_fils'),
+    refundsFils: n('refunds_fils'),
+    cancelledCount: n('cancelled_count'),
+    cancelledFils: n('cancelled_fils'),
+    pointsIssued: n('points_issued'),
+    cashHandedBackFils: n('cash_handed_back_fils'),
+  );
+}
+
+Map<OrderStatus, int> _liveFromJson(Map<String, dynamic>? live) => {
+  for (final s in [OrderStatus.paid, OrderStatus.cooking, OrderStatus.ready]) s: (live?[s.name] as num?)?.toInt() ?? 0,
+};
+
 DayReport dayReportFromJson(Map<String, dynamic> r, DateTime day) {
-  final t = r['totals'] as Map<String, dynamic>? ?? const {};
-  int n(String k) => (t[k] as num?)?.toInt() ?? 0;
-  final live = r['live'] as Map<String, dynamic>? ?? const {};
   List<Map<String, dynamic>> list(String k) => (r[k] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
   return DayReport(
     day: day,
-    totals: DayTotals(
-      cardTopUpsFils: n('card_top_ups_fils'),
-      cashTopUpsFils: n('cash_top_ups_fils'),
-      walletSalesFils: n('wallet_sales_fils'),
-      cashSalesFils: n('cash_sales_fils'),
-      orderCount: n('order_count'),
-      averageOrderFils: n('average_order_fils'),
-      refundsFils: n('refunds_fils'),
-      cancelledCount: n('cancelled_count'),
-      cancelledFils: n('cancelled_fils'),
-      pointsIssued: n('points_issued'),
-      cashHandedBackFils: n('cash_handed_back_fils'),
-    ),
+    totals: dayTotalsFromJson(r['totals'] as Map<String, dynamic>?),
     topUps: list('top_ups').map(_moneyLine).toList(),
     refunds: list('refunds').map(_moneyLine).toList(),
     orders: [
@@ -783,10 +799,41 @@ DayReport dayReportFromJson(Map<String, dynamic> r, DateTime day) {
     shifts: list('shifts').map(shiftFromJson).toList(),
     waitingSignOff: (r['waiting_sign_off'] as num?)?.toInt() ?? 0,
     ordersTruncated: r['orders_truncated'] == true,
-    live: {
-      for (final s in [OrderStatus.paid, OrderStatus.cooking, OrderStatus.ready])
-        s: (live[s.name] as num?)?.toInt() ?? 0,
-    },
+    live: _liveFromJson(r['live'] as Map<String, dynamic>?),
+  );
+}
+
+RangeReport rangeReportFromJson(Map<String, dynamic> r, DateTime from, DateTime to) {
+  List<Map<String, dynamic>> list(String k) => (r[k] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
+  int n(Object? v) => (v as num?)?.toInt() ?? 0;
+  List<RankedSales> ranked(String k, String count) => [
+    for (final x in list(k))
+      (label: (x['label'] ?? x['name'] ?? '') as String, salesFils: n(x['sales_fils']), count: n(x[count])),
+  ];
+  final methods = r['top_ups_by_method'] as Map<String, dynamic>? ?? const {};
+  return RangeReport(
+    from: from,
+    to: to,
+    bucket: ReportBucket.values.asNameMap()[r['bucket']] ?? ReportBucket.day,
+    totals: dayTotalsFromJson(r['totals'] as Map<String, dynamic>?),
+    previous: dayTotalsFromJson(r['previous'] as Map<String, dynamic>?),
+    // Bucket times are Dubai wall-clock times without a zone, shown as they are.
+    series: [
+      for (final p in list('series'))
+        TrendPoint(
+          at: DateTime.parse(p['at'] as String),
+          salesFils: n(p['sales_fils']),
+          orders: n(p['orders']),
+          topUpsFils: n(p['top_ups_fils']),
+          previousSalesFils: n(p['previous_sales_fils']),
+        ),
+    ],
+    topItems: ranked('top_items', 'quantity'),
+    byArea: ranked('by_area', 'orders'),
+    topUpsByMethod: {for (final e in methods.entries) e.key: n(e.value)},
+    peakHours: [for (final h in r['peak_hours'] as List<dynamic>? ?? const []) n(h)],
+    waitingSignOff: n(r['waiting_sign_off']),
+    live: _liveFromJson(r['live'] as Map<String, dynamic>?),
   );
 }
 

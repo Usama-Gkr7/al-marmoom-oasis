@@ -26,6 +26,17 @@ final adminDayReportProvider = FutureProvider.autoDispose.family<DayReport, Date
   return ref.watch(adminRepositoryProvider).dayReport(day);
 });
 
+/// Analytics for a range of days (both included); reloads with orders, and every minute.
+final adminRangeReportProvider = FutureProvider.autoDispose.family<RangeReport, ({DateTime from, DateTime to})>((
+  ref,
+  range,
+) {
+  ref.watch(adminLiveOrdersProvider);
+  final timer = Timer(const Duration(minutes: 1), ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
+  return ref.watch(adminRepositoryProvider).rangeReport(range.from, range.to);
+});
+
 final adminDishesProvider = FutureProvider.autoDispose<List<AdminDish>>((ref) {
   ref.watch(catalogVersionProvider);
   return ref.watch(adminRepositoryProvider).dishes();

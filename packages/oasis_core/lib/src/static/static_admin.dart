@@ -247,6 +247,70 @@ class _StaticAdmin implements AdminRepository {
   }
 
   @override
+  Future<RangeReport> rangeReport(DateTime from, DateTime to) async {
+    final days = to.difference(from).inDays + 1;
+    if (days < 1 || days > 400) throw const ValidationFailure('Pick a range of up to 400 days.');
+    final day = await dayReport(DateTime.now());
+    final start = DateTime(from.year, from.month, from.day);
+    final end = DateTime(to.year, to.month, to.day + 1);
+    final kept = [
+      for (final o in _staff._all)
+        if (o.status != OrderStatus.cancelled && !o.placedAt.isBefore(start) && o.placedAt.isBefore(end)) o,
+    ];
+    final bucket = days == 1 ? ReportBucket.hour : (days <= 62 ? ReportBucket.day : ReportBucket.month);
+    DateTime key(DateTime t) => switch (bucket) {
+      ReportBucket.hour => DateTime(t.year, t.month, t.day, t.hour),
+      ReportBucket.day => DateTime(t.year, t.month, t.day),
+      ReportBucket.month => DateTime(t.year, t.month),
+    };
+    final points = <TrendPoint>[];
+    for (var t = key(start); t.isBefore(end);) {
+      final here = kept.where((o) => key(o.placedAt) == t);
+      points.add(TrendPoint(at: t, salesFils: here.fold(0, (s, o) => s + o.totalFils), orders: here.length));
+      t = switch (bucket) {
+        ReportBucket.hour => DateTime(t.year, t.month, t.day, t.hour + 1),
+        ReportBucket.day => DateTime(t.year, t.month, t.day + 1),
+        ReportBucket.month => DateTime(t.year, t.month + 1),
+      };
+    }
+    final items = <String, (int, int)>{};
+    final areas = <String, (int, int)>{};
+    for (final o in kept) {
+      for (final l in o.lines) {
+        final (sales, qty) = items[l.name] ?? (0, 0);
+        items[l.name] = (sales + l.totalFils, qty + l.quantity);
+      }
+      final area = o.type == OrderType.food ? 'Food and drinks' : (o.station ?? 'Activities');
+      final (sales, n) = areas[area] ?? (0, 0);
+      areas[area] = (sales + o.totalFils, n + 1);
+    }
+    List<RankedSales> ranked(Map<String, (int, int)> m) =>
+        [for (final e in m.entries) (label: e.key, salesFils: e.value.$1, count: e.value.$2)]
+          ..sort((a, b) => b.salesFils.compareTo(a.salesFils));
+    final sales = kept.fold(0, (s, o) => s + o.totalFils);
+    return RangeReport(
+      from: from,
+      to: to,
+      bucket: bucket,
+      totals: DayTotals(
+        cashTopUpsFils: day.totals.cashTopUpsFils,
+        walletSalesFils: kept.where((o) => !o.paidInCash).fold(0, (s, o) => s + o.totalFils),
+        cashSalesFils: kept.where((o) => o.paidInCash).fold(0, (s, o) => s + o.totalFils),
+        orderCount: kept.length,
+        averageOrderFils: kept.isEmpty ? 0 : (sales / kept.length).round(),
+        pointsIssued: kept.where((o) => !o.paidInCash).fold(0, (s, o) => s + o.points),
+      ),
+      series: points,
+      topItems: ranked(items).take(8).toList(),
+      byArea: ranked(areas),
+      topUpsByMethod: {'card': 0, 'test': 0, 'cash': day.totals.cashTopUpsFils},
+      peakHours: [for (var h = 0; h < 24; h++) kept.where((o) => o.placedAt.hour == h).length],
+      waitingSignOff: day.waitingSignOff,
+      live: day.live,
+    );
+  }
+
+  @override
   Future<Shift> signOffShift(String shiftId, {String? note}) async {
     if ((note ?? '').trim().length > 200) throw const ValidationFailure('Keep the note under 200 characters.');
     final i = _staff._pastShifts.indexWhere((s) => s.id == shiftId);

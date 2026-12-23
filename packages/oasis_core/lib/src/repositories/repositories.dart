@@ -167,6 +167,9 @@ abstract interface class AdminRepository {
   /// One Dubai day of money: totals, top-ups, refunds, orders and shifts.
   Future<DayReport> dayReport(DateTime day);
 
+  /// Analytics for the Dubai days [from] to [to], both included (at most 400 days).
+  Future<RangeReport> rangeReport(DateTime from, DateTime to);
+
   /// Signs off a counted shift, once.
   Future<Shift> signOffShift(String shiftId, {String? note});
 

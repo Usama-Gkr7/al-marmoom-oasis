@@ -11,6 +11,7 @@ export 'src/widgets/bottom_nav.dart';
 export 'src/widgets/brand.dart';
 export 'src/widgets/buttons.dart';
 export 'src/widgets/celebration.dart';
+export 'src/widgets/charts.dart';
 export 'src/widgets/desert_scene.dart';
 export 'src/widgets/dialogs.dart';
 export 'src/widgets/glass.dart';

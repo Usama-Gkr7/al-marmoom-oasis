@@ -54,6 +54,19 @@ void main() {
     final (backend, c) = await _admin(t);
     expect(_path(c), '/admin');
     expect(find.text('Overview'), findsWidgets);
+    expect(find.text('Best sellers'), findsOneWidget);
+    // A week compares with the week before and shows its dates.
+    await t.tap(find.text('Last 7 days'));
+    await _settle(t);
+    expect(find.textContaining(' – '), findsWidgets);
+    final week = await t.runAsync(
+      () => backend.admin.rangeReport(
+        DateUtils.addDaysToDate(DateUtils.dateOnly(DateTime.now()), -6),
+        DateUtils.dateOnly(DateTime.now()),
+      ),
+    );
+    expect(week!.series.length, 7);
+    expect(week.bucket, ReportBucket.day);
 
     c.read(routerProvider).go('/admin/users');
     await _settle(t);
