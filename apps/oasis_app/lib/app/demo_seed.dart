@@ -23,6 +23,10 @@ Future<void> seedDemo(ProviderContainer c) async {
   cart.addActivity(camel, camel.options.first);
   await cart.placeOrder();
   cart.addItem(menu.firstWhere((m) => m.id == 'burger'));
+  // `--dart-define=DEMO_ROLE=kitchen` shows the kitchen board.
+  if (const String.fromEnvironment('DEMO_ROLE') == 'kitchen') {
+    c.read(staticBackendProvider).changeRole(UserType.kitchen);
+  }
   // `--dart-define=DEMO_ROLE=staff` shows the staff app, as if an admin had changed the role.
   if (const String.fromEnvironment('DEMO_ROLE') == 'staff') {
     c.read(staticBackendProvider).changeRole(UserType.staff);

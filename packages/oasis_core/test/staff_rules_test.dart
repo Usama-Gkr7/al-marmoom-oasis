@@ -51,4 +51,25 @@ void main() {
     ], 'camel');
     expect(q.map((o) => o.id), ['2', '3', '1']);
   });
+
+  test('kitchen board splits food orders by step and ignores tickets', () {
+    final b = kitchenBoard([
+      _o('a', OrderType.food, OrderStatus.paid, 1),
+      _o('b', OrderType.food, OrderStatus.paid, 6),
+      _o('c', OrderType.food, OrderStatus.cooking, 3),
+      _o('d', OrderType.food, OrderStatus.ready, 2),
+      _o('e', OrderType.food, OrderStatus.served, 9),
+      _o('t', OrderType.activity, OrderStatus.paid, 1, item: 'camel'),
+    ]);
+    expect(b.fresh.map((o) => o.id), ['b', 'a']);
+    expect(b.cooking.map((o) => o.id), ['c']);
+    expect(b.ready.map((o) => o.id), ['d']);
+  });
+
+  test('an order is late once it waits longer than the prep time, until it is ready', () {
+    final now = DateTime(2026, 12, 22, 12);
+    expect(isLate(_o('a', OrderType.food, OrderStatus.cooking, 15), 15, now), isTrue);
+    expect(isLate(_o('a', OrderType.food, OrderStatus.paid, 14), 15, now), isFalse);
+    expect(isLate(_o('a', OrderType.food, OrderStatus.ready, 40), 15, now), isFalse);
+  });
 }

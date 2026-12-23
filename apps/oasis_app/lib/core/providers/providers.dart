@@ -37,6 +37,9 @@ final orderRepositoryProvider = Provider<OrderRepository>(
 final staffRepositoryProvider = Provider<StaffRepository>(
   (ref) => _live(ref) ? ref.watch(supabaseBackendProvider).staff : ref.watch(staticBackendProvider).staff,
 );
+final kitchenRepositoryProvider = Provider<KitchenRepository>(
+  (ref) => _live(ref) ? ref.watch(supabaseBackendProvider).kitchen : ref.watch(staticBackendProvider).kitchen,
+);
 final notificationRepositoryProvider = Provider<NotificationRepository>(
   (ref) =>
       _live(ref) ? ref.watch(supabaseBackendProvider).notifications : ref.watch(staticBackendProvider).notifications,

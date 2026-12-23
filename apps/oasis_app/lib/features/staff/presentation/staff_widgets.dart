@@ -21,6 +21,9 @@ class StaffHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final name = ref.watch(sessionProvider.select((s) => s.profile?.firstName ?? ''));
+    final role = ref.watch(sessionProvider.select((s) => s.profile?.userType)) == UserType.kitchen
+        ? 'Kitchen'
+        : 'Staff';
     return Padding(
       padding: const EdgeInsets.only(bottom: OasisSpace.lg),
       child: Row(
@@ -35,7 +38,7 @@ class StaffHeader extends ConsumerWidget {
               ],
             ),
           ),
-          StatusPill(label: 'Staff · $name', tone: StatusTone.dark),
+          StatusPill(label: '$role · $name', tone: StatusTone.dark),
         ],
       ),
     );

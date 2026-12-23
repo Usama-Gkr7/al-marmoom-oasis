@@ -1,14 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
 import '../../../core/providers/providers.dart';
 import '../../../core/providers/session.dart';
 import '../../../core/widgets/page.dart';
 
-/// Shown after sign-in to kitchen and admin accounts, whose screens are on the web.
+/// Shown after sign-in to admin accounts until the admin panel exists.
 class RoleScreen extends ConsumerStatefulWidget {
   const RoleScreen({super.key});
 
@@ -45,18 +44,9 @@ class _RoleScreenState extends ConsumerState<RoleScreen> {
   @override
   Widget build(BuildContext context) {
     final profile = ref.watch(sessionProvider).profile;
-    final (title, message, icon) = switch (profile?.userType) {
-      UserType.kitchen => (
-        'Use the kitchen board',
-        'Your account is set up for the kitchen. Please sign in on the kitchen board on the web.',
-        Icons.soup_kitchen_outlined,
-      ),
-      _ => (
-        'Use the admin panel',
-        'Your account is set up as admin. Please sign in on the admin panel on the web.',
-        Icons.admin_panel_settings_outlined,
-      ),
-    };
+    const title = 'Use the admin panel';
+    const message = 'Your account is set up as admin. The admin panel arrives in the next update.';
+    const icon = Icons.admin_panel_settings_outlined;
     return OasisPage(
       bottomPadding: 32,
       children: [

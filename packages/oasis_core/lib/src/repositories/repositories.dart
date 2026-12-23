@@ -103,6 +103,18 @@ abstract interface class StaffRepository {
   Future<void> setStatus(String orderId, OrderStatus status);
 }
 
+/// The kitchen board: food orders as they move from new to cooking to ready, and the stock switch.
+abstract interface class KitchenRepository {
+  /// Every order in progress plus today's served ones, newest first, live.
+  Stream<List<Order>> watchOrders();
+
+  /// Start cooking (cooking) or mark ready (ready); the guest is told when it is ready.
+  Future<void> setStatus(String orderId, OrderStatus status);
+
+  /// Marks a dish sold out, or back on; it vanishes from guest and staff menus at once.
+  Future<void> setSoldOut(String itemId, {required bool soldOut});
+}
+
 /// The guest's notifications, their switches and the devices that receive push.
 abstract interface class NotificationRepository {
   /// Newest first.

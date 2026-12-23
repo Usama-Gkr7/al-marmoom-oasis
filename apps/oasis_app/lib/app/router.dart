@@ -28,6 +28,9 @@ import '../features/wallet/presentation/top_up_screen.dart';
 import 'shell.dart';
 import '../core/providers/staff.dart';
 import '../core/widgets/notification_banners.dart';
+import '../features/kitchen/presentation/kitchen_board_screen.dart';
+import '../features/kitchen/presentation/kitchen_shell.dart';
+import '../features/kitchen/presentation/kitchen_stock_screen.dart';
 import '../features/staff/presentation/cash_screen.dart';
 import '../features/staff/presentation/cash_top_up_screen.dart';
 import '../features/staff/presentation/end_shift_screen.dart';
@@ -42,18 +45,23 @@ import '../features/staff/presentation/staff_shell.dart';
 
 const _public = {'/splash', '/onboarding', '/sign-in', '/verify', '/details'};
 
-/// Where a request for [path] must go instead, or null to allow it. Guests use the guest app;
-/// staff, kitchen and admin accounts see the role screen until their own screens exist.
+/// Where a request for [path] must go instead, or null to allow it. One sign-up for everyone; the
+/// role an admin sets decides the app: guests the guest app, staff the staff app, the kitchen the
+/// kitchen board, admins the role screen until the admin panel exists.
 String? redirectFor(UserProfile? profile, String path) {
   if (profile == null) return _public.contains(path) ? null : '/sign-in';
-  final staffPath = path == '/staff' || path.startsWith('/staff/');
+  bool under(String root) => path == root || path.startsWith('$root/');
   switch (profile.userType) {
     case UserType.staff:
-      return staffPath || path == '/splash' ? null : '/staff';
-    case UserType.kitchen || UserType.admin:
+      return under('/staff') || path == '/splash' ? null : '/staff';
+    case UserType.kitchen:
+      return under('/kitchen') || path == '/splash' ? null : '/kitchen';
+    case UserType.admin:
       return path == '/role' ? null : '/role';
     case UserType.guest:
-      if (staffPath || const {'/role', '/sign-in', '/verify', '/details'}.contains(path)) return '/home';
+      if (under('/staff') || under('/kitchen') || const {'/role', '/sign-in', '/verify', '/details'}.contains(path)) {
+        return '/home';
+      }
       return null;
   }
 }
@@ -116,6 +124,21 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/staff/history',
         builder: (_, state) => StaffHistoryScreen(ordersFirst: state.uri.queryParameters['tab'] == 'orders'),
+      ),
+      // Kitchen board: shown when an admin sets the role to kitchen.
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => KitchenShell(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/kitchen', builder: (_, _) => const KitchenBoardScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/kitchen/stock', builder: (_, _) => const KitchenStockScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/kitchen/account', builder: (_, _) => const StaffAccountScreen(withShift: false))],
+          ),
+        ],
       ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => StaffShell(shell: shell),

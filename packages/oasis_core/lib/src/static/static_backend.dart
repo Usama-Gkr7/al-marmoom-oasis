@@ -48,6 +48,7 @@ class StaticBackend {
   late final OrderRepository orders = _StaticOrders(this);
   late final NotificationRepository notifications = _StaticNotifications(this);
   late final StaffRepository staff = _StaticStaff(this);
+  late final KitchenRepository kitchen = _StaticKitchen(this);
 
   /// Demo and tests: what an admin changing the signed-in user's role looks like to the app.
   void changeRole(UserType type) {
@@ -630,6 +631,7 @@ class _StaticStaff implements StaffRepository {
       points: 0,
       guestName: guestName.trim(),
       paidInCash: true,
+      atCounter: true,
     );
     _cash += total;
     _cashCount++;
@@ -677,5 +679,24 @@ class _StaticStaff implements StaffRepository {
     } else {
       _b._update(orderId, (o) => o.copyWith(status: status));
     }
+  }
+}
+
+/// Demo kitchen: the same live orders the staff see, and the shared sold-out set.
+class _StaticKitchen implements KitchenRepository {
+  _StaticKitchen(this._b);
+  final StaticBackend _b;
+
+  @override
+  Stream<List<Order>> watchOrders() => _b.staff.watchOrders();
+
+  @override
+  Future<void> setStatus(String orderId, OrderStatus status) => _b.staff.setStatus(orderId, status);
+
+  @override
+  Future<void> setSoldOut(String itemId, {required bool soldOut}) async {
+    await _b._wait();
+    soldOut ? _b._soldOutIds.add(itemId) : _b._soldOutIds.remove(itemId);
+    _b._soldOut.add(Set.of(_b._soldOutIds));
   }
 }

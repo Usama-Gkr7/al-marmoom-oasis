@@ -32,14 +32,21 @@ void main() {
     expect(redirectFor(_as(UserType.guest), '/staff'), '/home');
     expect(redirectFor(_as(UserType.guest), '/staff/scan'), '/home');
     expect(redirectFor(_as(UserType.guest), '/staffroom'), isNull);
+    expect(redirectFor(_as(UserType.guest), '/kitchen'), '/home');
   });
 
-  test('kitchen and admin accounts land on the role screen', () {
-    for (final type in [UserType.kitchen, UserType.admin]) {
-      expect(redirectFor(_as(type), '/home'), '/role', reason: type.name);
-      expect(redirectFor(_as(type), '/staff'), '/role', reason: type.name);
-      expect(redirectFor(_as(type), '/role'), isNull, reason: type.name);
-    }
+  test('kitchen accounts use the kitchen board only', () {
+    final chef = _as(UserType.kitchen);
+    expect(redirectFor(chef, '/home'), '/kitchen');
+    expect(redirectFor(chef, '/staff'), '/kitchen');
+    expect(redirectFor(chef, '/kitchen'), isNull);
+    expect(redirectFor(chef, '/kitchen/stock'), isNull);
+  });
+
+  test('admin accounts land on the role screen', () {
+    expect(redirectFor(_as(UserType.admin), '/home'), '/role');
+    expect(redirectFor(_as(UserType.admin), '/kitchen'), '/role');
+    expect(redirectFor(_as(UserType.admin), '/role'), isNull);
   });
 
   test('a profile with an unknown account type is refused, not crashed on', () {

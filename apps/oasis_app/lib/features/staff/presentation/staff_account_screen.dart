@@ -9,14 +9,16 @@ import '../../../core/providers/staff.dart';
 import '../../../core/widgets/page.dart';
 import 'staff_widgets.dart';
 
-/// Who is signed in on this device, and signing out (a shared tablet at the counter).
+/// Who is signed in on this device, and signing out (a shared tablet at the counter or in the
+/// kitchen). The kitchen has no shifts, so it leaves them out.
 class StaffAccountScreen extends ConsumerWidget {
-  const StaffAccountScreen({super.key});
+  const StaffAccountScreen({super.key, this.withShift = true});
+  final bool withShift;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(sessionProvider).profile;
-    final shift = ref.watch(currentShiftProvider).value;
+    final shift = withShift ? ref.watch(currentShiftProvider).value : null;
     return OasisPage(
       children: [
         const StaffHeader(eyebrow: 'This device', title: 'Account'),
@@ -28,11 +30,13 @@ class StaffAccountScreen extends ConsumerWidget {
               const SizedBox(height: OasisSpace.sm),
               Text('Signed in with', style: OasisText.caption),
               Text(profile?.email ?? '', style: OasisText.body),
-              const SizedBox(height: OasisSpace.sm),
-              Text(
-                shift == null ? 'No shift open' : 'On shift at ${shift.station.label}',
-                style: OasisText.caption.copyWith(fontSize: 14),
-              ),
+              if (withShift) ...[
+                const SizedBox(height: OasisSpace.sm),
+                Text(
+                  shift == null ? 'No shift open' : 'On shift at ${shift.station.label}',
+                  style: OasisText.caption.copyWith(fontSize: 14),
+                ),
+              ],
             ],
           ),
         ),

@@ -55,6 +55,7 @@ class Order {
     this.queuePosition = 0,
     this.guestName,
     this.paidInCash = false,
+    this.atCounter = false,
   });
 
   final String id;
@@ -77,6 +78,9 @@ class Order {
   /// A walk-in order paid in cash at the counter: no wallet, no points.
   final bool paidInCash;
 
+  /// Taken by staff at the counter (for a walk-in, or a guest whose My QR was scanned), not in the app.
+  final bool atCounter;
+
   int get totalFils => lines.fold(0, (sum, l) => sum + l.totalFils);
 
   Order copyWith({OrderStatus? status, int? queuePosition}) => Order(
@@ -91,5 +95,6 @@ class Order {
     queuePosition: queuePosition ?? this.queuePosition,
     guestName: guestName,
     paidInCash: paidInCash,
+    atCounter: atCounter,
   );
 }

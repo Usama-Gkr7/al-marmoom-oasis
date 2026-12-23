@@ -40,3 +40,28 @@ List<Order> stationQueue(List<Order> orders, String activityId) {
       if (o.status == OrderStatus.paid || o.status == OrderStatus.cooking) o,
   ];
 }
+
+/// Food orders on the kitchen board: new (paid), cooking and ready, oldest first so the longest
+/// wait is on top.
+({List<Order> fresh, List<Order> cooking, List<Order> ready}) kitchenBoard(List<Order> orders) {
+  final food = orders.where((o) => o.type == OrderType.food).toList()..sort((a, b) => a.placedAt.compareTo(b.placedAt));
+  return (
+    fresh: [
+      for (final o in food)
+        if (o.status == OrderStatus.paid) o,
+    ],
+    cooking: [
+      for (final o in food)
+        if (o.status == OrderStatus.cooking) o,
+    ],
+    ready: [
+      for (final o in food)
+        if (o.status == OrderStatus.ready) o,
+    ],
+  );
+}
+
+/// An order still not ready after the prep time (the `food_prep_minutes` setting) is late.
+bool isLate(Order o, int prepMinutes, DateTime now) =>
+    (o.status == OrderStatus.paid || o.status == OrderStatus.cooking) &&
+    now.difference(o.placedAt).inMinutes >= prepMinutes;

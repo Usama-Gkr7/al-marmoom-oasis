@@ -17,7 +17,11 @@ class SupabaseBackend {
   /// Fires when the signed-in user's profile row changes, for example a new role from an admin.
   final _profileChanged = StreamController<void>.broadcast();
 
-  late final CatalogRepository catalog = SupabaseCatalogRepository(_db);
+  /// Fires when a dish or activity changes (sold out, back on), so menus update at once.
+  final _catalogChanged = StreamController<void>.broadcast();
+
+  late final CatalogRepository catalog = SupabaseCatalogRepository(_db, _catalogChanged);
+  late final KitchenRepository kitchen = SupabaseKitchenRepository(_db, _changed);
   late final AuthRepository auth = SupabaseAuthRepository(_db, _profileChanged);
   late final StaffRepository staff = SupabaseStaffRepository(_db, _changed);
   late final WalletRepository wallet = SupabaseWalletRepository(_db, _changed);
@@ -58,6 +62,14 @@ class SupabaseBackend {
           table: 'orders',
           callback: (_) => _changed.add(null),
         );
+    for (final table in ['menu_items', 'activities']) {
+      channel = channel.onPostgresChanges(
+        event: PostgresChangeEvent.update,
+        schema: 'public',
+        table: table,
+        callback: (_) => _catalogChanged.add(null),
+      );
+    }
     for (final table in ['wallet_entries', 'notifications']) {
       channel = channel.onPostgresChanges(
         event: PostgresChangeEvent.all,
@@ -76,8 +88,9 @@ class SupabaseBackend {
 const _refreshEvery = Duration(seconds: 60);
 
 class SupabaseCatalogRepository implements CatalogRepository {
-  SupabaseCatalogRepository(this._db);
+  SupabaseCatalogRepository(this._db, this._changed);
   final SupabaseClient _db;
+  final StreamController<void> _changed;
 
   @override
   Future<List<MenuItem>> menu() => _guard(() async {
@@ -108,7 +121,7 @@ class SupabaseCatalogRepository implements CatalogRepository {
     return {
       for (final r in [...items, ...acts]) r['id'] as String,
     };
-  });
+  }, nudge: _changed.stream);
 }
 
 class SupabaseAuthRepository implements AuthRepository {
@@ -355,20 +368,8 @@ class SupabaseStaffRepository implements StaffRepository {
     return (r!['orders'] as List<dynamic>).map((o) => orderFromRow(o as Map<String, dynamic>)).toList();
   });
 
-  /// Orders still in progress plus today's served ones; Realtime nudges a refresh on every change.
   @override
-  Stream<List<Order>> watchOrders() => _poll(() async {
-    final today = DateTime.now();
-    final since = DateTime(today.year, today.month, today.day).toUtc().toIso8601String();
-    final rows = await _db
-        .from('orders')
-        .select('*, order_items(*)')
-        .or('status.neq.served,created_at.gte.$since')
-        .order('created_at', ascending: false)
-        .order('id', referencedTable: 'order_items')
-        .limit(150);
-    return rows.map(orderFromRow).toList();
-  }, nudge: _changed.stream);
+  Stream<List<Order>> watchOrders() => _watchActiveOrders(_db, _changed);
 
   @override
   Future<StaffHistory> history(DateTime day) => _guard(() async {
@@ -400,11 +401,45 @@ class SupabaseStaffRepository implements StaffRepository {
   });
 
   @override
-  Future<void> setStatus(String orderId, OrderStatus status) => _guard(() async {
-    await _db.rpc<dynamic>('set_order_status', params: {'p_order': orderId, 'p_status': status.name});
-    _changed.add(null);
-  });
+  Future<void> setStatus(String orderId, OrderStatus status) => _setOrderStatus(_db, _changed, orderId, status);
 }
+
+/// The kitchen board: the same live orders as staff, the status moves, and the stock switch.
+class SupabaseKitchenRepository implements KitchenRepository {
+  SupabaseKitchenRepository(this._db, this._changed);
+  final SupabaseClient _db;
+  final StreamController<void> _changed;
+
+  @override
+  Stream<List<Order>> watchOrders() => _watchActiveOrders(_db, _changed);
+
+  @override
+  Future<void> setStatus(String orderId, OrderStatus status) => _setOrderStatus(_db, _changed, orderId, status);
+
+  @override
+  Future<void> setSoldOut(String itemId, {required bool soldOut}) =>
+      _guard(() => _db.rpc<dynamic>('set_sold_out', params: {'p_item': itemId, 'p_sold_out': soldOut}));
+}
+
+/// Orders still in progress plus today's served ones; Realtime nudges a refresh on every change.
+Stream<List<Order>> _watchActiveOrders(SupabaseClient db, StreamController<void> changed) => _poll(() async {
+  final today = DateTime.now();
+  final since = DateTime(today.year, today.month, today.day).toUtc().toIso8601String();
+  final rows = await db
+      .from('orders')
+      .select('*, order_items(*)')
+      .or('status.neq.served,created_at.gte.$since')
+      .order('created_at', ascending: false)
+      .order('id', referencedTable: 'order_items')
+      .limit(150);
+  return rows.map(orderFromRow).toList();
+}, nudge: changed.stream);
+
+Future<void> _setOrderStatus(SupabaseClient db, StreamController<void> changed, String orderId, OrderStatus status) =>
+    _guard(() async {
+      await db.rpc<dynamic>('set_order_status', params: {'p_order': orderId, 'p_status': status.name});
+      changed.add(null);
+    });
 
 // ---- Row mapping (public for tests) ----
 
@@ -602,6 +637,7 @@ Order orderFromRow(Map<String, dynamic> r) => Order(
   queuePosition: (r['queue_position'] as num?)?.toInt() ?? 0,
   guestName: r['guest_name'] as String?,
   paidInCash: r['payment'] == 'cash',
+  atCounter: r['at_counter'] == true || (r['placed_by'] != null && r['placed_by'] != r['user_id']),
 );
 
 LedgerEntry ledgerEntryFromRow(Map<String, dynamic> r) {
