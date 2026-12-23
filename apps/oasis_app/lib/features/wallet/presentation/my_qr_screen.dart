@@ -114,6 +114,8 @@ class _MyQrScreenState extends ConsumerState<MyQrScreen> {
                       QrImageView(
                         data: code.code,
                         size: 206,
+                        // High error correction: the logo in the middle hides some of the code.
+                        errorCorrectionLevel: QrErrorCorrectLevel.H,
                         padding: EdgeInsets.zero,
                         eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: OasisColors.ink),
                         dataModuleStyle: QrDataModuleStyle(

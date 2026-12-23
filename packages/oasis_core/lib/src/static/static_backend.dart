@@ -262,7 +262,7 @@ class _StaticWallet implements WalletRepository {
   @override
   Future<MyQrCode> myQrCode() async {
     await _b._wait();
-    final code = 'AMO:${DateTime.now().microsecondsSinceEpoch.toRadixString(16).padLeft(64, '0')}';
+    final code = 'AMO:${DateTime.now().microsecondsSinceEpoch.toRadixString(16).padLeft(32, '0').toUpperCase()}';
     _b._qrCodes[code] = false;
     return (code: code, expiresAt: DateTime.now().add(const Duration(minutes: 2)));
   }

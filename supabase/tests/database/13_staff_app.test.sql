@@ -1,7 +1,7 @@
 -- Staff app: shifts, cash top-ups, My QR codes and orders taken by staff, all through server functions.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(48);
+select plan(49);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'sara@example.com'),
@@ -28,7 +28,7 @@ select throws_ok($$ select public.staff_scan_guest('AMO:' || repeat('a', 64)) $$
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
 create temp table q on commit drop as select public.my_qr_code() ->> 'code' as code;
 create temp table q2 on commit drop as select public.my_qr_code() ->> 'code' as code;
-select matches((select code from q), '^AMO:[0-9a-f]{64}$', 'My QR is a random code, not the guest id');
+select matches((select code from q), '^AMO:[0-9A-F]{32}$', 'My QR is a short random code in capitals, not the guest id');
 select isnt((select code from q), (select code from q2), 'each My QR code is new');
 
 -- Staff.
@@ -62,6 +62,8 @@ select is(jsonb_array_length(public.staff_find_guest('%%%')), 0, 'a wildcard doe
 -- Scanning My QR.
 select is((public.staff_scan_guest((select code from q)) ->> 'balance_fils')::bigint, 10000::bigint,
   'a scan shows the guest and their wallet');
+select is((public.staff_scan_guest(lower((select code from q))) ->> 'full_name'), 'Sara Al Mansoori',
+  'a code in small letters is read too');
 select throws_ok($$ select public.staff_scan_guest('AMO:11111111-1111-1111-1111-111111111111:3') $$, 'PT400',
   'VALIDATION_FAILED', 'the old QR with the guest id is refused');
 select throws_ok($$ select public.staff_scan_guest('AMO:' || repeat('a', 64)) $$, 'PT409', 'QR_EXPIRED',
