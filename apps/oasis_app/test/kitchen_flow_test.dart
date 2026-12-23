@@ -122,5 +122,17 @@ void main() {
     c.read(routerProvider).go('/kitchen/history');
     await _settle(t);
     expect(find.textContaining('Cancelled: Dish ran out'), findsOneWidget);
+
+    // Back as a guest: the order has left Active and shows as cancelled in History.
+    backend.changeRole(UserType.guest);
+    await _settle(t);
+    c.read(routerProvider).go('/orders');
+    await _settle(t);
+    expect(find.text('#${order.number}'), findsNothing);
+    await t.tap(find.text('History').last);
+    await _settle(t);
+    expect(find.text('#${order.number}'), findsOneWidget);
+    expect(find.text('Cancelled'), findsOneWidget);
+    expect(find.textContaining('back in your wallet · Dish ran out'), findsOneWidget);
   });
 }

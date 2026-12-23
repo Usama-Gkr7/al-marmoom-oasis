@@ -27,7 +27,9 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     final async = ref.watch(ordersProvider);
     final all = async.value ?? const <Order>[];
     final list = all.where((o) => _tab == 0 ? o.status.isActive : !o.status.isActive).toList();
-    final earned = all.fold(0, (s, o) => s + o.points);
+    // Cancelled orders gave their points back, so they do not count here.
+    final kept = all.where((o) => o.status != OrderStatus.cancelled).toList();
+    final earned = kept.fold(0, (s, o) => s + o.points);
 
     return OasisPage(
       maxWidth: OasisLayout.maxContent,
@@ -40,7 +42,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
           const SizedBox(height: 14),
           PointsStrip(
             title: Text('$earned pts earned'),
-            subtitle: 'from ${all.length} order${all.length > 1 ? 's' : ''} · every order earns points',
+            subtitle: 'from ${kept.length} order${kept.length == 1 ? '' : 's'} · every order earns points',
             trailing: OasisLink(label: 'Rewards', onPressed: () => context.push('/rewards')),
           ),
         ],
@@ -94,8 +96,11 @@ class _FoodOrderCard extends StatelessWidget {
             children: [
               Text('#${order.number}', style: OasisText.h2.copyWith(fontSize: 20, fontWeight: FontWeight.w800)),
               const Spacer(),
-              PointsBadge(points: order.points),
-              const SizedBox(width: 8),
+              // A cancelled order's points were taken back, so it shows none.
+              if (order.status != OrderStatus.cancelled) ...[
+                PointsBadge(points: order.points),
+                const SizedBox(width: 8),
+              ],
               if (order.status.isActive)
                 const LiveBadge()
               else
@@ -250,8 +255,10 @@ class _RideTicketCard extends StatelessWidget {
               children: [
                 Text(line.name, style: OasisText.title.copyWith(fontSize: 16)),
                 const SizedBox(height: 6),
-                PointsBadge(points: order.points),
-                const SizedBox(height: 6),
+                if (order.status != OrderStatus.cancelled) ...[
+                  PointsBadge(points: order.points),
+                  const SizedBox(height: 6),
+                ],
                 Text(
                   '#${order.number} · ${line.quantity} $unit${line.quantity > 1 ? 's' : ''}',
                   style: OasisText.caption.copyWith(fontSize: 12),

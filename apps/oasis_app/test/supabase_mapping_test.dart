@@ -180,4 +180,22 @@ void main() {
     final s = settingsFromRow({'notify_orders': false, 'notify_rides': null});
     expect((s.orders, s.rides, s.offers), (false, true, true));
   });
+
+  test('a cancelled server order reads as cancelled, with its reason', () {
+    final o = orderFromRow({
+      'id': 'c1',
+      'number': 'A122',
+      'type': 'food',
+      'status': 'cancelled',
+      'total_fils': 15300,
+      'points': 153,
+      'created_at': '2026-12-23T09:45:00Z',
+      'payment': 'wallet',
+      'cancel_reason': 'Kitchen problem',
+      'order_items': const [],
+    });
+    expect(o.status, OrderStatus.cancelled);
+    expect(o.status.isActive, isFalse);
+    expect(o.cancelReason, 'Kitchen problem');
+  });
 }

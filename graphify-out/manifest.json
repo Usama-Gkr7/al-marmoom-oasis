@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/orders/presentation/orders_screen.dart": {
-    "mtime": 1798016199.4066901,
-    "seen": 1798016612.7903404,
-    "ast_hash": "052ad2a5ae1df6acf4f96bc96051f8fb",
+    "mtime": 1798019472.3472605,
+    "seen": 1798020124.402524,
+    "ast_hash": "35637c2b7c28593be54d2eb41bba4b57",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/profile/presentation/invite_screen.dart": {
@@ -636,9 +636,9 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/test/supabase_mapping_test.dart": {
-    "mtime": 1797941643.120882,
-    "seen": 1797945208.4983568,
-    "ast_hash": "394ae409f2f1c6803713b89ef7e73f38",
+    "mtime": 1798019422.4048142,
+    "seen": 1798020124.403308,
+    "ast_hash": "1c8901ba97444b84abb4d2bd849977a2",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/auth/presentation/role_screen.dart": {
@@ -948,9 +948,9 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/test/kitchen_flow_test.dart": {
-    "mtime": 1798016318.6986988,
-    "seen": 1798016612.7908645,
-    "ast_hash": "4018d571ce655c91f7d38a1e55ad2004",
+    "mtime": 1798019450.157681,
+    "seen": 1798020124.4032063,
+    "ast_hash": "875d99b0519dc26dce5e4ecd52fc6000",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/core/widgets/cancel_order_sheet.dart": {
