@@ -1,7 +1,7 @@
 -- Staff app: shifts, cash top-ups, My QR codes and orders taken by staff, all through server functions.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(49);
+select plan(50);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'sara@example.com'),
@@ -53,8 +53,8 @@ select is(jsonb_array_length(public.staff_find_guest('ans')), 0, 'the middle of 
 select is(public.staff_find_guest('050 123 4567') -> 0 ->> 'id', '11111111-1111-1111-1111-111111111111',
   'a mobile number finds the guest');
 select is(public.staff_find_guest('sara@example.com') -> 0 ->> 'mobile', '••• 4567', 'an email finds the guest, mobile masked');
-select ok(not (public.staff_find_guest('sara') -> 0 ? 'balance_fils') and not (public.staff_find_guest('sara') -> 0 ? 'email'),
-  'a search shows no balance or email');
+select is(public.staff_find_guest('sara') -> 0 ->> 'email', 'sar•••@example.com', 'the email shows partly hidden');
+select ok(not (public.staff_find_guest('sara') -> 0 ? 'balance_fils'), 'a search shows no balance');
 select throws_ok($$ select public.staff_find_guest('sa') $$, 'PT400', 'VALIDATION_FAILED', 'two letters are not enough');
 select is(jsonb_array_length(public.staff_find_guest('Aisha')), 0, 'staff accounts are not offered as guests');
 select is(jsonb_array_length(public.staff_find_guest('%%%')), 0, 'a wildcard does not list every guest');

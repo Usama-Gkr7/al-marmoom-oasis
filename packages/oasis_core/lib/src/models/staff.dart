@@ -47,14 +47,16 @@ class Shift {
   int? get differenceFils => countedFils == null ? null : countedFils! - expectedFils;
 }
 
-/// A guest found by staff, with enough to confirm who they are serving. The mobile is masked
-/// (last 4 digits); the balance comes only from a scanned My QR code, never from a search.
+/// A guest found by staff, with enough to confirm who they are serving. The mobile (last 4 digits)
+/// and email (first 3 letters and domain) are partly hidden; the balance comes only from a scanned
+/// My QR code, never from a search.
 class GuestMatch {
-  const GuestMatch({required this.id, required this.fullName, this.mobile, this.balanceFils, this.points});
+  const GuestMatch({required this.id, required this.fullName, this.mobile, this.email, this.balanceFils, this.points});
 
   final String id;
   final String fullName;
   final String? mobile;
+  final String? email;
   final int? balanceFils;
   final int? points;
 

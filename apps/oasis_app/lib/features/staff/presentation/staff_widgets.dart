@@ -123,6 +123,8 @@ class GuestCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(guest.fullName, style: OasisText.title.copyWith(fontSize: 16)),
+              if (guest.email != null)
+                Text(guest.email!, maxLines: 1, overflow: TextOverflow.ellipsis, style: OasisText.caption),
               if (guest.mobile != null) Text(guest.mobile!, style: OasisText.caption),
             ],
           ),

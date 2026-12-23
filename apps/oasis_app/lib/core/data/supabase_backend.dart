@@ -398,6 +398,7 @@ GuestMatch guestMatchFromJson(Map<String, dynamic> r) => GuestMatch(
   id: r['id'] as String,
   fullName: (r['full_name'] as String?) ?? '',
   mobile: r['mobile'] as String?,
+  email: r['email'] as String?,
   balanceFils: (r['balance_fils'] as num?)?.toInt(),
   points: (r['points'] as num?)?.toInt(),
 );

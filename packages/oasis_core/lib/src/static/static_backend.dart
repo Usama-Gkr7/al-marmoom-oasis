@@ -470,6 +470,7 @@ class _StaticStaff implements StaffRepository {
       id: 'demo-sara',
       fullName: _b._signedIn?.fullName ?? 'Sara Al Mansoori',
       mobile: '••• 4567',
+      email: 'sar•••@example.com',
       balanceFils: _b._summary.balanceFils,
       points: _b._summary.points,
     ),
@@ -477,6 +478,7 @@ class _StaticStaff implements StaffRepository {
       id: 'demo-khalid',
       fullName: 'Khalid Al Ameri',
       mobile: '••• 6543',
+      email: 'kha•••@example.com',
       balanceFils: 12000,
       points: 420,
     ),
@@ -543,7 +545,7 @@ class _StaticStaff implements StaffRepository {
         if (g.fullName.toLowerCase().split(' ').any((w) => w.startsWith(q)) ||
             _demoEmails[g.id] == q ||
             (digits.length >= 7 && digits.endsWith(g.mobile!.substring(4))))
-          GuestMatch(id: g.id, fullName: g.fullName, mobile: g.mobile),
+          GuestMatch(id: g.id, fullName: g.fullName, mobile: g.mobile, email: g.email),
     ];
   }
 
