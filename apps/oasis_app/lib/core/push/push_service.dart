@@ -4,17 +4,14 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:oasis_core/oasis_core.dart';
-import 'package:oasis_ui/oasis_ui.dart';
 
-import '../../app/router.dart';
 import '../providers/providers.dart';
 import '../providers/theme_mode.dart';
 
 /// Push notifications through Firebase Cloud Messaging: links this device to the signed-in guest,
-/// asks for permission once (after the first order, never at launch) and shows a banner for
-/// messages that arrive while the app is open. Does nothing in the static demo, on iPhone until the
+/// asks for permission once (after the first order, never at launch). Banners while the app is open
+/// come from the notifications list itself (NotificationBanners), so they show even without push. Does nothing in the static demo, on iPhone until the
 /// Apple push key is added, or where the Firebase settings are missing.
 final pushServiceProvider = Provider<PushService>((ref) => PushService(ref));
 
@@ -49,12 +46,10 @@ class PushService {
         projectId: _config.projectId,
       ),
     );
-    _subs
-      ..add(FirebaseMessaging.onMessage.listen(_showBanner))
-      // shortcut: the classic FCM token, which send-push targets; move to register()/onRegistered
-      // (installation IDs) once FCM HTTP v1 direct-send by installation ID is confirmed for web.
-      // ignore: deprecated_member_use
-      ..add(FirebaseMessaging.instance.onTokenRefresh.listen(_register));
+    // shortcut: the classic FCM token, which send-push targets; move to register()/onRegistered
+    // (installation IDs) once FCM HTTP v1 direct-send by installation ID is confirmed for web.
+    // ignore: deprecated_member_use
+    _subs.add(FirebaseMessaging.instance.onTokenRefresh.listen(_register));
     return _ready = true;
   }
 
@@ -150,17 +145,5 @@ class PushService {
     if (platform == null) return;
     _token = token;
     await _ref.read(notificationRepositoryProvider).registerDevice(token: token, platform: platform);
-  }
-
-  void _showBanner(RemoteMessage message) {
-    final context = rootNavigatorKey.currentContext;
-    final note = message.notification;
-    if (context == null || note == null) return;
-    showOasisToast(
-      context,
-      title: note.title ?? 'Al Marmoom Oasis',
-      message: note.body,
-      icon: Icons.notifications_active_outlined,
-    );
   }
 }

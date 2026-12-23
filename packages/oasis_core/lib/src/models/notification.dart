@@ -43,3 +43,10 @@ class NotificationSettings {
   NotificationSettings copyWith({bool? orders, bool? rides, bool? offers}) =>
       NotificationSettings(orders: orders ?? this.orders, rides: rides ?? this.rides, offers: offers ?? this.offers);
 }
+
+/// Notifications that just arrived and deserve a banner: not seen before, unread and recent
+/// (a list loaded after a long time away should not fire a stack of old banners). Oldest first.
+List<AppNotification> freshArrivals(Set<String> seen, List<AppNotification> now, DateTime at) => [
+  for (final n in now)
+    if (!seen.contains(n.id) && !n.read && at.difference(n.createdAt) < const Duration(minutes: 5)) n,
+]..sort((a, b) => a.createdAt.compareTo(b.createdAt));

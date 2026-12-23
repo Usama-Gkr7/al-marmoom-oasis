@@ -55,7 +55,11 @@ void main() {
     // End the shift; Done goes back to Home, ready for the next shift.
     c.read(routerProvider).go('/staff/shift');
     await _settle(t);
-    await t.scrollUntilVisible(find.text('Send to the admin to sign off'), 300, scrollable: find.byType(Scrollable).last);
+    await t.scrollUntilVisible(
+      find.text('Send to the admin to sign off'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     await _settle(t, 400);
     await t.tap(find.text('Send to the admin to sign off'));
     await _settle(t);

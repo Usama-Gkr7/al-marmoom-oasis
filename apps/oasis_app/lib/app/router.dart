@@ -27,6 +27,7 @@ import '../features/wallet/presentation/payment_screen.dart';
 import '../features/wallet/presentation/top_up_screen.dart';
 import 'shell.dart';
 import '../core/providers/staff.dart';
+import '../core/widgets/notification_banners.dart';
 import '../features/staff/presentation/cash_screen.dart';
 import '../features/staff/presentation/cash_top_up_screen.dart';
 import '../features/staff/presentation/end_shift_screen.dart';
@@ -137,7 +138,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) => AppShell(shell: shell),
+        builder: (_, _, shell) => NotificationBanners(child: AppShell(shell: shell)),
         branches: [
           StatefulShellBranch(
             routes: [GoRoute(path: '/home', builder: (_, _) => const HomeScreen())],

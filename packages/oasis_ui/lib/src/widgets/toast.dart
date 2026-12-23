@@ -8,25 +8,44 @@ import 'dart:async';
 import 'icons.dart';
 import 'surfaces.dart';
 
-/// Shows a frosted toast at the top that springs in and fades out.
+/// Shows a frosted toast at the top that springs in and fades out. With [onTap] it is a banner the
+/// person can tap (for example to open the order a notification is about); tapping closes it.
 void showOasisToast(
   BuildContext context, {
   required String title,
   String? message,
   IconData icon = Icons.check_rounded,
+  VoidCallback? onTap,
+  Duration duration = const Duration(milliseconds: 3200),
 }) {
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   if (overlay == null) return;
   late final OverlayEntry entry;
   entry = OverlayEntry(
-    builder: (_) => _Toast(title: title, message: message, icon: icon, onDone: () => entry.remove()),
+    builder: (_) => _Toast(
+      title: title,
+      message: message,
+      icon: icon,
+      onTap: onTap,
+      duration: duration,
+      onDone: () => entry.remove(),
+    ),
   );
   overlay.insert(entry);
 }
 
 class _Toast extends StatefulWidget {
-  const _Toast({required this.title, required this.message, required this.icon, required this.onDone});
+  const _Toast({
+    required this.title,
+    required this.message,
+    required this.icon,
+    required this.onDone,
+    required this.duration,
+    this.onTap,
+  });
 
+  final VoidCallback? onTap;
+  final Duration duration;
   final String title;
   final String? message;
   final IconData icon;
@@ -49,11 +68,17 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
   void initState() {
     super.initState();
     _c.forward();
-    _hide = Timer(const Duration(milliseconds: 3200), () async {
-      if (!mounted) return;
-      await _c.reverse();
-      widget.onDone();
-    });
+    _hide = Timer(widget.duration, _close);
+  }
+
+  bool _closing = false;
+
+  Future<void> _close() async {
+    if (!mounted || _closing) return;
+    _closing = true;
+    _hide?.cancel();
+    await _c.reverse();
+    widget.onDone();
   }
 
   @override
@@ -80,34 +105,52 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
           child: Semantics(
             liveRegion: true,
             label: '${widget.title}. ${widget.message ?? ''}',
+            button: widget.onTap != null,
             child: ExcludeSemantics(
-              child: FrostedGlass(
-                radius: OasisRadius.card,
-                padding: const EdgeInsets.all(14),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        gradient: OasisGradients.black,
-                        borderRadius: BorderRadius.circular(13),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onTap == null
+                    ? null
+                    : () {
+                        widget.onTap!();
+                        unawaited(_close());
+                      },
+                // Swipe up to put it away.
+                onVerticalDragEnd: (d) {
+                  if ((d.primaryVelocity ?? 0) < -200) unawaited(_close());
+                },
+                child: FrostedGlass(
+                  radius: OasisRadius.card,
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          gradient: OasisGradients.black,
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: BrandIcon(widget.icon, color: OasisColors.goldLight, size: 20),
                       ),
-                      child: BrandIcon(widget.icon, color: OasisColors.goldLight, size: 20),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(widget.title, style: OasisText.title.copyWith(fontSize: 14)),
-                          if (widget.message != null)
-                            Text(widget.message!, style: OasisText.caption.copyWith(fontSize: 12), maxLines: 2),
-                        ],
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(widget.title, style: OasisText.title.copyWith(fontSize: 14)),
+                            if (widget.message != null)
+                              Text(widget.message!, style: OasisText.caption.copyWith(fontSize: 12), maxLines: 2),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                      if (widget.onTap != null) ...[
+                        const SizedBox(width: 8),
+                        BrandIcon(Icons.chevron_right_rounded, color: OasisColors.muted, size: 20),
+                      ],
+                    ],
+                  ),
                 ),
               ),
             ),
