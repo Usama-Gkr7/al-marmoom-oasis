@@ -6,7 +6,7 @@ import 'package:oasis_ui/oasis_ui.dart';
 
 import 'kitchen_board_screen.dart';
 
-/// The kitchen's tabs: Board, Stock and Account. Same look as the guest and staff apps.
+/// The kitchen's tabs: Board, History, Stock and Account. Same look as the guest and staff apps.
 class KitchenShell extends ConsumerWidget {
   const KitchenShell({super.key, required this.shell});
   final StatefulNavigationShell shell;
@@ -16,6 +16,7 @@ class KitchenShell extends ConsumerWidget {
     final fresh = kitchenBoard(ref.watch(kitchenOrdersProvider).value ?? const []).fresh.length;
     final items = [
       OasisNavItem(icon: Icons.restaurant_rounded, label: 'Board', badge: fresh),
+      const OasisNavItem(icon: Icons.history_rounded, label: 'History'),
       const OasisNavItem(icon: Icons.inventory_2_outlined, label: 'Stock'),
       const OasisNavItem(icon: Icons.lock_outline_rounded, label: 'Account'),
     ];

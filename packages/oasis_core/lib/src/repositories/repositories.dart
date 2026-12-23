@@ -99,6 +99,9 @@ abstract interface class StaffRepository {
   /// The cash top-ups and counter orders this staff member took on [day].
   Future<StaffHistory> history(DateTime day);
 
+  /// Cancels an order that is not ready yet; a wallet order is refunded at once and the guest told.
+  Future<void> cancel(String orderId, {required String reason, String? note});
+
   /// Moves an order on: a ticket to ready (called) or served, food to served (handed over).
   Future<void> setStatus(String orderId, OrderStatus status);
 }
@@ -113,6 +116,12 @@ abstract interface class KitchenRepository {
 
   /// Marks a dish sold out, or back on; it vanishes from guest and staff menus at once.
   Future<void> setSoldOut(String itemId, {required bool soldOut});
+
+  /// Cancels an order that is not ready yet; a wallet order is refunded at once and the guest told.
+  Future<void> cancel(String orderId, {required String reason, String? note});
+
+  /// Every food order placed on [day], newest first, whatever happened to it.
+  Future<List<Order>> history(DateTime day);
 }
 
 /// The guest's notifications, their switches and the devices that receive push.

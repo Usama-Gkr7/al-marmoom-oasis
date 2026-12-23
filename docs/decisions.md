@@ -6,6 +6,7 @@
 | Largest cash top-up without a manager | Stage 1 | AED 2,000 (prototype sample) |
 | Is the cash top-up limit per top-up, per guest per day or per shift? | Stage 1 | Per top-up for now (built); a daily cap per guest stops repeated AED 2,000 top-ups |
 | Should staff see the expected cash before counting the drawer (or count blind)? | Stage 1 | Shown for now; a blind count is safer against skimming |
+| Who cancels a cash order after its shift has closed, and from which drawer is the cash handed back? | Stage 1 | Admin only for now (refused for staff); decide with finance |
 | What a staff tablet does when it loses connection | Stage 1 | Wait and retry; manager can override |
 | Refunds of unused wallet balance | Stage 1 | Agree with finance; show in Help and wallet rules |
 | Does paid wallet credit expire? | Stage 1 | Paid credit does not expire; bonus credit expires after 30 days |

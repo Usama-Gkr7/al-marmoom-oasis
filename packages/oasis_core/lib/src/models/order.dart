@@ -4,14 +4,21 @@ enum OrderStatus {
   paid('Paid', 'Paid · in the kitchen queue'),
   cooking('Cooking', 'Cooking now'),
   ready('Ready', 'Ready to collect'),
-  served('Served', 'Served');
+  served('Served', 'Served'),
+  cancelled('Cancelled', 'Cancelled · refunded');
 
   const OrderStatus(this.label, this.description);
   final String label;
   final String description;
 
-  bool get isActive => this != served;
+  /// The steps an order goes through, in order (a cancelled order leaves the path).
+  static const steps = [paid, cooking, ready, served];
+
+  bool get isActive => this != served && this != cancelled;
 }
+
+/// Why staff cancelled an order; the server accepts these only.
+const cancelReasons = ['Dish ran out', 'Guest changed their mind', 'Kitchen problem', 'Wrong order taken'];
 
 class OrderLine {
   const OrderLine({
@@ -56,6 +63,8 @@ class Order {
     this.guestName,
     this.paidInCash = false,
     this.atCounter = false,
+    this.cancelReason,
+    this.cancelNote,
   });
 
   final String id;
@@ -81,6 +90,10 @@ class Order {
   /// Taken by staff at the counter (for a walk-in, or a guest whose My QR was scanned), not in the app.
   final bool atCounter;
 
+  /// Set when staff cancelled the order: the reason from [cancelReasons] and an optional note.
+  final String? cancelReason;
+  final String? cancelNote;
+
   int get totalFils => lines.fold(0, (sum, l) => sum + l.totalFils);
 
   Order copyWith({OrderStatus? status, int? queuePosition}) => Order(
@@ -96,5 +109,7 @@ class Order {
     guestName: guestName,
     paidInCash: paidInCash,
     atCounter: atCounter,
+    cancelReason: cancelReason,
+    cancelNote: cancelNote,
   );
 }

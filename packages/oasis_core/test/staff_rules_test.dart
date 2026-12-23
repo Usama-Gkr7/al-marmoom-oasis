@@ -72,4 +72,22 @@ void main() {
     expect(isLate(_o('a', OrderType.food, OrderStatus.paid, 14), 15, now), isFalse);
     expect(isLate(_o('a', OrderType.food, OrderStatus.ready, 40), 15, now), isFalse);
   });
+
+  test('orders are found by number (with or without #) or guest name', () {
+    Order o(String id, String number, String name) => Order(
+      id: id,
+      number: number,
+      type: OrderType.food,
+      lines: const [],
+      status: OrderStatus.paid,
+      placedAt: DateTime(2026),
+      points: 0,
+      guestName: name,
+    );
+    final a = o('1', 'A214', 'Sara Al Mansoori');
+    final b = o('2', 'A215', 'Khalid');
+    expect(matchingOrders([a, b], '#a214'), [a]);
+    expect(matchingOrders([a, b], 'khal'), [b]);
+    expect(matchingOrders([a, b], ' '), [a, b]);
+  });
 }

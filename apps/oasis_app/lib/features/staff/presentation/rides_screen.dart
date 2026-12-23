@@ -5,6 +5,7 @@ import 'package:oasis_ui/oasis_ui.dart';
 
 import '../../../core/providers/providers.dart';
 import '../../../core/providers/staff.dart';
+import '../../../core/widgets/cancel_order_sheet.dart';
 import '../../../core/widgets/page.dart';
 import 'qr_scan_panel.dart';
 import 'staff_widgets.dart';
@@ -94,6 +95,11 @@ class _RidesScreenState extends ConsumerState<RidesScreen> {
                 place: i + 1,
                 busy: _busy.contains(o.id),
                 onAction: () => _move(o, o.status == OrderStatus.ready ? OrderStatus.served : OrderStatus.ready),
+                onCancel: () => cancelOrderWithReason(
+                  context,
+                  o,
+                  (reason, note) => ref.read(staffRepositoryProvider).cancel(o.id, reason: reason, note: note),
+                ),
               ),
             ),
         ],
@@ -111,7 +117,14 @@ class _RidesScreenState extends ConsumerState<RidesScreen> {
 }
 
 class _TicketRow extends StatelessWidget {
-  const _TicketRow({required this.order, required this.place, required this.busy, required this.onAction});
+  const _TicketRow({
+    required this.order,
+    required this.place,
+    required this.busy,
+    required this.onAction,
+    required this.onCancel,
+  });
+  final VoidCallback onCancel;
   final Order order;
   final int place;
   final bool busy;
@@ -155,6 +168,11 @@ class _TicketRow extends StatelessWidget {
               ],
             ),
           ),
+          // Only a ticket not yet called can be cancelled (refunded at once).
+          if (!riding) ...[
+            OasisIconButton(icon: Icons.close_rounded, semanticLabel: 'Cancel ticket', onPressed: onCancel),
+            const SizedBox(width: OasisSpace.sm),
+          ],
           OasisButton(
             label: riding ? 'Finish' : 'Call',
             expand: false,

@@ -143,6 +143,11 @@ class StaticBackend {
         'Your order ${o.number} is ready',
         'Collect it at the counter.',
       ),
+      (_, OrderStatus.cancelled) => (
+        o.type == OrderType.food ? NotificationKind.order : NotificationKind.ticket,
+        '${o.type == OrderType.food ? 'Order' : 'Ticket'} ${o.number} cancelled',
+        '${Money.format(o.totalFils)} is back in your wallet. Reason: ${o.cancelReason?.toLowerCase() ?? 'kitchen'}.',
+      ),
       (OrderType.activity, OrderStatus.ready) => (
         NotificationKind.ticket,
         'Ticket ${o.number} is ready',
@@ -464,6 +469,9 @@ class _StaticStaff implements StaffRepository {
           queuePosition: o.queuePosition,
           guestName: _b._signedIn?.fullName,
           paidInCash: o.paidInCash,
+          atCounter: o.atCounter,
+          cancelReason: o.cancelReason,
+          cancelNote: o.cancelNote,
         );
 
   List<GuestMatch> get _guests => [
@@ -670,6 +678,50 @@ class _StaticStaff implements StaffRepository {
   Stream<List<Order>> watchOrders() => _b._withCurrent(_all, _b._orders.stream.map((_) => _all));
 
   @override
+  Future<void> cancel(String orderId, {required String reason, String? note}) async {
+    if (!cancelReasons.contains(reason)) throw const ValidationFailure('Pick a reason.');
+    await _b._wait();
+    Order cancelled(Order o) {
+      if (o.status != OrderStatus.paid && o.status != OrderStatus.cooking) {
+        throw const ValidationFailure('Only an order that is not ready yet can be cancelled.');
+      }
+      return Order(
+        id: o.id,
+        number: o.number,
+        type: o.type,
+        lines: o.lines,
+        status: OrderStatus.cancelled,
+        placedAt: o.placedAt,
+        points: o.points,
+        station: o.station,
+        guestName: o.guestName,
+        paidInCash: o.paidInCash,
+        atCounter: o.atCounter,
+        cancelReason: reason,
+        cancelNote: note,
+      );
+    }
+
+    final i = _others.indexWhere((o) => o.id == orderId);
+    if (i >= 0) {
+      _others[i] = cancelled(_others[i]);
+      _b._orders.add(_b._orderList);
+      return;
+    }
+    final mine = _b._orderList.where((o) => o.id == orderId).firstOrNull;
+    if (mine == null) return;
+    final done = cancelled(mine);
+    _b._update(orderId, (_) => done);
+    _b._credit(mine.totalFils, 'Order ${mine.number} cancelled', reason, LedgerKind.refund);
+  }
+
+  /// Demo: every food order today, from the guest and from others.
+  List<Order> get todaysFood => [
+    for (final o in _all)
+      if (o.type == OrderType.food) o,
+  ];
+
+  @override
   Future<void> setStatus(String orderId, OrderStatus status) async {
     await _b._wait();
     final i = _others.indexWhere((o) => o.id == orderId);
@@ -692,6 +744,19 @@ class _StaticKitchen implements KitchenRepository {
 
   @override
   Future<void> setStatus(String orderId, OrderStatus status) => _b.staff.setStatus(orderId, status);
+
+  @override
+  Future<void> cancel(String orderId, {required String reason, String? note}) =>
+      (_b.staff as _StaticStaff).cancel(orderId, reason: reason, note: note);
+
+  @override
+  Future<List<Order>> history(DateTime day) async {
+    bool same(DateTime d) => d.year == day.year && d.month == day.month && d.day == day.day;
+    return [
+      for (final o in (_b.staff as _StaticStaff).todaysFood)
+        if (same(o.placedAt)) o,
+    ]..sort((a, b) => b.placedAt.compareTo(a.placedAt));
+  }
 
   @override
   Future<void> setSoldOut(String itemId, {required bool soldOut}) async {

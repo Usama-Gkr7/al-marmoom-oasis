@@ -65,3 +65,13 @@ List<Order> stationQueue(List<Order> orders, String activityId) {
 bool isLate(Order o, int prepMinutes, DateTime now) =>
     (o.status == OrderStatus.paid || o.status == OrderStatus.cooking) &&
     now.difference(o.placedAt).inMinutes >= prepMinutes;
+
+/// Orders whose number or guest name contains [query] (any case; a leading # is ignored).
+List<Order> matchingOrders(List<Order> orders, String query) {
+  final q = query.trim().toLowerCase().replaceFirst('#', '');
+  if (q.isEmpty) return orders;
+  return [
+    for (final o in orders)
+      if (o.number.toLowerCase().contains(q) || (o.guestName ?? '').toLowerCase().contains(q)) o,
+  ];
+}

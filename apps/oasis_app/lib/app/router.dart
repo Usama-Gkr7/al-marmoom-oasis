@@ -29,6 +29,7 @@ import 'shell.dart';
 import '../core/providers/staff.dart';
 import '../core/widgets/notification_banners.dart';
 import '../features/kitchen/presentation/kitchen_board_screen.dart';
+import '../features/kitchen/presentation/kitchen_history_screen.dart';
 import '../features/kitchen/presentation/kitchen_shell.dart';
 import '../features/kitchen/presentation/kitchen_stock_screen.dart';
 import '../features/staff/presentation/cash_screen.dart';
@@ -131,6 +132,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           StatefulShellBranch(
             routes: [GoRoute(path: '/kitchen', builder: (_, _) => const KitchenBoardScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/kitchen/history', builder: (_, _) => const KitchenHistoryScreen())],
           ),
           StatefulShellBranch(
             routes: [GoRoute(path: '/kitchen/stock', builder: (_, _) => const KitchenStockScreen())],

@@ -129,6 +129,8 @@ class StaffHistory {
         );
 
   int get topUpsFils => topUps.fold(0, (s, t) => s + t.amountFils);
-  int get cashOrdersFils => orders.where((o) => o.order.paidInCash).fold(0, (s, o) => s + o.order.totalFils);
-  int get walletOrdersFils => orders.where((o) => !o.order.paidInCash).fold(0, (s, o) => s + o.order.totalFils);
+  // Cancelled orders took no money (wallet ones were refunded, cash handed back).
+  Iterable<CounterOrderRecord> get _kept => orders.where((o) => o.order.status != OrderStatus.cancelled);
+  int get cashOrdersFils => _kept.where((o) => o.order.paidInCash).fold(0, (s, o) => s + o.order.totalFils);
+  int get walletOrdersFils => _kept.where((o) => !o.order.paidInCash).fold(0, (s, o) => s + o.order.totalFils);
 }

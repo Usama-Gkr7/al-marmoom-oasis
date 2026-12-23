@@ -112,6 +112,7 @@ class _StaffHistoryScreenState extends ConsumerState<StaffHistoryScreen> {
               amount: o.order.totalFils,
               detail:
                   '#${o.order.number} · ${o.order.paidInCash ? 'Cash' : 'Wallet'} · '
+                  '${o.order.status == OrderStatus.cancelled ? 'Cancelled (${o.order.cancelReason}) · ' : ''}'
                   '${o.order.lines.map((l) => '${l.quantity}× ${l.name}').join(', ')}',
             ),
       ],

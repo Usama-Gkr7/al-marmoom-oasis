@@ -402,6 +402,10 @@ class SupabaseStaffRepository implements StaffRepository {
 
   @override
   Future<void> setStatus(String orderId, OrderStatus status) => _setOrderStatus(_db, _changed, orderId, status);
+
+  @override
+  Future<void> cancel(String orderId, {required String reason, String? note}) =>
+      _cancelOrder(_db, _changed, orderId, reason, note);
 }
 
 /// The kitchen board: the same live orders as staff, the status moves, and the stock switch.
@@ -417,6 +421,25 @@ class SupabaseKitchenRepository implements KitchenRepository {
   Future<void> setStatus(String orderId, OrderStatus status) => _setOrderStatus(_db, _changed, orderId, status);
 
   @override
+  Future<void> cancel(String orderId, {required String reason, String? note}) =>
+      _cancelOrder(_db, _changed, orderId, reason, note);
+
+  @override
+  Future<List<Order>> history(DateTime day) => _guard(() async {
+    final from = DateTime(day.year, day.month, day.day);
+    final rows = await _db
+        .from('orders')
+        .select('*, order_items(*)')
+        .eq('type', 'food')
+        .gte('created_at', from.toUtc().toIso8601String())
+        .lt('created_at', from.add(const Duration(days: 1)).toUtc().toIso8601String())
+        .order('created_at', ascending: false)
+        .order('id', referencedTable: 'order_items')
+        .limit(500);
+    return rows.map(orderFromRow).toList();
+  });
+
+  @override
   Future<void> setSoldOut(String itemId, {required bool soldOut}) =>
       _guard(() => _db.rpc<dynamic>('set_sold_out', params: {'p_item': itemId, 'p_sold_out': soldOut}));
 }
@@ -428,12 +451,23 @@ Stream<List<Order>> _watchActiveOrders(SupabaseClient db, StreamController<void>
   final rows = await db
       .from('orders')
       .select('*, order_items(*)')
-      .or('status.neq.served,created_at.gte.$since')
+      .or('status.in.(paid,cooking,ready),created_at.gte.$since')
       .order('created_at', ascending: false)
       .order('id', referencedTable: 'order_items')
       .limit(150);
   return rows.map(orderFromRow).toList();
 }, nudge: changed.stream);
+
+Future<void> _cancelOrder(
+  SupabaseClient db,
+  StreamController<void> changed,
+  String orderId,
+  String reason,
+  String? note,
+) => _guard(() async {
+  await db.rpc<dynamic>('cancel_order', params: {'p_order': orderId, 'p_reason': reason, 'p_note': note});
+  changed.add(null);
+});
 
 Future<void> _setOrderStatus(SupabaseClient db, StreamController<void> changed, String orderId, OrderStatus status) =>
     _guard(() async {
@@ -637,6 +671,8 @@ Order orderFromRow(Map<String, dynamic> r) => Order(
   queuePosition: (r['queue_position'] as num?)?.toInt() ?? 0,
   guestName: r['guest_name'] as String?,
   paidInCash: r['payment'] == 'cash',
+  cancelReason: r['cancel_reason'] as String?,
+  cancelNote: r['cancel_note'] as String?,
   atCounter: r['at_counter'] == true || (r['placed_by'] != null && r['placed_by'] != r['user_id']),
 );
 
@@ -650,6 +686,7 @@ LedgerEntry ledgerEntryFromRow(Map<String, dynamic> r) {
     'bonus_credit' => ('Bonus credit', 'Expires after 30 days', LedgerKind.bonus),
     'bonus_expiry' => ('Bonus expired', 'Unused bonus credit', LedgerKind.bonus),
     'refund' => ('Refund', reference, LedgerKind.refund),
+    'order_refund' => ('Order refund', reference, LedgerKind.refund),
     _ => ('Order', reference, LedgerKind.order),
   };
   return LedgerEntry(
@@ -703,6 +740,8 @@ AppFailure appFailureFrom(Object error) {
         return const QrExpiredFailure();
       case 'RATE_LIMITED':
         return ValidationFailure(error.hint ?? 'Too many tries. Wait a minute and try again.');
+      case 'SHIFT_CLOSED':
+        return ValidationFailure(error.hint ?? 'This shift is closed. Ask an admin to cancel this cash order.');
     }
     if (error.code == '42501' || error.code == 'PGRST301') return const AuthFailure();
     return const ServerFailure();

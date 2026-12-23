@@ -137,6 +137,11 @@ class _StatusCardState extends ConsumerState<_StatusCard> {
     final (String caption, String headline, String note) = switch (order.status) {
       OrderStatus.ready => ('Your order is', 'Ready', 'Collect it at the café counter and show #${order.number}'),
       OrderStatus.served => ('Your order was', 'Served', 'Enjoy your meal'),
+      OrderStatus.cancelled => (
+        'This order was',
+        'Cancelled',
+        '${Money.format(order.totalFils)} is back in your wallet · ${order.cancelReason ?? ''}',
+      ),
       _ => (
         'Estimated ready in',
         '$left min',
@@ -162,7 +167,7 @@ class _StatusCardState extends ConsumerState<_StatusCard> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              for (final s in OrderStatus.values)
+              for (final s in OrderStatus.steps)
                 Text(
                   s.label,
                   style: OasisText.micro.copyWith(
@@ -245,7 +250,9 @@ class _RideTicket extends StatelessWidget {
     final line = order.lines.first;
     final unit = line.unitName ?? 'rider';
     final done = !order.status.isActive;
-    final queue = done
+    final queue = order.status == OrderStatus.cancelled
+        ? 'Cancelled'
+        : done
         ? 'Done'
         : order.queuePosition == 0
         ? 'Your turn'

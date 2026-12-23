@@ -96,7 +96,15 @@ class _FoodOrderCard extends StatelessWidget {
               const Spacer(),
               PointsBadge(points: order.points),
               const SizedBox(width: 8),
-              if (order.status.isActive) const LiveBadge() else Text('Served', style: OasisText.caption),
+              if (order.status.isActive)
+                const LiveBadge()
+              else
+                Text(
+                  order.status.label,
+                  style: OasisText.caption.copyWith(
+                    color: order.status == OrderStatus.cancelled ? OasisColors.danger : null,
+                  ),
+                ),
             ],
           ),
           Text(
@@ -104,34 +112,40 @@ class _FoodOrderCard extends StatelessWidget {
             style: OasisText.caption.copyWith(fontSize: 12),
           ),
           const SizedBox(height: 16),
-          Semantics(
-            label: 'Status: ${order.status.label}',
-            child: ExcludeSemantics(
-              child: Row(
-                children: [
-                  for (final s in OrderStatus.values) ...[
-                    if (s.index > 0)
-                      Expanded(
-                        child: Container(
-                          height: 3,
-                          margin: const EdgeInsets.only(bottom: 22),
-                          decoration: BoxDecoration(
-                            gradient: s.index <= step ? OasisGradients.gold : null,
-                            color: s.index <= step ? null : OasisColors.line,
-                            borderRadius: BorderRadius.circular(2),
+          if (order.status == OrderStatus.cancelled)
+            Text(
+              '${Money.format(order.totalFils)} back in your wallet · ${order.cancelReason ?? 'Cancelled'}',
+              style: OasisText.caption.copyWith(color: OasisColors.ink),
+            )
+          else
+            Semantics(
+              label: 'Status: ${order.status.label}',
+              child: ExcludeSemantics(
+                child: Row(
+                  children: [
+                    for (final s in OrderStatus.steps) ...[
+                      if (s.index > 0)
+                        Expanded(
+                          child: Container(
+                            height: 3,
+                            margin: const EdgeInsets.only(bottom: 22),
+                            decoration: BoxDecoration(
+                              gradient: s.index <= step ? OasisGradients.gold : null,
+                              color: s.index <= step ? null : OasisColors.line,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
                           ),
                         ),
+                      _StepDot(
+                        label: s.label,
+                        done: s.index < step || order.status == OrderStatus.served,
+                        now: s.index == step && order.status.isActive,
                       ),
-                    _StepDot(
-                      label: s.label,
-                      done: s.index < step || order.status == OrderStatus.served,
-                      now: s.index == step && order.status.isActive,
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
-          ),
           const SizedBox(height: 10),
           Text(order.lines.map((l) => '${l.quantity}× ${l.name}').join(' · '), style: OasisText.caption),
           if (order.status == OrderStatus.ready) ...[
@@ -258,7 +272,9 @@ class _RideTicketCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
-                        done
+                        order.status == OrderStatus.cancelled
+                            ? 'Cancelled · refunded'
+                            : done
                             ? 'Finished'
                             : yourTurn
                             ? 'Go to the station now'

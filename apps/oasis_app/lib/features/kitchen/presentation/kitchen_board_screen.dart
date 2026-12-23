@@ -8,6 +8,7 @@ import 'package:oasis_ui/oasis_ui.dart';
 import '../../../core/format/dates.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/sound/chime.dart';
+import '../../../core/widgets/cancel_order_sheet.dart';
 import '../../../core/widgets/page.dart';
 import '../../staff/presentation/staff_widgets.dart';
 
@@ -28,6 +29,8 @@ class _KitchenBoardScreenState extends ConsumerState<KitchenBoardScreen> {
   bool _sound = false;
   Set<String>? _seen;
   final _busy = <String>{};
+  final _search = TextEditingController();
+  String _query = '';
   Timer? _tick;
 
   @override
@@ -46,6 +49,7 @@ class _KitchenBoardScreenState extends ConsumerState<KitchenBoardScreen> {
   @override
   void dispose() {
     _tick?.cancel();
+    _search.dispose();
     super.dispose();
   }
 
@@ -66,11 +70,17 @@ class _KitchenBoardScreenState extends ConsumerState<KitchenBoardScreen> {
     }
   }
 
+  Future<void> _cancel(Order o) => cancelOrderWithReason(
+    context,
+    o,
+    (reason, note) => ref.read(kitchenRepositoryProvider).cancel(o.id, reason: reason, note: note),
+  );
+
   @override
   Widget build(BuildContext context) {
     final orders = ref.watch(kitchenOrdersProvider);
     final prep = ref.watch(foodPrepMinutesProvider).value ?? 15;
-    final board = kitchenBoard(orders.value ?? const []);
+    final board = kitchenBoard(matchingOrders(orders.value ?? const [], _query));
     final now = DateTime.now();
     final late = [...board.fresh, ...board.cooking].where((o) => isLate(o, prep, now)).length;
     final columns = [
@@ -86,6 +96,7 @@ class _KitchenBoardScreenState extends ConsumerState<KitchenBoardScreen> {
       now: now,
       busy: _busy,
       onMove: _move,
+      onCancel: _cancel,
     );
 
     final header = Row(
@@ -111,6 +122,15 @@ class _KitchenBoardScreenState extends ConsumerState<KitchenBoardScreen> {
       ],
     );
 
+    final search = OasisTextField(
+      label: 'Find an order',
+      showLabel: false,
+      controller: _search,
+      hint: 'Order number or guest name',
+      icon: Icons.search_rounded,
+      onChanged: (v) => setState(() => _query = v),
+    );
+
     if (orders.isLoading && !orders.hasValue) return const Scaffold(body: LoadingView());
     if (orders.hasError && !orders.hasValue) {
       return Scaffold(
@@ -127,6 +147,8 @@ class _KitchenBoardScreenState extends ConsumerState<KitchenBoardScreen> {
             child: Column(
               children: [
                 header,
+                const SizedBox(height: OasisSpace.md),
+                SizedBox(width: 420, child: search),
                 const SizedBox(height: OasisSpace.lg),
                 Expanded(
                   child: Row(
@@ -152,6 +174,8 @@ class _KitchenBoardScreenState extends ConsumerState<KitchenBoardScreen> {
       children: [
         header,
         const SizedBox(height: OasisSpace.md),
+        search,
+        const SizedBox(height: OasisSpace.md),
         SegmentedTabs(
           labels: [for (final c in columns) '${c.$1} · ${c.$2.length}'],
           index: _tab,
@@ -173,8 +197,10 @@ class _Column extends StatelessWidget {
     required this.now,
     required this.busy,
     required this.onMove,
+    required this.onCancel,
   });
 
+  final Future<void> Function(Order) onCancel;
   final String title;
   final List<Order> orders;
   final String empty;
@@ -206,6 +232,7 @@ class _Column extends StatelessWidget {
             minutes: now.difference(o.placedAt).inMinutes,
             busy: busy.contains(o.id),
             onMove: onMove,
+            onCancel: onCancel,
           ),
         ),
     ],
@@ -219,7 +246,9 @@ class _Ticket extends StatelessWidget {
     required this.minutes,
     required this.busy,
     required this.onMove,
+    required this.onCancel,
   });
+  final Future<void> Function(Order) onCancel;
   final Order order;
   final bool late;
   final int minutes;
@@ -304,6 +333,10 @@ class _Ticket extends StatelessWidget {
             loading: busy,
             onPressed: () => onMove(order, next),
           ),
+          if (order.status != OrderStatus.ready)
+            Center(
+              child: OasisTextAction(label: "Can't make it", onPressed: () => onCancel(order)),
+            ),
         ],
       ),
     );

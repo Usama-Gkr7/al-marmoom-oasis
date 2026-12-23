@@ -17,6 +17,6 @@ abstract final class OrderTiming {
     OrderStatus.paid => 0.12,
     OrderStatus.cooking => 0.45,
     OrderStatus.ready => 0.8,
-    OrderStatus.served => 1,
+    OrderStatus.served || OrderStatus.cancelled => 1,
   };
 }

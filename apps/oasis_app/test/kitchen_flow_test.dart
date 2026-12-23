@@ -69,4 +69,58 @@ void main() {
     await _settle(t);
     expect(c.read(soldOutProvider).value, contains('burger'));
   });
+  testWidgets('the kitchen cancels an order it cannot make; the guest is refunded and it shows in history', (t) async {
+    t.view.physicalSize = const Size(390 * 3, 844 * 3);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    final backend = StaticBackend(simulate: false, latency: Duration.zero);
+    addTearDown(backend.dispose);
+    final c = ProviderContainer(overrides: [staticBackendProvider.overrideWithValue(backend)]);
+    addTearDown(c.dispose);
+
+    await t.pumpWidget(UncontrolledProviderScope(container: c, child: const OasisApp()));
+    late Order order;
+    await t.runAsync(() async {
+      final session = c.read(sessionProvider.notifier);
+      await session.sendCode('chef@example.com');
+      await session.verify(CatalogFixtures.demoCode);
+      await session.createProfile(fullName: 'Hassan Chef');
+      await backend.wallet.topUp(amountFils: 50000, method: PaymentMethod.card, idempotencyKey: 'k-top');
+      final burger = CatalogFixtures.menu.firstWhere((m) => m.id == 'burger');
+      order = (await backend.orders.placeOrder(
+        lines: [
+          OrderLine(
+            itemId: burger.id,
+            name: burger.name,
+            unitPriceFils: burger.priceFils,
+            quantity: 2,
+            art: burger.art,
+            note: 'Hot',
+          ),
+        ],
+        idempotencyKey: 'k-burger',
+      )).single;
+    });
+    await _settle(t, 3200);
+
+    final before = c.read(walletSummaryProvider).balanceFils;
+    backend.changeRole(UserType.kitchen);
+    await _settle(t);
+
+    await t.enterText(find.byType(TextField).first, order.number);
+    await _settle(t, 400);
+    await t.tap(find.text("Can't make it"));
+    await _settle(t);
+    await t.tap(find.text('Dish ran out'));
+    await _settle(t, 400);
+    await t.tap(find.text('Cancel the order'));
+    await _settle(t);
+    expect(find.text('#${order.number} cancelled'), findsOneWidget);
+    final after = await t.runAsync(() => backend.wallet.watch().first);
+    expect(after!.balanceFils, before + order.totalFils);
+
+    c.read(routerProvider).go('/kitchen/history');
+    await _settle(t);
+    expect(find.textContaining('Cancelled: Dish ran out'), findsOneWidget);
+  });
 }

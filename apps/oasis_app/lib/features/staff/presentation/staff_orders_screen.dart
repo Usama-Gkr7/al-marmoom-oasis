@@ -6,6 +6,7 @@ import 'package:oasis_ui/oasis_ui.dart';
 
 import '../../../core/providers/providers.dart';
 import '../../../core/providers/staff.dart';
+import '../../../core/widgets/cancel_order_sheet.dart';
 import '../../../core/widgets/page.dart';
 import 'staff_widgets.dart';
 
@@ -75,6 +76,13 @@ class _StaffOrdersScreenState extends ConsumerState<StaffOrdersScreen> {
               order: o,
               busy: _busy.contains(o.id),
               onHandOver: o.status == OrderStatus.ready ? () => _handOver(o) : null,
+              onCancel: o.status == OrderStatus.paid || o.status == OrderStatus.cooking
+                  ? () => cancelOrderWithReason(
+                      context,
+                      o,
+                      (reason, note) => ref.read(staffRepositoryProvider).cancel(o.id, reason: reason, note: note),
+                    )
+                  : null,
             ),
           ),
       ],
@@ -83,7 +91,8 @@ class _StaffOrdersScreenState extends ConsumerState<StaffOrdersScreen> {
 }
 
 class _OrderCard extends StatelessWidget {
-  const _OrderCard({required this.order, required this.busy, this.onHandOver});
+  const _OrderCard({required this.order, required this.busy, this.onHandOver, this.onCancel});
+  final VoidCallback? onCancel;
   final Order order;
   final bool busy;
   final VoidCallback? onHandOver;
@@ -116,7 +125,12 @@ class _OrderCard extends StatelessWidget {
             OasisButton(label: 'Hand over', icon: Icons.check_rounded, loading: busy, onPressed: onHandOver),
           ] else ...[
             const SizedBox(height: OasisSpace.sm),
-            Text(order.status.description, style: OasisText.caption),
+            Row(
+              children: [
+                Expanded(child: Text(order.status.description, style: OasisText.caption)),
+                if (onCancel != null) OasisTextAction(label: 'Cancel order', onPressed: onCancel!),
+              ],
+            ),
           ],
         ],
       ),
