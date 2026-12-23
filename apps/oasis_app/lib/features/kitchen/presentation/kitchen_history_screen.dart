@@ -7,11 +7,14 @@ import '../../../core/format/dates.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/widgets/page.dart';
 import '../../staff/presentation/staff_widgets.dart';
+import 'kitchen_board_screen.dart';
 
 /// Every food order placed on a day, served, cancelled or still going.
-final kitchenHistoryProvider = FutureProvider.autoDispose.family<List<Order>, DateTime>(
-  (ref, day) => ref.watch(kitchenRepositoryProvider).history(day),
-);
+final kitchenHistoryProvider = FutureProvider.autoDispose.family<List<Order>, DateTime>((ref, day) {
+  // Read again whenever any order changes (served, cancelled, new), so the list is always current.
+  ref.watch(kitchenOrdersProvider);
+  return ref.watch(kitchenRepositoryProvider).history(day);
+});
 
 /// The kitchen's order history: any day, searchable by order number or guest, with what happened
 /// to each order (served, cancelled and why, or still in progress).

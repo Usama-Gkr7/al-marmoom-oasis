@@ -1,7 +1,7 @@
 -- Cancelling an order before it is ready: refund, points back, guest told, drawer total.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(25);
+select plan(26);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'sara@example.com'),
@@ -65,6 +65,10 @@ create temp table o5 on commit drop as
   select public.place_order('[{"item_id":"karak","quantity":1}]'::jsonb, 'key-cancel-5') as r;
 select set_config('request.jwt.claims', '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}', true);
 select public.set_order_status((select (r -> 'orders' -> 0 ->> 'id')::uuid from o5), 'cooking');
+select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+select throws_ok($$ select public.cancel_order((select (r -> 'orders' -> 0 ->> 'id')::uuid from o5), 'Kitchen problem', null) $$,
+  'PT409', 'INVALID_STATUS', 'counter staff cannot cancel once the kitchen is cooking');
+select set_config('request.jwt.claims', '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}', true);
 select is((public.cancel_order((select (r -> 'orders' -> 0 ->> 'id')::uuid from o5), 'Kitchen problem', null)
   ->> 'status'), 'cancelled', 'an order being cooked can be cancelled');
 

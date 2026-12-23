@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
 import '../core/providers/theme_mode.dart';
+import '../core/update/update_banner.dart';
 import 'router.dart';
 
 class OasisApp extends ConsumerWidget {
@@ -27,11 +28,13 @@ class OasisApp extends ConsumerWidget {
         OasisColors.useBrightness(brightness);
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-          child: _ThemeFade(
-            brightness: brightness,
-            child: KeyedSubtree(
-              key: ValueKey(brightness),
-              child: OasisBackdrop(child: child ?? const SizedBox.shrink()),
+          child: UpdateBanner(
+            child: _ThemeFade(
+              brightness: brightness,
+              child: KeyedSubtree(
+                key: ValueKey(brightness),
+                child: OasisBackdrop(child: child ?? const SizedBox.shrink()),
+              ),
             ),
           ),
         );

@@ -76,7 +76,8 @@ class _StaffOrdersScreenState extends ConsumerState<StaffOrdersScreen> {
               order: o,
               busy: _busy.contains(o.id),
               onHandOver: o.status == OrderStatus.ready ? () => _handOver(o) : null,
-              onCancel: o.status == OrderStatus.paid || o.status == OrderStatus.cooking
+              // Counter staff cancel only before cooking starts; after that the kitchen decides.
+              onCancel: o.status == OrderStatus.paid
                   ? () => cancelOrderWithReason(
                       context,
                       o,

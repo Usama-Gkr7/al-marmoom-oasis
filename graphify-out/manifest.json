@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/app/app.dart": {
-    "mtime": 1797498473.1456766,
-    "seen": 1797498972.21962,
-    "ast_hash": "80e8dd0cc66731f5606f8c58b60d81ce",
+    "mtime": 1798017689.7267766,
+    "seen": 1798017761.2386744,
+    "ast_hash": "cc7c7316fe0714470287a35b35da1509",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/app/demo_seed.dart": {
@@ -834,9 +834,9 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/staff/presentation/staff_orders_screen.dart": {
-    "mtime": 1798016186.8928,
-    "seen": 1798016612.790631,
-    "ast_hash": "865931ac1a49db4653bc12c9a9cc774f",
+    "mtime": 1798017665.9914565,
+    "seen": 1798017761.240174,
+    "ast_hash": "9e448a87e5cbe122c60b3ee2dc5b1d1c",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/staff/presentation/staff_shell.dart": {
@@ -960,9 +960,33 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/kitchen/presentation/kitchen_history_screen.dart": {
-    "mtime": 1798016142.7106867,
-    "seen": 1798016612.7902412,
-    "ast_hash": "49cd5d8787c9f70c6fc4908b091f9c1b",
+    "mtime": 1798017665.9918096,
+    "seen": 1798017761.2396793,
+    "ast_hash": "f2c7a3523b02d9d061d0ef410764b54d",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/core/update/app_version.dart": {
+    "mtime": 1798017682.149744,
+    "seen": 1798017761.2390966,
+    "ast_hash": "c9f7eba135c33df77887cd517c518720",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/core/update/app_version_stub.dart": {
+    "mtime": 1798017682.154393,
+    "seen": 1798017761.239098,
+    "ast_hash": "3dd13e8827ec3a402da3de5360090f7d",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/core/update/app_version_web.dart": {
+    "mtime": 1798017682.1555347,
+    "seen": 1798017761.2390995,
+    "ast_hash": "8f61c40481666e3523ebaea447c6b0bf",
+    "semantic_hash": ""
+  },
+  "apps/oasis_app/lib/core/update/update_banner.dart": {
+    "mtime": 1798017682.1567004,
+    "seen": 1798017761.2391002,
+    "ast_hash": "f198ccd6e905d025bd67a92bf1d6e274",
     "semantic_hash": ""
   }
 }
