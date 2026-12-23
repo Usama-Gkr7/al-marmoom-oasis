@@ -6,7 +6,7 @@
   "outputDirectory": ".",
   "headers": [
     {
-      "source": "/(index.html|flutter_service_worker.js|firebase-messaging-sw.js|flutter_bootstrap.js|version.json|main.dart.js)",
+      "source": "/(index.html|flutter_service_worker.js|firebase-messaging-sw.js|flutter_bootstrap.js|version.json|main.dart.js|build.txt)",
       "headers": [
         {
           "key": "Cache-Control",
