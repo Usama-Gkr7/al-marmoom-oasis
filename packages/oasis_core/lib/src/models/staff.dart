@@ -13,7 +13,8 @@ enum Station {
 
 enum ShiftStatus { open, submitted, approved }
 
-/// A staff member's shift: the opening float and the cash that should be in the drawer.
+/// A staff member's shift: the opening float, what was taken, and the drawer count. Staff count blind:
+/// [expectedFils] comes from the server for admins only.
 class Shift {
   const Shift({
     required this.id,
@@ -21,7 +22,7 @@ class Shift {
     required this.openingFils,
     required this.startedAt,
     required this.status,
-    required this.expectedFils,
+    this.expectedFils,
     this.cashTopUpsFils = 0,
     this.cashTopUpCount = 0,
     this.cashOrdersFils = 0,
@@ -30,6 +31,10 @@ class Shift {
     this.orderCount = 0,
     this.endedAt,
     this.countedFils,
+    this.staffName,
+    this.signedOffAt,
+    this.signedOffByName,
+    this.signOffNote,
   });
 
   final String id;
@@ -49,12 +54,20 @@ class Shift {
   /// Every counter order taken in this shift, cash and wallet.
   final int orderCount;
 
-  /// Opening float + cash top-ups + cash orders, worked out by the server.
-  final int expectedFils;
+  /// Opening float + cash top-ups + cash orders, worked out by the server; admins only.
+  final int? expectedFils;
   final int? countedFils;
 
-  /// Counted minus expected: negative means cash is missing.
-  int? get differenceFils => countedFils == null ? null : countedFils! - expectedFils;
+  final String? staffName;
+  final DateTime? signedOffAt;
+  final String? signedOffByName;
+  final String? signOffNote;
+
+  /// Counted minus expected: negative means cash is missing. Null until counted, and for staff.
+  int? get differenceFils => switch ((countedFils, expectedFils)) {
+    (final int c, final int e) => c - e,
+    _ => null,
+  };
 }
 
 /// A guest found by staff, with enough to confirm who they are serving: name, email and the last

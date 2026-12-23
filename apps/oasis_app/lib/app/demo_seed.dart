@@ -27,6 +27,10 @@ Future<void> seedDemo(ProviderContainer c) async {
   if (const String.fromEnvironment('DEMO_ROLE') == 'kitchen') {
     c.read(staticBackendProvider).changeRole(UserType.kitchen);
   }
+  // `--dart-define=DEMO_ROLE=admin` shows the admin panel.
+  if (const String.fromEnvironment('DEMO_ROLE') == 'admin') {
+    c.read(staticBackendProvider).changeRole(UserType.admin);
+  }
   // `--dart-define=DEMO_ROLE=staff` shows the staff app, as if an admin had changed the role.
   if (const String.fromEnvironment('DEMO_ROLE') == 'staff') {
     c.read(staticBackendProvider).changeRole(UserType.staff);

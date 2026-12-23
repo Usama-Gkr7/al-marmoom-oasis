@@ -45,9 +45,28 @@ final notificationRepositoryProvider = Provider<NotificationRepository>(
       _live(ref) ? ref.watch(supabaseBackendProvider).notifications : ref.watch(staticBackendProvider).notifications,
 );
 
-final menuProvider = FutureProvider<List<MenuItem>>((ref) => ref.watch(catalogRepositoryProvider).menu());
-final activitiesProvider = FutureProvider<List<Activity>>((ref) => ref.watch(catalogRepositoryProvider).activities());
-final promosProvider = FutureProvider<List<Promo>>((ref) => ref.watch(catalogRepositoryProvider).promos());
+final adminRepositoryProvider = Provider<AdminRepository>(
+  (ref) => _live(ref) ? ref.watch(supabaseBackendProvider).admin : ref.watch(staticBackendProvider).admin,
+);
+
+/// Counts the admin's changes to dishes, rides and offers, so the menus below reload at once.
+final catalogVersionProvider = StreamProvider<int>((ref) {
+  var version = 0;
+  return ref.watch(catalogRepositoryProvider).changes().map((_) => ++version);
+});
+
+final menuProvider = FutureProvider<List<MenuItem>>((ref) {
+  ref.watch(catalogVersionProvider);
+  return ref.watch(catalogRepositoryProvider).menu();
+});
+final activitiesProvider = FutureProvider<List<Activity>>((ref) {
+  ref.watch(catalogVersionProvider);
+  return ref.watch(catalogRepositoryProvider).activities();
+});
+final promosProvider = FutureProvider<List<Promo>>((ref) {
+  ref.watch(catalogVersionProvider);
+  return ref.watch(catalogRepositoryProvider).promos();
+});
 final comingSoonProvider = FutureProvider<List<ComingSoon>>((ref) => ref.watch(catalogRepositoryProvider).comingSoon());
 final soldOutProvider = StreamProvider<Set<String>>((ref) => ref.watch(catalogRepositoryProvider).soldOut());
 

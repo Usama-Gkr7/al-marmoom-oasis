@@ -10,6 +10,7 @@ export 'src/domain/order_timing.dart';
 export 'src/domain/staff_rules.dart';
 export 'src/errors/app_failure.dart';
 export 'src/fixtures/catalog_fixtures.dart';
+export 'src/models/admin.dart';
 export 'src/models/catalog.dart';
 export 'src/models/notification.dart';
 export 'src/models/order.dart';

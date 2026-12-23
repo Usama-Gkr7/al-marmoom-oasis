@@ -52,10 +52,10 @@ select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-2222222
 select public.start_shift('cafe', 10000);
 create temp table c on commit drop as
   select public.staff_cash_order('Walk-in', '[{"item_id":"karak","quantity":2}]'::jsonb, 'key-cancel-cash') as r;
-select ok((public.current_shift() ->> 'expected_fils')::bigint > 10000, 'a cash order adds to the drawer');
+select is((public.current_shift() ->> 'cash_order_count')::int, 1, 'a cash order adds to the drawer');
 select is((public.cancel_order((select (r -> 'orders' -> 0 ->> 'id')::uuid from c), 'Guest changed their mind', null)
   ->> 'status'), 'cancelled', 'counter staff cancel a walk-in order');
-select is((public.current_shift() ->> 'expected_fils')::bigint, 10000::bigint, 'and the drawer total drops back');
+select is((public.current_shift() ->> 'cash_order_count')::int, 0, 'and the drawer total drops back');
 select is((public.current_shift() ->> 'order_count')::int, 0, 'a cancelled order is not counted for the shift');
 
 -- Cancelling from Cooking works too.

@@ -154,15 +154,13 @@ class _ShiftCard extends StatelessWidget {
           ],
         ),
         const SizedBox(height: OasisSpace.md),
-        Text('Expected cash in drawer', style: OasisText.caption.copyWith(color: OasisColors.onInkMuted)),
-        CountUpText(
-          value: shift.expectedFils,
-          format: Money.format,
-          style: OasisText.display.copyWith(color: OasisColors.onInk, fontSize: 34),
-        ),
+        // Blind count: staff never see the expected drawer total; the admin compares it at sign-off.
+        Text('Counter orders this shift', style: OasisText.caption.copyWith(color: OasisColors.onInkMuted)),
+        Text('${shift.orderCount}', style: OasisText.display.copyWith(color: OasisColors.onInk, fontSize: 34)),
         const SizedBox(height: OasisSpace.sm),
         Text(
-          '${Money.format(shift.cashTopUpsFils)} cash top-ups · ${Money.format(shift.cashOrdersFils)} cash orders',
+          '${shift.cashTopUpCount} cash ${shift.cashTopUpCount == 1 ? 'top-up' : 'top-ups'}'
+          ' · ${shift.cashOrderCount} cash ${shift.cashOrderCount == 1 ? 'order' : 'orders'}',
           style: OasisText.caption.copyWith(color: OasisColors.goldLight),
         ),
       ],

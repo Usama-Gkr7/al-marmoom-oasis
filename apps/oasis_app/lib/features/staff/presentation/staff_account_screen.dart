@@ -1,7 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
 import '../../../core/providers/session.dart';
@@ -44,27 +42,10 @@ class StaffAccountScreen extends ConsumerWidget {
         if (shift != null)
           Text('Signing out keeps your shift open. End it on the Shift tab when you finish.', style: OasisText.caption),
         const SizedBox(height: OasisSpace.xl),
-        OasisButton(
-          label: 'Sign out',
-          icon: Icons.logout_rounded,
-          style: OasisButtonStyle.ghost,
-          onPressed: () async {
-            final yes = await showOasisConfirm(
-              context,
-              title: 'Sign out?',
-              message: shift == null
-                  ? 'You are signed in as ${profile?.email ?? ''}.'
-                  : 'Your shift at ${shift.station.label} stays open. End it on the Shift tab when you finish.',
-              confirmLabel: 'Sign out',
-            );
-            if (!yes) return;
-            try {
-              await ref.read(sessionProvider.notifier).signOut();
-              if (context.mounted) context.go('/sign-in');
-            } on AppFailure catch (e) {
-              if (context.mounted) showFailure(context, e);
-            }
-          },
+        SignOutButton(
+          message: shift == null
+              ? 'You are signed in as ${profile?.email ?? ''}.'
+              : 'Your shift at ${shift.station.label} stays open. End it on the Shift tab when you finish.',
         ),
       ],
     );

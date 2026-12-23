@@ -44,8 +44,7 @@ create temp table s1 on commit drop as select public.start_shift('cafe', 50000) 
 select is((select r ->> 'station_label' from s1), 'Café counter', 'the shift starts at the café counter');
 select is((select public.start_shift('camel', 0) ->> 'id'), (select r ->> 'id' from s1),
   'a second start returns the open shift');
-select is((select (public.current_shift() ->> 'expected_fils')::bigint), 50000::bigint,
-  'expected cash starts at the opening float');
+select ok(not (public.current_shift() ? 'expected_fils'), 'staff count blind: no expected cash');
 
 -- Finding guests for a cash top-up.
 select is(public.staff_find_guest('sar') -> 0 ->> 'full_name', 'Sara Al Mansoori', 'the start of a name finds the guest');
@@ -124,12 +123,12 @@ select throws_ok($$ select count(*) from generate_series(1, 40) n, lateral publi
   'PT409', 'RATE_LIMITED', 'searches are limited per minute');
 
 -- End of shift: opening 500 + cash top-up 200 + cash order 124 = 824 expected.
-select is((select (public.current_shift() ->> 'expected_fils')::bigint), 82400::bigint,
-  'expected cash adds cash top-ups and cash orders');
+select is((select (j ->> 'cash_top_up_count') || '/' || (j ->> 'cash_order_count') || '/' || (j ? 'cash_orders_fils')::text
+  from (select public.current_shift() as j) x), '1/1/false', 'staff see counts, not the cash totals, while counting blind');
 select throws_ok($$ select public.end_shift('{"300":1}'::jsonb) $$, 'PT400', 'VALIDATION_FAILED',
   'only real notes and coins are counted');
-select is((select (public.end_shift('{"50000":1,"10000":3}'::jsonb) ->> 'difference_fils')::bigint), -2400::bigint,
-  'the server adds up the count and compares it with the expected cash');
+select is((select (public.end_shift('{"50000":1,"10000":3}'::jsonb) ->> 'counted_fils')::bigint), 80000::bigint,
+  'the server adds up the count');
 
 reset role;
 select is((select count(*)::int from public.wallet_entries where kind = 'cash_top_up'), 1, 'one cash line in the ledger');

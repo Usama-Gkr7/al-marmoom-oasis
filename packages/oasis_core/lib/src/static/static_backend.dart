@@ -10,7 +10,10 @@ import '../models/order.dart';
 import '../models/staff.dart';
 import '../models/user.dart';
 import '../models/wallet.dart';
+import '../models/admin.dart';
 import '../repositories/repositories.dart';
+
+part 'static_admin.dart';
 
 /// In-memory stand-in for the backend while the app runs on static data.
 ///
@@ -49,6 +52,38 @@ class StaticBackend {
   late final NotificationRepository notifications = _StaticNotifications(this);
   late final StaffRepository staff = _StaticStaff(this);
   late final KitchenRepository kitchen = _StaticKitchen(this);
+  late final AdminRepository admin = _StaticAdmin(this);
+
+  /// What the admin panel edits: dishes, ride prices, offers and settings.
+  late List<AdminDish> _dishes = [for (final (i, m) in CatalogFixtures.menu.indexed) AdminDish(item: m, sortOrder: i)];
+  late List<AdminActivity> _activities = [
+    for (final a in CatalogFixtures.activities)
+      AdminActivity(
+        id: a.id,
+        name: a.name,
+        kind: a.kind,
+        options: [
+          for (final (i, o) in a.options.indexed) (id: a.id.hashCode + i, minutes: o.minutes, priceFils: o.priceFils),
+        ],
+      ),
+  ];
+  late List<AdminPromo> _promoList = [
+    for (final (i, p) in CatalogFixtures.promos.indexed) AdminPromo(id: i + 1, promo: p, sortOrder: i),
+  ];
+  final Map<String, num> _settingValues = {
+    'bonus_credit_expiry_days': 30,
+    'cash_top_up_manager_above_fils': 200000,
+    'food_prep_minutes': 15,
+    'late_order_warning_minutes': 15,
+    'points_per_aed': 1,
+    'ride_skip_minutes': 10,
+    'test_top_ups_enabled': 1,
+    'wallet_max_balance_fils': 500000,
+    'wallet_pin_above_fils': 20000,
+  };
+  final _catalogChanged = StreamController<void>.broadcast();
+
+  num _setting(String key) => _settingValues[key] ?? 0;
 
   /// Demo and tests: what an admin changing the signed-in user's role looks like to the app.
   void changeRole(UserType type) {
@@ -180,6 +215,7 @@ class StaticBackend {
     _soldOut.close();
     _notes.close();
     _profiles.close();
+    _catalogChanged.close();
   }
 }
 
@@ -188,11 +224,36 @@ class _StaticCatalog implements CatalogRepository {
   final StaticBackend _b;
 
   @override
-  Future<List<MenuItem>> menu() async => CatalogFixtures.menu;
+  Future<List<MenuItem>> menu() async => [
+    for (final d in _b._dishes)
+      if (d.active) d.item,
+  ];
   @override
-  Future<List<Activity>> activities() async => CatalogFixtures.activities;
+  Future<List<Activity>> activities() async => [
+    for (final a in CatalogFixtures.activities)
+      if (_b._activities.firstWhere((x) => x.id == a.id) case final edit when edit.active)
+        Activity(
+          id: a.id,
+          name: a.name,
+          kind: a.kind,
+          station: a.station,
+          options: [for (final o in edit.options) ActivityOption(minutes: o.minutes, priceFils: o.priceFils)],
+          description: a.description,
+          art: a.art,
+          photo: a.photo,
+          unitLabel: a.unitLabel,
+          unitName: a.unitName,
+          waitMinutes: a.waitMinutes,
+        ),
+  ];
   @override
-  Future<List<Promo>> promos() async => CatalogFixtures.promos;
+  Future<List<Promo>> promos() async => [
+    for (final p in [..._b._promoList]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)))
+      if (p.active) p.promo,
+  ];
+
+  @override
+  Stream<void> changes() => _b._catalogChanged.stream;
   @override
   Future<List<ComingSoon>> comingSoon() async => CatalogFixtures.comingSoon;
   @override
@@ -304,7 +365,7 @@ class _StaticOrders implements OrderRepository {
   Stream<List<Order>> watch() => _b._withCurrent(_b._orderList, _b._orders.stream);
 
   @override
-  Future<int> foodPrepMinutes() async => 15;
+  Future<int> foodPrepMinutes() async => _b._setting('food_prep_minutes').toInt();
 
   @override
   Future<List<Order>> placeOrder({required List<OrderLine> lines, required String idempotencyKey}) async {
@@ -515,23 +576,48 @@ class _StaticStaff implements StaffRepository {
       expectedFils: s.openingFils + _topUps + _cash,
       endedAt: endedAt,
       countedFils: counted,
+      staffName: s.staffName,
     );
   }
 
+  /// What staff see: the server keeps the expected cash for the admin (blind count).
+  static Shift _blind(Shift s) => Shift(
+    id: s.id,
+    station: s.station,
+    openingFils: s.openingFils,
+    startedAt: s.startedAt,
+    status: s.status,
+    cashTopUpsFils: s.cashTopUpsFils,
+    cashTopUpCount: s.cashTopUpCount,
+    cashOrdersFils: s.cashOrdersFils,
+    cashOrderCount: s.cashOrderCount,
+    walletOrdersFils: s.walletOrdersFils,
+    orderCount: s.orderCount,
+    endedAt: s.endedAt,
+    countedFils: s.countedFils,
+    staffName: s.staffName,
+    signedOffAt: s.signedOffAt,
+    signedOffByName: s.signedOffByName,
+    signOffNote: s.signOffNote,
+  );
+
   @override
-  Future<Shift?> currentShift() async => _shift == null ? null : _shift = _with();
+  Future<Shift?> currentShift() async => _shift == null ? null : _blind(_shift = _with());
 
   @override
   Future<Shift> startShift({required Station station, required int openingFils}) async {
     if (openingFils < 0) throw const ValidationFailure('Enter the opening cash.');
     await _b._wait();
-    return _shift ??= Shift(
-      id: 'SH${DateTime.now().millisecondsSinceEpoch}',
-      station: station,
-      openingFils: openingFils,
-      startedAt: DateTime.now(),
-      status: ShiftStatus.open,
-      expectedFils: openingFils,
+    return _blind(
+      _shift ??= Shift(
+        id: 'SH${DateTime.now().millisecondsSinceEpoch}',
+        station: station,
+        openingFils: openingFils,
+        startedAt: DateTime.now(),
+        status: ShiftStatus.open,
+        expectedFils: openingFils,
+        staffName: _b._signedIn?.fullName,
+      ),
     );
   }
 
@@ -543,7 +629,7 @@ class _StaticStaff implements StaffRepository {
     _pastShifts.add(done);
     _shift = null;
     _topUps = _topUpCount = _cash = _cashCount = _walletFils = _walletCount = 0;
-    return done;
+    return _blind(done);
   }
 
   @override
@@ -576,7 +662,8 @@ class _StaticStaff implements StaffRepository {
     _open();
     if (_keys[idempotencyKey] case final int balance) return balance;
     if (amountFils < 100 || amountFils % 100 != 0) throw const ValidationFailure('Enter the cash in whole dirhams.');
-    if (amountFils > 200000) throw const CashLimitFailure(200000);
+    final limit = _b._setting('cash_top_up_manager_above_fils').toInt();
+    if (amountFils > limit) throw CashLimitFailure(limit);
     await _b._wait();
     _topUps += amountFils;
     _topUpCount++;
@@ -661,7 +748,7 @@ class _StaticStaff implements StaffRepository {
       day: day,
       shifts: [
         for (final s in [..._pastShifts, if (_shift != null) _with()])
-          if (same(s.startedAt)) s,
+          if (same(s.startedAt)) _blind(s),
       ],
       topUps: [
         for (final t in _history.reversed)

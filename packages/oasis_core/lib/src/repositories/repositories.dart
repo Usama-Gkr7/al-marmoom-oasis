@@ -1,3 +1,4 @@
+import '../models/admin.dart';
 import '../models/catalog.dart';
 import '../models/notification.dart';
 import '../models/order.dart';
@@ -14,6 +15,9 @@ abstract interface class CatalogRepository {
 
   /// Ids of items the kitchen has marked sold out.
   Stream<Set<String>> soldOut();
+
+  /// Fires when an admin changes a dish, ride or offer, so menus reload at once.
+  Stream<void> changes();
 }
 
 /// Email sign-in with a one-time code.
@@ -137,4 +141,57 @@ abstract interface class NotificationRepository {
 
   /// Stops push to this device, for example on sign-out.
   Future<void> forgetDevice(String token);
+}
+
+/// The admin panel. Every write is checked again on the server: roles, cash, refunds, cancels and
+/// sign-offs go through server functions, and catalog, offers and settings through admin-only rules.
+abstract interface class AdminRepository {
+  /// Users by name, email or mobile; the newest first when [query] is empty. At most 50.
+  Future<List<AdminUser>> findUsers(String query);
+  Future<AdminUserDetail> user(String id);
+
+  /// Gives a user a new role; their app switches at once. An admin cannot change their own role.
+  Future<void> setUserType(String userId, UserType type);
+
+  /// Cash a guest handed to an admin, above the staff limit. Whole dirhams. Returns the new balance.
+  Future<int> cashTopUp({required String userId, required int amountFils, required String idempotencyKey});
+
+  /// Gives a guest's own money back out of the wallet (bonus credit is never refunded).
+  Future<void> refund({
+    required String userId,
+    required int amountFils,
+    required String reason,
+    required String idempotencyKey,
+  });
+
+  /// One Dubai day of money: totals, top-ups, refunds, orders and shifts.
+  Future<DayReport> dayReport(DateTime day);
+
+  /// Signs off a counted shift, once.
+  Future<Shift> signOffShift(String shiftId, {String? note});
+
+  /// Cancels an order that is not ready yet, including a cash order after its shift closed.
+  Future<void> cancel(String orderId, {required String reason, String? note});
+
+  /// Every dish, on and off.
+  Future<List<AdminDish>> dishes();
+
+  /// Saves a dish; a new one when its id is not on the menu yet.
+  Future<void> saveDish(AdminDish dish);
+
+  /// Every ride, tour and henna session with its prices.
+  Future<List<AdminActivity>> activities();
+  Future<void> saveActivity(AdminActivity activity);
+
+  /// Uploads a dish or offer photo (JPEG, PNG or WebP, up to 2 MB) and returns its public address.
+  Future<String> uploadPhoto({required List<int> bytes, required String fileName});
+
+  Future<List<AdminPromo>> promos();
+
+  /// Saves an offer; a new one when its id is null.
+  Future<void> savePromo(AdminPromo promo);
+  Future<void> deletePromo(int id);
+
+  Future<List<AppSetting>> settings();
+  Future<void> saveSetting(String key, num value);
 }

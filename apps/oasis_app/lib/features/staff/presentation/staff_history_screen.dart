@@ -5,6 +5,7 @@ import 'package:oasis_ui/oasis_ui.dart';
 
 import '../../../core/format/dates.dart';
 import '../../../core/providers/providers.dart';
+import '../../../core/widgets/day_stepper.dart';
 import '../../../core/widgets/page.dart';
 import 'staff_widgets.dart';
 
@@ -27,10 +28,8 @@ class _StaffHistoryScreenState extends ConsumerState<StaffHistoryScreen> {
   late int _tab = widget.ordersFirst ? 1 : 0;
   String? _shiftId;
 
-  bool get _today => DateUtils.isSameDay(_day, DateTime.now());
-
-  void _move(int days) => setState(() {
-    _day = DateUtils.addDaysToDate(_day, days);
+  void _show(DateTime day) => setState(() {
+    _day = day;
     _shiftId = null;
   });
 
@@ -43,18 +42,7 @@ class _StaffHistoryScreenState extends ConsumerState<StaffHistoryScreen> {
       title: 'My history',
       showBack: true,
       children: [
-        Row(
-          children: [
-            OasisIconButton(icon: Icons.chevron_left_rounded, semanticLabel: 'Day before', onPressed: () => _move(-1)),
-            Expanded(
-              child: Text(_today ? 'Today' : _dayLabel(_day), textAlign: TextAlign.center, style: OasisText.title),
-            ),
-            if (_today)
-              const SizedBox(width: 44)
-            else
-              OasisIconButton(icon: Icons.chevron_right_rounded, semanticLabel: 'Next day', onPressed: () => _move(1)),
-          ],
-        ),
+        DayStepper(day: _day, onChanged: _show),
         const SizedBox(height: OasisSpace.md),
         if (all != null && all.shifts.isNotEmpty) ...[
           Text(all.shifts.length == 1 ? 'Your shift' : 'Your ${all.shifts.length} shifts', style: OasisText.label),
@@ -158,17 +146,19 @@ class _ShiftCard extends StatelessWidget {
             ),
             const SizedBox(height: OasisSpace.sm),
             Text(
-              'Top-ups ${Money.format(shift.cashTopUpsFils)} · Cash orders ${Money.format(shift.cashOrdersFils)}'
-              ' · Wallet orders ${Money.format(shift.walletOrdersFils)}',
+              // While the shift is open the server sends counts only, so the drawer is counted blind.
+              shift.status == ShiftStatus.open
+                  ? '${shift.cashTopUpCount} cash top-ups · ${shift.cashOrderCount} cash orders'
+                  : 'Top-ups ${Money.format(shift.cashTopUpsFils)} · Cash orders ${Money.format(shift.cashOrdersFils)}'
+                        ' · Wallet orders ${Money.format(shift.walletOrdersFils)}',
               style: OasisText.caption.copyWith(color: OasisColors.ink),
             ),
-            Text(
-              diff == null
-                  ? 'Expected in drawer ${Money.format(shift.expectedFils)}'
-                  : 'Expected ${Money.format(shift.expectedFils)} · Counted ${Money.format(shift.countedFils!)}'
-                        ' · ${diff == 0 ? 'Exact' : '${diff < 0 ? 'Short' : 'Over'} ${Money.format(diff.abs())}'}',
-              style: OasisText.caption.copyWith(color: diff != null && diff < 0 ? OasisColors.danger : null),
-            ),
+            if (shift.countedFils case final counted?)
+              Text(
+                'Counted ${Money.format(counted)}'
+                '${diff == null ? '' : ' · ${diff == 0 ? 'Exact' : '${diff < 0 ? 'Short' : 'Over'} ${Money.format(diff.abs())}'}'}',
+                style: OasisText.caption.copyWith(color: diff != null && diff < 0 ? OasisColors.danger : null),
+              ),
           ],
         ),
       ),
@@ -242,6 +232,3 @@ class _Row extends StatelessWidget {
     ),
   );
 }
-
-const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-String _dayLabel(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';

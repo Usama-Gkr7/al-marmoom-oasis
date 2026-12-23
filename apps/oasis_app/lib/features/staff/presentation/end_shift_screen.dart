@@ -128,7 +128,7 @@ class _EndShiftScreenState extends ConsumerState<EndShiftScreen> {
           ),
         ),
         const SizedBox(height: OasisSpace.md),
-        _Totals(expected: s.expectedFils, counted: counted),
+        _Counted(counted: counted),
         const SizedBox(height: OasisSpace.xl),
         OasisButton(label: 'Send to the admin to sign off', loading: _busy, onPressed: _submit),
       ],
@@ -136,40 +136,17 @@ class _EndShiftScreenState extends ConsumerState<EndShiftScreen> {
   }
 }
 
-class _Totals extends StatelessWidget {
-  const _Totals({required this.expected, required this.counted});
-  final int expected;
+/// Blind count: staff see only what they counted; the admin compares it with the expected cash.
+class _Counted extends StatelessWidget {
+  const _Counted({required this.counted});
   final int counted;
 
   @override
-  Widget build(BuildContext context) {
-    final diff = counted - expected;
-    return GlassCard(
-      child: Column(
-        children: [
-          _row('Expected in drawer', Money.format(expected)),
-          _row('Counted', Money.format(counted)),
-          const Divider(height: 20),
-          _row(
-            'Difference',
-            diff == 0 ? 'Exact' : '${diff < 0 ? '–' : '+'} ${Money.format(diff.abs())}',
-            strong: true,
-            color: diff < 0 ? OasisColors.danger : null,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _row(String a, String b, {bool strong = false, Color? color}) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 2),
+  Widget build(BuildContext context) => GlassCard(
     child: Row(
       children: [
-        Expanded(child: Text(a, style: strong ? OasisText.title : OasisText.caption.copyWith(fontSize: 14))),
-        Text(
-          b,
-          style: OasisText.title.copyWith(fontSize: strong ? 16 : 14, color: color),
-        ),
+        Expanded(child: Text('Counted', style: OasisText.title)),
+        Text(Money.format(counted), style: OasisText.title.copyWith(fontSize: 16)),
       ],
     ),
   );
@@ -191,7 +168,7 @@ class _Submitted extends StatelessWidget {
             '${shift.station.label} · ${clockTime(shift.startedAt)}–${clockTime(shift.endedAt ?? DateTime.now())}. '
             'An admin reviews the count in the admin panel.',
       ),
-      _Totals(expected: shift.expectedFils, counted: shift.countedFils ?? 0),
+      _Counted(counted: shift.countedFils ?? 0),
       const SizedBox(height: OasisSpace.xl),
       OasisButton(label: 'Done', onPressed: onNext),
     ],

@@ -5,12 +5,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oasis_core/oasis_core.dart';
 
 import '../core/providers/session.dart';
-import '../features/auth/presentation/role_screen.dart';
 import '../features/notifications/presentation/notifications_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/auth/presentation/sign_up_details_screen.dart';
 import '../features/auth/presentation/verify_code_screen.dart';
 import '../features/auth/presentation/wallet_ready_screen.dart';
+import '../features/admin/presentation/admin_edit_screens.dart';
+import '../features/admin/presentation/admin_menu_screen.dart';
+import '../features/admin/presentation/admin_money_screen.dart';
+import '../features/admin/presentation/admin_overview_screen.dart';
+import '../features/admin/presentation/admin_settings_screen.dart';
+import '../features/admin/presentation/admin_shell.dart';
+import '../features/admin/presentation/admin_user_screen.dart';
+import '../features/admin/presentation/admin_users_screen.dart';
 import '../features/cart/presentation/order_placed_screen.dart';
 import '../features/cart/presentation/review_order_screen.dart';
 import '../features/explore/presentation/explore_screen.dart';
@@ -48,7 +55,7 @@ const _public = {'/splash', '/onboarding', '/sign-in', '/verify', '/details'};
 
 /// Where a request for [path] must go instead, or null to allow it. One sign-up for everyone; the
 /// role an admin sets decides the app: guests the guest app, staff the staff app, the kitchen the
-/// kitchen board, admins the role screen until the admin panel exists.
+/// kitchen board, admins the admin panel.
 String? redirectFor(UserProfile? profile, String path) {
   if (profile == null) return _public.contains(path) ? null : '/sign-in';
   bool under(String root) => path == root || path.startsWith('$root/');
@@ -58,9 +65,12 @@ String? redirectFor(UserProfile? profile, String path) {
     case UserType.kitchen:
       return under('/kitchen') || path == '/splash' ? null : '/kitchen';
     case UserType.admin:
-      return path == '/role' ? null : '/role';
+      return under('/admin') || path == '/splash' ? null : '/admin';
     case UserType.guest:
-      if (under('/staff') || under('/kitchen') || const {'/role', '/sign-in', '/verify', '/details'}.contains(path)) {
+      if (under('/staff') ||
+          under('/kitchen') ||
+          under('/admin') ||
+          const {'/sign-in', '/verify', '/details'}.contains(path)) {
         return '/home';
       }
       return null;
@@ -87,7 +97,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/sign-in', builder: (_, _) => const SignInScreen()),
       GoRoute(path: '/verify', builder: (_, _) => const VerifyCodeScreen()),
       GoRoute(path: '/details', builder: (_, _) => const SignUpDetailsScreen()),
-      GoRoute(path: '/role', builder: (_, _) => const RoleScreen()),
       GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
       GoRoute(path: '/ready', builder: (_, _) => const WalletReadyScreen()),
       GoRoute(path: '/review', builder: (_, _) => const ReviewOrderScreen()),
@@ -125,6 +134,39 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/staff/history',
         builder: (_, state) => StaffHistoryScreen(ordersFirst: state.uri.queryParameters['tab'] == 'orders'),
+      ),
+      // Admin panel: shown when the role is admin.
+      GoRoute(
+        path: '/admin/users/:id',
+        builder: (_, state) => AdminUserScreen(userId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/admin/menu/dish/:id',
+        builder: (_, state) => AdminDishScreen(dishId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/admin/menu/offer/:id',
+        builder: (_, state) => AdminOfferScreen(offerId: state.pathParameters['id']!),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => AdminShell(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/admin', builder: (_, _) => const AdminOverviewScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/admin/users', builder: (_, _) => const AdminUsersScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/admin/menu', builder: (_, _) => const AdminMenuScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/admin/money', builder: (_, _) => const AdminMoneyScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/admin/settings', builder: (_, _) => const AdminSettingsScreen())],
+          ),
+        ],
       ),
       // Kitchen board: shown when an admin sets the role to kitchen.
       StatefulShellRoute.indexedStack(

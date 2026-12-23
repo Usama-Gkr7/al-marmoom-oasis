@@ -8,21 +8,21 @@ UserProfile _as(UserType type) => UserProfile(id: 'u1', email: 'a@b.ae', fullNam
 void main() {
   test('signed-out visitors only reach the sign-in flow', () {
     expect(redirectFor(null, '/home'), '/sign-in');
-    expect(redirectFor(null, '/role'), '/sign-in');
+    expect(redirectFor(null, '/admin'), '/sign-in');
     expect(redirectFor(null, '/verify'), isNull);
   });
 
-  test('guests use the guest app and never see the role screen', () {
+  test('guests use the guest app and never see the admin panel', () {
     expect(redirectFor(_as(UserType.guest), '/home'), isNull);
     expect(redirectFor(_as(UserType.guest), '/verify'), '/home');
-    expect(redirectFor(_as(UserType.guest), '/role'), '/home');
+    expect(redirectFor(_as(UserType.guest), '/admin/users'), '/home');
   });
 
   test('staff use the staff app only', () {
     final staff = _as(UserType.staff);
     expect(redirectFor(staff, '/home'), '/staff');
     expect(redirectFor(staff, '/top-up'), '/staff');
-    expect(redirectFor(staff, '/role'), '/staff');
+    expect(redirectFor(staff, '/admin'), '/staff');
     expect(redirectFor(staff, '/staff'), isNull);
     expect(redirectFor(staff, '/staff/cash'), isNull);
     expect(redirectFor(staff, '/splash'), isNull);
@@ -43,10 +43,13 @@ void main() {
     expect(redirectFor(chef, '/kitchen/stock'), isNull);
   });
 
-  test('admin accounts land on the role screen', () {
-    expect(redirectFor(_as(UserType.admin), '/home'), '/role');
-    expect(redirectFor(_as(UserType.admin), '/kitchen'), '/role');
-    expect(redirectFor(_as(UserType.admin), '/role'), isNull);
+  test('admin accounts use the admin panel only', () {
+    final admin = _as(UserType.admin);
+    expect(redirectFor(admin, '/home'), '/admin');
+    expect(redirectFor(admin, '/kitchen'), '/admin');
+    expect(redirectFor(admin, '/admin'), isNull);
+    expect(redirectFor(admin, '/admin/users/u2'), isNull);
+    expect(redirectFor(admin, '/administrator'), '/admin');
   });
 
   test('a profile with an unknown account type is refused, not crashed on', () {

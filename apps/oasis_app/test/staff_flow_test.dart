@@ -42,7 +42,7 @@ void main() {
     await t.enterText(find.byType(TextField), '500');
     await t.tap(find.text('Start shift'));
     await _settle(t);
-    expect(find.text('Expected cash in drawer'), findsOneWidget);
+    expect(find.text('Counter orders this shift'), findsOneWidget);
     expect(find.text('Scan guest QR'), findsOneWidget);
 
     c.read(routerProvider).go('/staff/orders');
@@ -101,8 +101,12 @@ void main() {
     expect(h.cashOrdersFils, 2400);
     expect(h.orders.single.order.guestName, 'Walk-in');
     final done = await staff.endShift(counts: {50000: 1, 20000: 1, 2000: 1});
-    expect(done.expectedFils, 50000 + 20000 + 2400);
-    expect(done.differenceFils, -400);
+    // Blind count: staff see what they counted, never the expected cash.
+    expect(done.countedFils, 72000);
+    expect(done.expectedFils, isNull);
+    final report = await backend.admin.dayReport(DateTime.now());
+    expect(report.shifts.first.expectedFils, 50000 + 20000 + 2400);
+    expect(report.shifts.first.differenceFils, -400);
 
     // A second shift the same day at another station is kept apart from the first.
     await staff.startShift(station: Station.stables, openingFils: 0);

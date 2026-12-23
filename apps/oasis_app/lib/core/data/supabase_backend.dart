@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:oasis_core/oasis_core.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -27,6 +29,7 @@ class SupabaseBackend {
   late final WalletRepository wallet = SupabaseWalletRepository(_db, _changed);
   late final OrderRepository orders = SupabaseOrderRepository(_db, _changed);
   late final NotificationRepository notifications = SupabaseNotificationRepository(_db, _changed);
+  late final AdminRepository admin = SupabaseAdminRepository(_db, _changed, _catalogChanged);
 
   RealtimeChannel? _channel;
   String? _followed;
@@ -62,9 +65,9 @@ class SupabaseBackend {
           table: 'orders',
           callback: (_) => _changed.add(null),
         );
-    for (final table in ['menu_items', 'activities']) {
+    for (final table in ['menu_items', 'activities', 'activity_options', 'promos']) {
       channel = channel.onPostgresChanges(
-        event: PostgresChangeEvent.update,
+        event: PostgresChangeEvent.all,
         schema: 'public',
         table: table,
         callback: (_) => _catalogChanged.add(null),
@@ -113,6 +116,9 @@ class SupabaseCatalogRepository implements CatalogRepository {
   /// Coming-soon venues are not in the backend (Stage 3); they stay with the app.
   @override
   Future<List<ComingSoon>> comingSoon() async => CatalogFixtures.comingSoon;
+
+  @override
+  Stream<void> changes() => _changed.stream;
 
   @override
   Stream<Set<String>> soldOut() => _poll(() async {
@@ -477,6 +483,313 @@ Future<void> _setOrderStatus(SupabaseClient db, StreamController<void> changed, 
 
 // ---- Row mapping (public for tests) ----
 
+/// The admin panel. Reads go through the admin rules on each table; money, roles, cancels and
+/// sign-offs through server functions that check the admin again.
+class SupabaseAdminRepository implements AdminRepository {
+  SupabaseAdminRepository(this._db, this._changed, this._catalogChanged);
+  final SupabaseClient _db;
+  final StreamController<void> _changed;
+  final StreamController<void> _catalogChanged;
+
+  Future<dynamic> _call(String fn, Map<String, dynamic> params) => _db.rpc<dynamic>(fn, params: params);
+
+  Future<List<AdminUser>> _withWallets(List<Map<String, dynamic>> rows) async {
+    if (rows.isEmpty) return const [];
+    final wallets = await _db.from('wallet_balances').select().inFilter('user_id', [for (final r in rows) r['id']]);
+    final byId = {for (final w in wallets) w['user_id'] as String: w};
+    return [for (final r in rows) adminUserFromRow(r, byId[r['id']])];
+  }
+
+  @override
+  Future<List<AdminUser>> findUsers(String query) => _guard(() async {
+    // Characters that would change the PostgREST filter are dropped, not escaped.
+    final q = query.trim().replaceAll(RegExp(r'[,()*%\\:"]'), '');
+    var select = _db.from('profiles').select('id, email, full_name, mobile, user_type');
+    if (q.isNotEmpty) select = select.or('full_name.ilike.*$q*,email.ilike.*$q*,mobile.ilike.*$q*');
+    return _withWallets(await select.order('created_at', ascending: false).limit(50));
+  });
+
+  @override
+  Future<AdminUserDetail> user(String id) => _guard(() async {
+    final row = await _db.from('profiles').select('id, email, full_name, mobile, user_type').eq('id', id).maybeSingle();
+    if (row == null) throw const ValidationFailure('This user does not exist.');
+    final ledger = await _db
+        .from('wallet_entries')
+        .select()
+        .eq('user_id', id)
+        .order('created_at', ascending: false)
+        .limit(20);
+    final orders = await _db
+        .from('orders')
+        .select('*, order_items(*)')
+        .eq('user_id', id)
+        .order('created_at', ascending: false)
+        .limit(20);
+    return AdminUserDetail(
+      user: (await _withWallets([row])).single,
+      ledger: ledger.map(ledgerEntryFromRow).toList(),
+      orders: orders.map(orderFromRow).toList(),
+    );
+  });
+
+  @override
+  Future<void> setUserType(String userId, UserType type) =>
+      _guard(() => _call('admin_set_user_type', {'p_user': userId, 'p_type': type.name}));
+
+  @override
+  Future<int> cashTopUp({required String userId, required int amountFils, required String idempotencyKey}) =>
+      _guard(() async {
+        final r = await _call('admin_cash_top_up', {
+          'p_user': userId,
+          'p_amount_fils': amountFils,
+          'p_idempotency_key': idempotencyKey,
+        }) as Map<String, dynamic>;
+        _changed.add(null);
+        return (r['balance_fils'] as num?)?.toInt() ?? 0;
+      });
+
+  @override
+  Future<void> refund({
+    required String userId,
+    required int amountFils,
+    required String reason,
+    required String idempotencyKey,
+  }) => _guard(() async {
+    await _call('refund_wallet', {
+      'p_user': userId,
+      'p_amount_fils': amountFils,
+      'p_reason': reason,
+      'p_idempotency_key': idempotencyKey,
+    });
+    _changed.add(null);
+  });
+
+  @override
+  Future<DayReport> dayReport(DateTime day) => _guard(() async {
+    final d =
+        '${day.year.toString().padLeft(4, '0')}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+    return dayReportFromJson(await _call('admin_day_report', {'p_day': d}) as Map<String, dynamic>, day);
+  });
+
+  @override
+  Future<Shift> signOffShift(String shiftId, {String? note}) => _guard(
+    () async => shiftFromJson(
+      await _call('admin_sign_off_shift', {'p_shift': shiftId, 'p_note': note}) as Map<String, dynamic>,
+    ),
+  );
+
+  @override
+  Future<void> cancel(String orderId, {required String reason, String? note}) =>
+      _cancelOrder(_db, _changed, orderId, reason, note);
+
+  @override
+  Future<List<AdminDish>> dishes() => _guard(() async {
+    final rows = await _db.from('menu_items').select().order('sort_order');
+    return [
+      for (final r in rows)
+        AdminDish(
+          item: menuItemFromRow(r),
+          active: r['active'] as bool? ?? true,
+          soldOut: r['sold_out'] as bool? ?? false,
+          sortOrder: (r['sort_order'] as num?)?.toInt() ?? 0,
+        ),
+    ];
+  });
+
+  @override
+  Future<void> saveDish(AdminDish dish) => _guard(() async {
+    final m = dish.item;
+    await _db.from('menu_items').upsert({
+      'id': m.id,
+      'name': m.name.trim(),
+      'price_fils': m.priceFils,
+      'category': m.category.name,
+      'description': m.description.trim(),
+      'art': m.art,
+      'photo': m.photo,
+      'active': dish.active,
+      'sold_out': dish.soldOut,
+      'sort_order': dish.sortOrder,
+    });
+    _catalogChanged.add(null);
+  });
+
+  @override
+  Future<List<AdminActivity>> activities() => _guard(() async {
+    final rows = await _db
+        .from('activities')
+        .select('id, name, kind, active, activity_options(id, minutes, price_fils)')
+        .order('sort_order');
+    return [
+      for (final r in rows)
+        AdminActivity(
+          id: r['id'] as String,
+          name: r['name'] as String,
+          kind: ActivityKind.values.byName(r['kind'] as String),
+          active: r['active'] as bool? ?? true,
+          options: [
+            for (final o in (r['activity_options'] as List? ?? const []).cast<Map<String, dynamic>>())
+              (
+                id: (o['id'] as num).toInt(),
+                minutes: (o['minutes'] as num?)?.toInt(),
+                priceFils: (o['price_fils'] as num).toInt(),
+              ),
+          ]..sort((a, b) => (a.minutes ?? 0).compareTo(b.minutes ?? 0)),
+        ),
+    ];
+  });
+
+  @override
+  Future<void> saveActivity(AdminActivity activity) => _guard(() async {
+    await _db.from('activities').update({'active': activity.active}).eq('id', activity.id);
+    for (final o in activity.options) {
+      await _db.from('activity_options').update({'price_fils': o.priceFils}).eq('id', o.id);
+    }
+    _catalogChanged.add(null);
+  });
+
+  @override
+  Future<String> uploadPhoto({required List<int> bytes, required String fileName}) => _guard(() async {
+    final type = checkAdminPhoto(fileName, bytes.length);
+    final ext = fileName.split('.').last.toLowerCase();
+    final path = '${DateTime.now().millisecondsSinceEpoch}-${Random.secure().nextInt(1 << 30)}.$ext';
+    final storage = _db.storage.from('menu-photos');
+    await storage.uploadBinary(path, Uint8List.fromList(bytes), fileOptions: FileOptions(contentType: type));
+    return storage.getPublicUrl(path);
+  });
+
+  @override
+  Future<List<AdminPromo>> promos() => _guard(() async {
+    final rows = await _db.from('promos').select().order('sort_order');
+    return [
+      for (final r in rows)
+        AdminPromo(
+          id: (r['id'] as num).toInt(),
+          promo: promoFromRow(r),
+          active: r['active'] as bool? ?? true,
+          sortOrder: (r['sort_order'] as num?)?.toInt() ?? 0,
+        ),
+    ];
+  });
+
+  @override
+  Future<void> savePromo(AdminPromo promo) => _guard(() async {
+    final p = promo.promo;
+    final row = {
+      'tag': p.tag.trim(),
+      'title': p.title.trim(),
+      'subtitle': p.subtitle.trim(),
+      'cta': p.cta.trim(),
+      'art': p.art,
+      'photo': p.photo,
+      'action': promoActionName(p.action),
+      'target_id': p.targetId,
+      'active': promo.active,
+      'sort_order': promo.sortOrder,
+    };
+    promo.id == null ? await _db.from('promos').insert(row) : await _db.from('promos').update(row).eq('id', promo.id!);
+    _catalogChanged.add(null);
+  });
+
+  @override
+  Future<void> deletePromo(int id) => _guard(() async {
+    await _db.from('promos').delete().eq('id', id);
+    _catalogChanged.add(null);
+  });
+
+  @override
+  Future<List<AppSetting>> settings() => _guard(() async {
+    final rows = await _db.from('settings').select().order('key');
+    return [
+      for (final r in rows)
+        if (r['value'] is num)
+          AppSetting(
+            key: r['key'] as String,
+            value: r['value'] as num,
+            description: (r['description'] as String?) ?? '',
+            sample: r['sample'] as bool? ?? true,
+          ),
+    ];
+  });
+
+  @override
+  Future<void> saveSetting(String key, num value) => _guard(() async {
+    // A saved value counts as decided by the business, so it is no longer a sample.
+    final rows = await _db.from('settings').update({'value': value, 'sample': false}).eq('key', key).select('key');
+    if (rows.isEmpty) throw const AuthFailure('You are not allowed to do this.');
+  });
+}
+
+String promoActionName(PromoAction a) => switch (a) {
+  PromoAction.openItem => 'open_item',
+  PromoAction.addDeal => 'add_deal',
+  PromoAction.openRides => 'open_rides',
+  PromoAction.openActivity => 'open_activity',
+  PromoAction.notify => 'notify',
+};
+
+AdminUser adminUserFromRow(Map<String, dynamic> r, Map<String, dynamic>? wallet) => AdminUser(
+  id: r['id'] as String,
+  email: (r['email'] as String?) ?? '',
+  fullName: (r['full_name'] as String?) ?? '',
+  mobile: r['mobile'] as String?,
+  userType: UserType.values.asNameMap()[r['user_type']] ?? UserType.guest,
+  paidFils: (wallet?['paid_fils'] as num?)?.toInt() ?? 0,
+  bonusFils: (wallet?['bonus_fils'] as num?)?.toInt() ?? 0,
+  points: (wallet?['points'] as num?)?.toInt() ?? 0,
+);
+
+ReportMoneyLine _moneyLine(Map<String, dynamic> r) => ReportMoneyLine(
+  id: '${r['id']}',
+  at: DateTime.parse(r['created_at'] as String).toLocal(),
+  kind: r['kind'] as String,
+  amountFils: (r['amount_fils'] as num).toInt(),
+  guest: (r['guest'] as String?) ?? '',
+  guestEmail: r['guest_email'] as String?,
+  by: r['by'] as String?,
+  reference: r['reference'] as String?,
+);
+
+DayReport dayReportFromJson(Map<String, dynamic> r, DateTime day) {
+  final t = r['totals'] as Map<String, dynamic>? ?? const {};
+  int n(String k) => (t[k] as num?)?.toInt() ?? 0;
+  final live = r['live'] as Map<String, dynamic>? ?? const {};
+  List<Map<String, dynamic>> list(String k) => (r[k] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
+  return DayReport(
+    day: day,
+    totals: DayTotals(
+      cardTopUpsFils: n('card_top_ups_fils'),
+      cashTopUpsFils: n('cash_top_ups_fils'),
+      walletSalesFils: n('wallet_sales_fils'),
+      cashSalesFils: n('cash_sales_fils'),
+      orderCount: n('order_count'),
+      averageOrderFils: n('average_order_fils'),
+      refundsFils: n('refunds_fils'),
+      cancelledCount: n('cancelled_count'),
+      cancelledFils: n('cancelled_fils'),
+      pointsIssued: n('points_issued'),
+      cashHandedBackFils: n('cash_handed_back_fils'),
+    ),
+    topUps: list('top_ups').map(_moneyLine).toList(),
+    refunds: list('refunds').map(_moneyLine).toList(),
+    orders: [
+      for (final o in list('orders'))
+        (
+          order: orderFromRow({...o, 'guest_name': o['guest_name'] ?? o['guest']}),
+          guestEmail: o['guest_email'] as String?,
+          placedBy: o['placed_by_name'] as String?,
+        ),
+    ],
+    shifts: list('shifts').map(shiftFromJson).toList(),
+    waitingSignOff: (r['waiting_sign_off'] as num?)?.toInt() ?? 0,
+    ordersTruncated: r['orders_truncated'] == true,
+    live: {
+      for (final s in [OrderStatus.paid, OrderStatus.cooking, OrderStatus.ready])
+        s: (live[s.name] as num?)?.toInt() ?? 0,
+    },
+  );
+}
+
 Shift shiftFromJson(Map<String, dynamic> r) => Shift(
   id: r['id'] as String,
   station: Station.values.asNameMap()[r['station']] ?? Station.cafe,
@@ -490,8 +803,12 @@ Shift shiftFromJson(Map<String, dynamic> r) => Shift(
   cashOrderCount: (r['cash_order_count'] as num?)?.toInt() ?? 0,
   walletOrdersFils: (r['wallet_orders_fils'] as num?)?.toInt() ?? 0,
   orderCount: (r['order_count'] as num?)?.toInt() ?? 0,
-  expectedFils: (r['expected_fils'] as num).toInt(),
+  expectedFils: (r['expected_fils'] as num?)?.toInt(),
   countedFils: (r['counted_fils'] as num?)?.toInt(),
+  staffName: r['staff_name'] as String?,
+  signedOffAt: r['signed_off_at'] == null ? null : DateTime.parse(r['signed_off_at'] as String).toLocal(),
+  signedOffByName: r['signed_off_by_name'] as String?,
+  signOffNote: r['sign_off_note'] as String?,
 );
 
 GuestMatch guestMatchFromJson(Map<String, dynamic> r) => GuestMatch(

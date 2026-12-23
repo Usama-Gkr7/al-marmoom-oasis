@@ -5,6 +5,7 @@ import 'package:oasis_ui/oasis_ui.dart';
 
 import '../../../core/format/dates.dart';
 import '../../../core/providers/providers.dart';
+import '../../../core/widgets/day_stepper.dart';
 import '../../../core/widgets/page.dart';
 import '../../staff/presentation/staff_widgets.dart';
 import 'kitchen_board_screen.dart';
@@ -31,8 +32,6 @@ class _KitchenHistoryScreenState extends ConsumerState<KitchenHistoryScreen> {
   int _filter = 0;
   final _search = TextEditingController();
 
-  bool get _today => DateUtils.isSameDay(_day, DateTime.now());
-
   @override
   void dispose() {
     _search.dispose();
@@ -58,30 +57,7 @@ class _KitchenHistoryScreenState extends ConsumerState<KitchenHistoryScreen> {
         Text('Every order of the day', style: OasisText.caption),
         Semantics(header: true, child: Text('History', style: OasisText.heading)),
         const SizedBox(height: OasisSpace.md),
-        Row(
-          children: [
-            OasisIconButton(
-              icon: Icons.chevron_left_rounded,
-              semanticLabel: 'Day before',
-              onPressed: () => setState(() => _day = DateUtils.addDaysToDate(_day, -1)),
-            ),
-            Expanded(
-              child: Text(
-                _today ? 'Today' : '${_day.day}/${_day.month}/${_day.year}',
-                textAlign: TextAlign.center,
-                style: OasisText.title,
-              ),
-            ),
-            if (_today)
-              const SizedBox(width: 44)
-            else
-              OasisIconButton(
-                icon: Icons.chevron_right_rounded,
-                semanticLabel: 'Next day',
-                onPressed: () => setState(() => _day = DateUtils.addDaysToDate(_day, 1)),
-              ),
-          ],
-        ),
+        DayStepper(day: _day, onChanged: (d) => setState(() => _day = d)),
         const SizedBox(height: OasisSpace.md),
         OasisTextField(
           label: 'Find an order',

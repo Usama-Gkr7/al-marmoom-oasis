@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
@@ -21,9 +22,11 @@ class StaffHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final name = ref.watch(sessionProvider.select((s) => s.profile?.firstName ?? ''));
-    final role = ref.watch(sessionProvider.select((s) => s.profile?.userType)) == UserType.kitchen
-        ? 'Kitchen'
-        : 'Staff';
+    final role = switch (ref.watch(sessionProvider.select((s) => s.profile?.userType))) {
+      UserType.kitchen => 'Kitchen',
+      UserType.admin => 'Admin',
+      _ => 'Staff',
+    };
     return Padding(
       padding: const EdgeInsets.only(bottom: OasisSpace.lg),
       child: Row(
@@ -144,5 +147,28 @@ class GuestCard extends StatelessWidget {
           BrandIcon(Icons.chevron_right_rounded, color: OasisColors.muted),
       ],
     ),
+  );
+}
+
+/// Signs out after a confirm, on the shared tablets of staff, the kitchen and admins.
+class SignOutButton extends ConsumerWidget {
+  const SignOutButton({super.key, required this.message});
+  final String message;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => OasisButton(
+    label: 'Sign out',
+    icon: Icons.logout_rounded,
+    style: OasisButtonStyle.ghost,
+    onPressed: () async {
+      final yes = await showOasisConfirm(context, title: 'Sign out?', message: message, confirmLabel: 'Sign out');
+      if (!yes) return;
+      try {
+        await ref.read(sessionProvider.notifier).signOut();
+        if (context.mounted) context.go('/sign-in');
+      } on AppFailure catch (e) {
+        if (context.mounted) showFailure(context, e);
+      }
+    },
   );
 }

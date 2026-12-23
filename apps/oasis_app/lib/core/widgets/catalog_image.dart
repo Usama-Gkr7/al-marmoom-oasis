@@ -13,6 +13,15 @@ class CatalogImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A photo an admin uploaded lives in Storage; the starting menu's photos ship with the app.
+    if (photo case final url? when !preferArt && url.startsWith('https://')) {
+      return Image.network(
+        url,
+        fit: fit,
+        excludeFromSemantics: true,
+        errorBuilder: (_, _, _) => Image.asset('assets/art/$art.png', fit: fit, excludeFromSemantics: true),
+      );
+    }
     final path = photo != null && !preferArt ? 'assets/images/$photo.jpg' : 'assets/art/$art.png';
     return Image.asset(
       path,

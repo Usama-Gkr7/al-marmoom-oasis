@@ -172,6 +172,35 @@ Returns `{ "orders": [ { id, number, type, status, total_fils, points, station, 
 Errors: `VALIDATION_FAILED`, `NOT_FOUND` (item or ride length not offered), `SOLD_OUT`
 (details `{ item_id, name }`), `INSUFFICIENT_BALANCE`.
 
+### Admin panel (feature 22)
+
+Admins read users, wallets, orders, the menu, offers and settings through the admin RLS rules on each
+table, and edit dishes, ride prices, offers and settings the same way (every change leaves an
+`audit_log` row with the old and new values). Money, roles and sign-offs go through these functions,
+which check `is_admin()` again:
+
+- **`admin_set_user_type(p_user uuid, p_type user_type)`**: new role; the user's app switches at once.
+  An admin cannot change their own role; someone with an open shift cannot lose the staff role.
+  Errors: `FORBIDDEN`, `VALIDATION_FAILED`, `NOT_FOUND`.
+- **`admin_cash_top_up(p_user uuid, p_amount_fils bigint, p_idempotency_key text)`**: cash an admin took,
+  above the staff limit; whole dirhams, the wallet maximum still applies, the guest is told. Belongs to
+  no drawer, so it is refused while the admin has a shift of their own open. Returns what
+  `credit_wallet` returns. Errors: `FORBIDDEN`, `VALIDATION_FAILED`, `NOT_FOUND`, `WALLET_LIMIT_EXCEEDED`.
+- **`admin_sign_off_shift(p_shift uuid, p_note text)`**: signs off a counted shift once (note up to 200
+  characters; not your own shift). Returns the shift. Errors: `FORBIDDEN`, `VALIDATION_FAILED`,
+  `NOT_FOUND`, `INVALID_STATUS`.
+- **`admin_day_report(p_day date)`**: one Dubai day: `totals` (card and cash top-ups, wallet and cash
+  sales, order count and average, refunds, cash handed back by an admin, cancelled, points issued),
+  `top_ups`, `refunds`, `orders` (newest 1,000, `orders_truncated`), `shifts` (the day's, plus any still
+  waiting for sign-off), `waiting_sign_off` and `live` counts. Errors: `FORBIDDEN`, `VALIDATION_FAILED`.
+- **`cancel_order`** also lets an admin cancel a cash order after its shift closed; the cash is handed
+  back by the admin and the counted shift keeps the order in its totals.
+
+Shifts are counted blind: for anyone but an admin, shift results leave out `expected_fils` and
+`difference_fils`, and while the shift is open also `cash_top_ups_fils` and `cash_orders_fils`; the
+`shifts.expected_fils` column is not readable by the apps. Dish and offer photos go to the public
+Storage bucket `menu-photos` (JPEG, PNG or WebP, up to 2 MB, admins only).
+
 ### `orders` and `order_items`
 
 Read-only for the apps. Guests read their own orders; staff, kitchen and admin read all. Written

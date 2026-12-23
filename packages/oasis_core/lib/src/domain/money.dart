@@ -11,6 +11,18 @@ abstract final class Money {
     return cents == 0 ? '${sign}AED $whole' : '${sign}AED $whole.${cents.toString().padLeft(2, '0')}';
   }
 
+  /// Fils from what an admin typed in AED ("12", "12.5", "1,200.75"), or null when it is not a
+  /// price of 0 or more with at most 2 decimals. Parsed as text, never through a double.
+  static int? parse(String text) {
+    final m = RegExp(r'^(\d{1,7})(?:\.(\d{1,2}))?$').firstMatch(text.trim().replaceAll(',', ''));
+    if (m == null) return null;
+    return int.parse(m[1]!) * 100 + int.parse((m[2] ?? '0').padRight(2, '0'));
+  }
+
+  /// "12.50" for 1250 fils, "12" for 1200: the value an edit field starts with.
+  static String plain(int fils) =>
+      fils % 100 == 0 ? '${fils ~/ 100}' : '${fils ~/ 100}.${(fils % 100).toString().padLeft(2, '0')}';
+
   /// The 5% VAT already included in a VAT-inclusive [totalFils].
   static int vatIncluded(int totalFils) => (totalFils * 5 / 105).round();
 
