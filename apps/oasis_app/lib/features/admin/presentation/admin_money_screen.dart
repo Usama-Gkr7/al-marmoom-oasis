@@ -46,12 +46,10 @@ class _AdminMoneyScreenState extends ConsumerState<AdminMoneyScreen> {
           ],
         ),
         const SizedBox(height: OasisSpace.md),
-        if (report.isLoading && r == null) const LoadingView(),
         if (report.hasError && r == null)
-          ErrorView(
-            message: failureMessage(report.error!),
-            onRetry: () => ref.invalidate(adminDayReportProvider(_day)),
-          ),
+          ErrorView(message: failureMessage(report.error!), onRetry: () => ref.invalidate(adminDayReportProvider(_day)))
+        else if (r == null)
+          const LoadingView(),
         if (r != null) ...[
           _Totals(totals: r.totals),
           const SizedBox(height: OasisSpace.lg),
@@ -86,11 +84,21 @@ class _AdminMoneyScreenState extends ConsumerState<AdminMoneyScreen> {
           ),
         ]
       : [
-          for (final s in r.shifts)
-            Padding(
-              padding: const EdgeInsets.only(bottom: OasisSpace.sm),
-              child: _ShiftCard(shift: s, onSignedOff: () => ref.invalidate(adminDayReportProvider(_day))),
-            ),
+          // Keyed, so a half-typed note stays with its own shift when another one is signed off.
+          Column(
+            children: [
+              for (final s in r.shifts)
+                Padding(
+                  key: ValueKey(s.id),
+                  padding: const EdgeInsets.only(bottom: OasisSpace.sm),
+                  child: _ShiftCard(
+                    shift: s,
+                    day: _day,
+                    onSignedOff: () => ref.invalidate(adminDayReportProvider(_day)),
+                  ),
+                ),
+            ],
+          ),
         ];
 
   List<Widget> _lines(List<ReportMoneyLine> lines, String empty) => lines.isEmpty
@@ -183,7 +191,7 @@ class _AdminMoneyScreenState extends ConsumerState<AdminMoneyScreen> {
                           label: 'Cancel order',
                           onPressed: () => cancelOrderWithReason(context, o.order, (reason, note) async {
                             await ref.read(adminRepositoryProvider).cancel(o.order.id, reason: reason, note: note);
-                            ref.invalidate(adminDayReportProvider(_day));
+                            if (mounted) ref.invalidate(adminDayReportProvider(_day));
                           }),
                         ),
                       ),
@@ -221,8 +229,11 @@ class _Totals extends StatelessWidget {
 
 /// A shift with its drawer count: expected, counted and the difference, and the sign-off.
 class _ShiftCard extends ConsumerStatefulWidget {
-  const _ShiftCard({required this.shift, required this.onSignedOff});
+  const _ShiftCard({required this.shift, required this.day, required this.onSignedOff});
   final Shift shift;
+
+  /// The day on screen; an older shift waiting for sign-off shows its own date.
+  final DateTime day;
   final VoidCallback onSignedOff;
 
   @override
@@ -277,6 +288,7 @@ class _ShiftCardState extends ConsumerState<_ShiftCard> {
             ],
           ),
           Text(
+            '${DateUtils.isSameDay(s.startedAt, widget.day) ? '' : '${dayLabel(s.startedAt)} · '}'
             '${clockTime(s.startedAt)} – ${s.endedAt == null ? 'now' : clockTime(s.endedAt!)}'
             ' · ${s.orderCount} counter ${s.orderCount == 1 ? 'order' : 'orders'}',
             style: OasisText.caption,

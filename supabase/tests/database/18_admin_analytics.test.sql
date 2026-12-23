@@ -1,7 +1,7 @@
 -- Admin analytics: a range of days, compared with the period before, with trend, top dishes and hours.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(14);
 
 insert into auth.users (id, email) values
   ('a1111111-1111-1111-1111-111111111111', 'boss@example.com'),
@@ -19,7 +19,7 @@ select throws_ok($$ select public.admin_range_report(current_date, current_date)
   'a guest cannot see analytics');
 reset role;
 -- The burger order happened yesterday, so it belongs to the previous period of a one-day range.
-update public.orders set created_at = created_at - interval '1 day'
+update public.orders set created_at = created_at - interval '1 day 1 minute'
   where id = (select (r -> 'orders' -> 0 ->> 'id')::uuid from old_order);
 set local role authenticated;
 
@@ -33,6 +33,7 @@ select is((select r -> 'totals' from d),
   public.admin_day_report((now() at time zone 'Asia/Dubai')::date) -> 'totals', 'the same totals as the day report');
 select is((select (r -> 'totals' ->> 'order_count')::int from d), 1, 'today has the karak order');
 select is((select (r -> 'previous' ->> 'order_count')::int from d), 1, 'yesterday, the period before, has the burger');
+select is((select (r ->> 'so_far')::boolean from d), true, 'today is compared so far, up to this time yesterday');
 select is((select sum((p ->> 'sales_fils')::bigint)::bigint from d, jsonb_array_elements(r -> 'series') p),
   (select (r -> 'totals' ->> 'wallet_sales_fils')::bigint + (r -> 'totals' ->> 'cash_sales_fils')::bigint from d),
   'the trend adds up to the sales');

@@ -243,6 +243,7 @@ class RangeReport {
     this.peakHours = const [],
     this.waitingSignOff = 0,
     this.live = const {},
+    this.soFar = false,
   });
 
   final DateTime from;
@@ -263,6 +264,9 @@ class RangeReport {
   final List<int> peakHours;
   final int waitingSignOff;
   final Map<OrderStatus, int> live;
+
+  /// The range runs to now: [previous] covers the same stretch of the period before (up to this time).
+  final bool soFar;
 
   int get days => to.difference(from).inDays + 1;
 }

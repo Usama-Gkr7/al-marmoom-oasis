@@ -10,4 +10,3 @@ and never overwrites an older build. The installed Feature skill's
 `reference/build-history.md` defines identity and numbering; older or ambiguous
 records need explicit repair, not an automatic rename or guessed number.
 
-_Empty until you complete your first feature._

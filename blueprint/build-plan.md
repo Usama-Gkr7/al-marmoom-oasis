@@ -39,10 +39,10 @@ Run `/overview` to number these and generate the project overview, then
 - [x] 18. **Realtime and push** - live order status, food-ready push via Firebase Cloud Messaging
 
 ### Part C: connect the guest app
-- [ ] 19. **Swap static repositories for Supabase ones** - feature by feature, keeping the screens unchanged, with error handling for every failure
+- [x] 19. **Swap static repositories for Supabase ones** - feature by feature, keeping the screens unchanged, with error handling for every failure
 
 ### Part D: staff, kitchen and admin (Stage 1)
-- [ ] 20. **Staff app** - shifts and cash count, cash top-up, manual and walk-in orders, hand-over, ride and henna list
-- [ ] 21. **Kitchen board** - New, Cooking, Ready columns, sound for new orders, sold-out switch
-- [ ] 22. **Admin panel** - users and user type, menu and photos, offers and limits, money reports
+- [x] 20. **Staff app** - shifts and cash count, cash top-up, manual and walk-in orders, hand-over, ride and henna list
+- [x] 21. **Kitchen board** - New, Cooking, Ready columns, sound for new orders, sold-out switch
+- [x] 22. **Admin panel** - users and user type, menu and photos, offers and limits, money reports
 - [ ] 23. **Launch readiness** - Sentry, Shorebird, on-site network test, store submissions, soft launch

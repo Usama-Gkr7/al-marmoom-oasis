@@ -28,8 +28,8 @@ Wallet and loyalty app for Al Marmoom Oasis (Al Qudra, Dubai): guest app and sta
 ## Brand: always apply (theme, fonts, logo)
 
 Full guide with every value: `docs/brand-guide.md`. Assets: `assets/brand/` (logo SVGs, app icon, bundled fonts). Every screen in every app follows it:
-- Colours: black `#111111` and royal gold (`#B8862F`; gradient `#F6DC98` -> `#D9A94E` -> `#B9852E`) on warm neutrals (`#F5F4F1` background, white glass cards). No green, except the dark theme's deep olive background (`#272B16`, from the website). Light and dark themes are both built.
-- Fonts: Plus Jakarta Sans for the interface (bundled, weights 400 to 800); Reem Kufi for the Arabic name واحة المرموم.
+- Colours: black `#111111` and royal gold (`#B8862F`; gradient `#F6DC98` -> `#D9A94E` -> `#B9852E`) on warm neutrals (`#F5F4F1` background, white glass cards). Gold is trim, not a wash. No green. Light and dark ("Midnight Majlis", `#0F0E0C`) themes are both built.
+- Fonts: Plus Jakarta Sans for the interface (bundled, weights 400 to 800); Cormorant Garamond for screen and section titles; Reem Kufi for the Arabic name واحة المرموم.
 - Logo: leaf-and-palm mark plus واحة المرموم and AL MARMOOM OASIS; light and dark versions only, never altered.
 - Look and feel: liquid glass cards, black primary buttons, sliding nav pill, spring animations, real Al Marmoom photos; the prototype `prototype/index.html` is the visual reference for every screen.
 - Gold text on white fails contrast: gold is for icons, badges, fills and large display text; readable text is black or grey.
@@ -97,7 +97,7 @@ Never cut: validation at trust boundaries, error handling that prevents data los
 ## Design review: unslop
 
 Source: https://github.com/heydamir/unslop. Skill in `.claude/skills/unslop/`. Type `/unslop <screen>` (for example `/unslop the Explore screen in prototype/index.html`) to find AI-looking UI and redesign it pass by pass (spacing, colour, icons, copy, type, layout, details, visuals, motion). It audits and proposes a direction before editing.
-For this project it must keep the brand: Al Marmoom heritage and royal look, black and royal gold (no green, except the dark theme's olive background), Plus Jakarta Sans, real food and ride photos, light theme first (dark theme is Stage 2), liquid glass and micro-animations only where Flutter can do them. `references/rtl.md` applies when Arabic is added in Stage 2. Snapshot and story-video scripts need Playwright (and ffmpeg for video); skip them unless asked.
+For this project it must keep the brand: Al Marmoom heritage and royal look, black and royal gold (no green), Plus Jakarta Sans, real food and ride photos, light theme first (dark theme is Stage 2), liquid glass and micro-animations only where Flutter can do them. `references/rtl.md` applies when Arabic is added in Stage 2. Snapshot and story-video scripts need Playwright (and ffmpeg for video); skip them unless asked.
 
 ## Design references: Mobbin
 

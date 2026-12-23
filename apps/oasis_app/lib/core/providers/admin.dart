@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oasis_core/oasis_core.dart';
 
@@ -18,22 +16,19 @@ final adminUserProvider = FutureProvider.autoDispose.family<AdminUserDetail, Str
   (ref, id) => ref.watch(adminRepositoryProvider).user(id),
 );
 
-/// One day of money; reloads whenever an order changes, and every minute for top-ups and shifts.
+/// One day of money. Reloads quietly when an order changes; the live orders stream also refreshes
+/// every minute, which catches top-ups and shifts.
 final adminDayReportProvider = FutureProvider.autoDispose.family<DayReport, DateTime>((ref, day) {
-  ref.watch(adminLiveOrdersProvider);
-  final timer = Timer(const Duration(minutes: 1), ref.invalidateSelf);
-  ref.onDispose(timer.cancel);
+  ref.listen(adminLiveOrdersProvider, (_, _) => ref.invalidateSelf());
   return ref.watch(adminRepositoryProvider).dayReport(day);
 });
 
-/// Analytics for a range of days (both included); reloads with orders, and every minute.
+/// Analytics for a range of days (both included), refreshed like the day report.
 final adminRangeReportProvider = FutureProvider.autoDispose.family<RangeReport, ({DateTime from, DateTime to})>((
   ref,
   range,
 ) {
-  ref.watch(adminLiveOrdersProvider);
-  final timer = Timer(const Duration(minutes: 1), ref.invalidateSelf);
-  ref.onDispose(timer.cancel);
+  ref.listen(adminLiveOrdersProvider, (_, _) => ref.invalidateSelf());
   return ref.watch(adminRepositoryProvider).rangeReport(range.from, range.to);
 });
 

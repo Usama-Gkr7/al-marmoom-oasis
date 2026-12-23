@@ -651,9 +651,9 @@ class SupabaseAdminRepository implements AdminRepository {
 
   @override
   Future<void> saveActivity(AdminActivity activity) => _guard(() async {
-    await _db.from('activities').update({'active': activity.active}).eq('id', activity.id);
+    _changedRows(await _db.from('activities').update({'active': activity.active}).eq('id', activity.id).select('id'));
     for (final o in activity.options) {
-      await _db.from('activity_options').update({'price_fils': o.priceFils}).eq('id', o.id);
+      _changedRows(await _db.from('activity_options').update({'price_fils': o.priceFils}).eq('id', o.id).select('id'));
     }
     _catalogChanged.add(null);
   });
@@ -697,13 +697,17 @@ class SupabaseAdminRepository implements AdminRepository {
       'active': promo.active,
       'sort_order': promo.sortOrder,
     };
-    promo.id == null ? await _db.from('promos').insert(row) : await _db.from('promos').update(row).eq('id', promo.id!);
+    _changedRows(
+      promo.id == null
+          ? await _db.from('promos').insert(row).select('id')
+          : await _db.from('promos').update(row).eq('id', promo.id!).select('id'),
+    );
     _catalogChanged.add(null);
   });
 
   @override
   Future<void> deletePromo(int id) => _guard(() async {
-    await _db.from('promos').delete().eq('id', id);
+    _changedRows(await _db.from('promos').delete().eq('id', id).select('id'));
     _catalogChanged.add(null);
   });
 
@@ -728,6 +732,11 @@ class SupabaseAdminRepository implements AdminRepository {
     final rows = await _db.from('settings').update({'value': value, 'sample': false}).eq('key', key).select('key');
     if (rows.isEmpty) throw const AuthFailure('You are not allowed to do this.');
   });
+}
+
+/// An admin write the rules turned away changes no row and raises no error; say so instead of "saved".
+void _changedRows(List<Map<String, dynamic>> rows) {
+  if (rows.isEmpty) throw const AuthFailure('You are not allowed to do this, or it was removed.');
 }
 
 String promoActionName(PromoAction a) => switch (a) {
@@ -834,6 +843,7 @@ RangeReport rangeReportFromJson(Map<String, dynamic> r, DateTime from, DateTime 
     peakHours: [for (final h in r['peak_hours'] as List<dynamic>? ?? const []) n(h)],
     waitingSignOff: n(r['waiting_sign_off']),
     live: _liveFromJson(r['live'] as Map<String, dynamic>?),
+    soFar: r['so_far'] == true,
   );
 }
 

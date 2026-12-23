@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,7 +60,13 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
   DateTimeRange? _custom;
   bool _table = false;
 
+  /// The last report shown, kept on screen (faded) while a new range loads.
+  RangeReport? _last;
+
   DateTime get _today => DateUtils.dateOnly(DateTime.now());
+
+  /// What the change is measured against; today is compared with yesterday up to this time.
+  String _vs(RangeReport r) => r.soFar && _range == AnalyticsRange.today ? 'this time yesterday' : _range.before;
 
   ({DateTime from, DateTime to}) get _days => switch ((_range, _custom)) {
     (AnalyticsRange.custom, final c?) => (from: DateUtils.dateOnly(c.start), to: DateUtils.dateOnly(c.end)),
@@ -90,8 +98,18 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
   Widget build(BuildContext context) {
     final days = _days;
     final report = ref.watch(adminRangeReportProvider(days));
-    final r = report.value;
-    final wide = OasisLayout.isWide(context);
+    if (report.value case final fresh?) _last = fresh;
+    final r = report.value ?? _last;
+    final waiting = report.value == null;
+    // Columns follow the room the content really has: a tablet in portrait has a side rail and
+    // much less width than its screen suggests.
+    final screen = MediaQuery.sizeOf(context).width;
+    final content = math.min(
+      OasisLayout.maxContent,
+      screen - (OasisLayout.isWide(context) ? OasisLayout.sideNav + 2 * OasisLayout.widePadH : 2 * OasisSpace.screen),
+    );
+    final twoUp = content >= 900;
+    final perRow = twoUp ? 5 : (content >= 560 ? 3 : 2);
     return OasisPage(
       maxWidth: OasisLayout.maxContent,
       children: [
@@ -100,17 +118,26 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
         const SizedBox(height: OasisSpace.sm),
         Text(rangeLabel(days.from, days.to), style: OasisText.caption),
         const SizedBox(height: OasisSpace.lg),
-        if (report.isLoading && r == null) const LoadingView(),
-        if (report.hasError && r == null)
+        if (r == null && report.hasError)
           ErrorView(
             message: failureMessage(report.error!),
             onRetry: () => ref.invalidate(adminRangeReportProvider(days)),
+          )
+        else if (r == null)
+          const LoadingView(),
+        if (r != null && waiting && report.hasError)
+          Padding(
+            padding: const EdgeInsets.only(bottom: OasisSpace.md),
+            child: ErrorView(
+              message: failureMessage(report.error!),
+              onRetry: () => ref.invalidate(adminRangeReportProvider(days)),
+            ),
           ),
         if (r != null)
-          // A new range keeps the charts in place, slightly faded, instead of a jump; a quiet
-          // refresh (a new order, the minute timer) does not fade at all.
+          // A new range keeps the last charts in place, faded, until its numbers arrive; a quiet
+          // refresh (a new order, the minute poll) keeps the numbers and does not fade.
           AnimatedOpacity(
-            opacity: report.isReloading ? 0.55 : 1,
+            opacity: waiting ? 0.45 : 1,
             duration: OasisMotion.press,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -122,15 +149,15 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
                 EntryRise(
                   child: _SalesCard(
                     report: r,
-                    before: _range.before,
+                    before: _vs(r),
                     table: _table,
                     onTable: (v) => setState(() => _table = v),
                   ),
                 ),
                 const SizedBox(height: OasisSpace.md),
-                _Kpis(report: r, before: _range.before),
+                _Kpis(report: r, before: _vs(r), perRow: perRow),
                 const SizedBox(height: OasisSpace.md),
-                if (wide)
+                if (twoUp)
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -328,7 +355,11 @@ class _SalesCard extends StatelessWidget {
             _TrendTable(points: points, title: _title)
           else ...[
             TrendChart(
-              values: [for (final x in points) x.salesFils],
+              // A running period's line stops now instead of falling to zero for the hours ahead.
+              values: [
+                for (final x in points)
+                  if (!report.soFar || !x.at.isAfter(DateTime.now())) x.salesFils,
+              ],
               previous: [for (final x in points) x.previousSalesFils],
               labels: [for (final x in points) _label(x.at)],
               tooltipTitles: [for (final x in points) _title(x.at)],
@@ -438,9 +469,10 @@ class _TrendTable extends StatelessWidget {
 }
 
 class _Kpis extends StatelessWidget {
-  const _Kpis({required this.report, required this.before});
+  const _Kpis({required this.report, required this.before, required this.perRow});
   final RangeReport report;
   final String before;
+  final int perRow;
 
   @override
   Widget build(BuildContext context) {
@@ -472,7 +504,6 @@ class _Kpis extends StatelessWidget {
         note: t.cancelledCount == 0 ? null : '${t.cancelledCount} cancelled',
       ),
     ];
-    final perRow = OasisLayout.isWide(context) ? 5 : 2;
     return Column(
       children: [
         for (var i = 0; i < tiles.length; i += perRow)

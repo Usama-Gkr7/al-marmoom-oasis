@@ -49,6 +49,8 @@ class TrendChart extends StatefulWidget {
     this.height = 240,
   });
 
+  /// This period's values; it may be shorter than [labels] when the period is still running, and
+  /// then the line stops at the last one (now).
   final List<num> values;
 
   /// The x-axis label of each point (a few are drawn, every one shows in the readout).
@@ -88,7 +90,7 @@ class _TrendChartState extends State<TrendChart> with SingleTickerProviderStateM
   }
 
   void _point(Offset at, double width) {
-    final n = widget.values.length;
+    final n = widget.labels.length;
     if (n == 0) return;
     final x = (at.dx - _TrendPainter.left).clamp(0, width - _TrendPainter.left);
     final i = n == 1 ? 0 : (x / (width - _TrendPainter.left) * (n - 1)).round().clamp(0, n - 1);
@@ -101,39 +103,42 @@ class _TrendChartState extends State<TrendChart> with SingleTickerProviderStateM
     final total = v.fold<num>(0, (s, x) => s + x);
     return Semantics(
       label: '${widget.seriesName}: ${widget.format(total)} over ${v.length} points',
-      child: SizedBox(
-        height: widget.height,
-        child: LayoutBuilder(
-          builder: (context, box) => MouseRegion(
-            onHover: (e) => _point(e.localPosition, box.maxWidth),
-            onExit: (_) => setState(() => _hover = null),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapDown: (e) => _point(e.localPosition, box.maxWidth),
-              onHorizontalDragUpdate: (e) => _point(e.localPosition, box.maxWidth),
-              child: AnimatedBuilder(
-                animation: progress,
-                builder: (context, _) => Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Positioned.fill(
-                      child: CustomPaint(
-                        painter: _TrendPainter(
-                          values: v,
-                          previous: widget.previous,
-                          labels: widget.labels,
-                          format: widget.axisFormat ?? widget.format,
-                          t: progress.value,
-                          hover: _hover,
-                          ink: OasisColors.ink,
-                          muted: OasisColors.muted,
-                          line: OasisColors.line,
-                          surface: OasisColors.surface,
+      // Its own layer, so drawing in and hovering never repaint the rest of the page.
+      child: RepaintBoundary(
+        child: SizedBox(
+          height: widget.height,
+          child: LayoutBuilder(
+            builder: (context, box) => MouseRegion(
+              onHover: (e) => _point(e.localPosition, box.maxWidth),
+              onExit: (_) => setState(() => _hover = null),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (e) => _point(e.localPosition, box.maxWidth),
+                onHorizontalDragUpdate: (e) => _point(e.localPosition, box.maxWidth),
+                child: AnimatedBuilder(
+                  animation: progress,
+                  builder: (context, _) => Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: _TrendPainter(
+                            values: v,
+                            previous: widget.previous,
+                            labels: widget.labels,
+                            format: widget.axisFormat ?? widget.format,
+                            t: progress.value,
+                            hover: _hover,
+                            ink: OasisColors.ink,
+                            muted: OasisColors.muted,
+                            line: OasisColors.line,
+                            surface: OasisColors.surface,
+                          ),
                         ),
                       ),
-                    ),
-                    if (_hover case final i? when i < v.length) _readout(i, box.maxWidth),
-                  ],
+                      if (_hover case final i? when i < widget.labels.length) _readout(i, box.maxWidth),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -144,7 +149,7 @@ class _TrendChartState extends State<TrendChart> with SingleTickerProviderStateM
   }
 
   Widget _readout(int i, double width) {
-    final n = widget.values.length;
+    final n = widget.labels.length;
     final plot = width - _TrendPainter.left;
     final x = _TrendPainter.left + (n == 1 ? plot / 2 : plot * i / (n - 1));
     const w = 180.0;
@@ -169,7 +174,8 @@ class _TrendChartState extends State<TrendChart> with SingleTickerProviderStateM
             children: [
               Text((widget.tooltipTitles ?? widget.labels)[i], style: OasisText.caption.copyWith(fontSize: 12)),
               const SizedBox(height: 4),
-              _key(OasisColors.gold, widget.format(widget.values[i]), widget.seriesName, dashed: false),
+              if (i < widget.values.length)
+                _key(OasisColors.gold, widget.format(widget.values[i]), widget.seriesName, dashed: false),
               if (prev != null && i < prev.length)
                 _key(OasisColors.muted, widget.format(prev[i]), widget.previousName, dashed: true),
             ],
@@ -256,7 +262,7 @@ class _TrendPainter extends CustomPainter {
     final all = [...values, ...?previous];
     final peak = all.fold<num>(0, math.max);
     final max = _niceMax(peak.toDouble());
-    final n = values.length;
+    final n = labels.length;
     double x(int i) => left + (n <= 1 ? plotW / 2 : plotW * i / (n - 1));
     double y(num v) => top + plotH - plotH * (v / max) * t;
 
@@ -290,9 +296,10 @@ class _TrendPainter extends CustomPainter {
       }
     }
 
+    if (values.isEmpty) return;
     final path = _path(values, x, y);
     final fill = Path.from(path)
-      ..lineTo(x(n - 1), top + plotH)
+      ..lineTo(x(values.length - 1), top + plotH)
       ..lineTo(x(0), top + plotH)
       ..close();
     canvas.drawPath(
@@ -314,7 +321,7 @@ class _TrendPainter extends CustomPainter {
     );
 
     final h = hover;
-    if (h != null && h < n) {
+    if (h != null && h < values.length) {
       canvas.drawLine(
         Offset(x(h), top),
         Offset(x(h), top + plotH),
@@ -372,6 +379,7 @@ class _TrendPainter extends CustomPainter {
       ellipsis: '…',
     )..layout(minWidth: width, maxWidth: width);
     tp.paint(c, at);
+    tp.dispose();
   }
 
   @override
@@ -429,6 +437,7 @@ class _RankedBarsState extends State<RankedBars> with SingleTickerProviderStateM
                     Row(
                       children: [
                         Expanded(
+                          flex: 3,
                           child: Text(
                             b.label,
                             style: OasisText.body.copyWith(fontSize: 14),
@@ -436,9 +445,18 @@ class _RankedBarsState extends State<RankedBars> with SingleTickerProviderStateM
                           ),
                         ),
                         if (b.detail case final d?) ...[
-                          Text(d, style: OasisText.caption.copyWith(fontSize: 12)),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            flex: 2,
+                            child: Text(
+                              d,
+                              style: OasisText.caption.copyWith(fontSize: 12),
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.right,
+                            ),
+                          ),
                         ],
+                        const SizedBox(width: 10),
                         Text(
                           b.value,
                           style: OasisText.title.copyWith(
@@ -528,77 +546,91 @@ class _ColumnBarsState extends State<ColumnBars> with SingleTickerProviderStateM
     final max = v.fold<num>(0, math.max);
     final peak = max == 0 ? -1 : v.indexOf(max);
     final shown = _hover ?? peak;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          height: 20,
-          child: shown < 0
-              ? Text('No orders in this range', style: OasisText.caption)
-              : Text(widget.describe(shown), style: OasisText.title.copyWith(fontSize: 14)),
-        ),
-        const SizedBox(height: OasisSpace.sm),
-        SizedBox(
-          height: widget.height,
-          child: AnimatedBuilder(
-            animation: progress,
-            builder: (context, _) => Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                for (final (i, x) in v.indexed)
-                  Expanded(
-                    child: MouseRegion(
-                      onEnter: (_) => setState(() => _hover = i),
-                      onExit: (_) => setState(() => _hover = null),
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTapDown: (_) => setState(() => _hover = i),
-                        child: Semantics(
-                          label: widget.describe(i),
-                          excludeSemantics: true,
-                          // The whole column is the hit target, not only the painted bar.
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 1.5),
-                            child: Align(
-                              alignment: Alignment.bottomCenter,
-                              child: AnimatedContainer(
-                                duration: OasisMotion.press,
-                                height: math.max(2, (widget.height - 4) * (max == 0 ? 0 : x / max) * progress.value),
-                                decoration: BoxDecoration(
-                                  color: i == shown
-                                      ? OasisColors.gold
-                                      : (x == 0 ? OasisColors.surfaceAlt : OasisColors.goldLight),
-                                  borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+    // Drag across the columns to read each one: on a phone a column is too thin to aim at.
+    return LayoutBuilder(
+      builder: (context, box) => GestureDetector(
+        onHorizontalDragUpdate: v.isEmpty
+            ? null
+            : (e) => setState(
+                () => _hover = (e.localPosition.dx / box.maxWidth * v.length).floor().clamp(0, v.length - 1),
+              ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              height: 20,
+              child: shown < 0
+                  ? Text('No orders in this range', style: OasisText.caption)
+                  : Text(widget.describe(shown), style: OasisText.title.copyWith(fontSize: 14)),
+            ),
+            const SizedBox(height: OasisSpace.sm),
+            SizedBox(
+              height: widget.height,
+              child: AnimatedBuilder(
+                animation: progress,
+                builder: (context, _) => Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (final (i, x) in v.indexed)
+                      Expanded(
+                        child: MouseRegion(
+                          onEnter: (_) => setState(() => _hover = i),
+                          onExit: (_) => setState(() => _hover = null),
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTapDown: (_) => setState(() => _hover = i),
+                            child: Semantics(
+                              label: widget.describe(i),
+                              excludeSemantics: true,
+                              // The whole column is the hit target, not only the painted bar.
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 1.5),
+                                child: Align(
+                                  alignment: Alignment.bottomCenter,
+                                  child: Container(
+                                    height: math.max(
+                                      2,
+                                      (widget.height - 4) * (max == 0 ? 0 : x / max) * progress.value,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: i == shown
+                                          ? OasisColors.gold
+                                          : (x == 0
+                                                ? OasisColors.surfaceAlt
+                                                : OasisColors.goldMid.withValues(alpha: 0.45)),
+                                      borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                for (var i = 0; i < v.length; i++)
+                  Expanded(
+                    child: i % widget.labelEvery == 0
+                        ? Text(
+                            widget.labels[i],
+                            style: OasisText.caption.copyWith(fontSize: 10),
+                            maxLines: 1,
+                            overflow: TextOverflow.visible,
+                            softWrap: false,
+                          )
+                        : const SizedBox(),
                   ),
               ],
             ),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            for (var i = 0; i < v.length; i++)
-              Expanded(
-                child: i % widget.labelEvery == 0
-                    ? Text(
-                        widget.labels[i],
-                        style: OasisText.caption.copyWith(fontSize: 10),
-                        maxLines: 1,
-                        overflow: TextOverflow.visible,
-                        softWrap: false,
-                      )
-                    : const SizedBox(),
-              ),
           ],
         ),
-      ],
+      ),
     );
   }
 }

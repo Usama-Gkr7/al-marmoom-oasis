@@ -39,7 +39,7 @@ class AdminSettingsScreen extends ConsumerWidget {
     return OasisPage(
       children: [
         const StaffHeader(eyebrow: 'Limits and timers', title: 'Settings'),
-        if (settings.isLoading && settings.value == null) const LoadingView(),
+        if (settings.isLoading && settings.value == null && !settings.hasError) const LoadingView(),
         if (settings.hasError)
           ErrorView(message: failureMessage(settings.error!), onRetry: () => ref.invalidate(adminSettingsProvider)),
         if (list.isNotEmpty)
@@ -112,10 +112,11 @@ class _SettingRow extends ConsumerWidget {
     }
     if (value == null || !context.mounted) return;
     if (await runAdminAction(
-      context,
-      () => ref.read(adminRepositoryProvider).saveSetting(s.key, value!),
-      done: '$name saved',
-    )) {
+          context,
+          () => ref.read(adminRepositoryProvider).saveSetting(s.key, value!),
+          done: '$name saved',
+        ) &&
+        context.mounted) {
       ref.invalidate(adminSettingsProvider);
     }
   }

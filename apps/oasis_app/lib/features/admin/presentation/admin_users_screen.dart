@@ -55,7 +55,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
           onSubmitted: (v) => setState(() => _query = v.trim()),
         ),
         const SizedBox(height: OasisSpace.md),
-        if (users.isLoading && users.value == null) const LoadingView(),
+        if (users.isLoading && users.value == null && !users.hasError) const LoadingView(),
         if (users.hasError)
           ErrorView(message: failureMessage(users.error!), onRetry: () => ref.invalidate(adminUsersProvider(_query))),
         if (users.hasValue && list.isEmpty)

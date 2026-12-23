@@ -84,7 +84,7 @@ class _DishesState extends ConsumerState<_Dishes> {
           icon: Icons.add_rounded,
           onPressed: () => context.push('/admin/menu/dish/new'),
         ),
-        if (dishes.isLoading && dishes.value == null) const LoadingView(),
+        if (dishes.isLoading && dishes.value == null && !dishes.hasError) const LoadingView(),
         if (dishes.hasError)
           ErrorView(message: failureMessage(dishes.error!), onRetry: () => ref.invalidate(adminDishesProvider)),
         if (dishes.hasValue && list.isEmpty)
@@ -215,7 +215,7 @@ class _Activities extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (acts.isLoading && acts.value == null) const LoadingView(),
+        if (acts.isLoading && acts.value == null && !acts.hasError) const LoadingView(),
         if (acts.hasError)
           ErrorView(message: failureMessage(acts.error!), onRetry: () => ref.invalidate(adminActivitiesProvider)),
         if (acts.hasValue && list.isEmpty)
@@ -329,7 +329,7 @@ class _Offers extends ConsumerWidget {
 
     Future<void> save(AdminPromo p, String done) async {
       await runAdminAction(context, () => admin.savePromo(p), done: done);
-      ref.invalidate(adminPromosProvider);
+      if (context.mounted) ref.invalidate(adminPromosProvider);
     }
 
     // Moving swaps the order numbers of two neighbours, so the carousel order is kept exactly.
@@ -353,7 +353,7 @@ class _Offers extends ConsumerWidget {
           ),
         );
       }, done: 'Order changed');
-      ref.invalidate(adminPromosProvider);
+      if (context.mounted) ref.invalidate(adminPromosProvider);
     }
 
     return Column(
@@ -364,7 +364,7 @@ class _Offers extends ConsumerWidget {
           icon: Icons.add_rounded,
           onPressed: () => context.push('/admin/menu/offer/new'),
         ),
-        if (promos.isLoading && promos.value == null) const LoadingView(),
+        if (promos.isLoading && promos.value == null && !promos.hasError) const LoadingView(),
         if (promos.hasError)
           ErrorView(message: failureMessage(promos.error!), onRetry: () => ref.invalidate(adminPromosProvider)),
         if (promos.hasValue && list.isEmpty)

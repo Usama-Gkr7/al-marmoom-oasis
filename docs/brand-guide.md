@@ -16,7 +16,7 @@ The mark and lockup are the prototype's versions. If the company has an official
 
 ## 1. Personality
 
-Heritage, royal, warm desert luxury. Calm and premium, never loud. Black and royal gold carry the brand; warm neutrals carry everything else. Real photos of food, horses, camels and the oasis are the colour in the app. No green anywhere, except the deep olive background of the dark theme, which matches the website.
+Heritage, royal, warm desert luxury. Calm and premium, never loud. Black and royal gold carry the brand; warm neutrals carry everything else. Real photos of food, horses, camels and the oasis are the colour in the app. Gold is trim, not a wash: gold edges, icons, badges and one showpiece per screen. No green anywhere. (Royal look approved by the owner on 23 Dec 2026; it replaced the olive dark theme.)
 
 ## 2. Logo
 
@@ -55,19 +55,19 @@ Gradients:
 - **Black (primary buttons, wallet card, active chip, nav pill):** `#3A3A3A` -> `#111111` (55%) -> `#0A0A0A`, 135 degrees.
 - **Royal gold (heritage carousel, premium highlights, dark-theme primary buttons):** `#F6DC98` -> `#D9A94E` (55%) -> `#B9852E`, 135 degrees.
 
-### Dark theme ("oasis night", deep olive from the website)
+### Dark theme ("Midnight Majlis", near-black night with ivory text and gold light)
 
 | Token | Hex |
 |---|---|
-| `background` | `#272B16` with a soft gold glow at the top (`rgba(201,151,63,0.14)`) |
-| `surface` | `#30351C` (cards: gradient `#373C21` -> `#2C3018`) |
-| `surfaceAlt` | `#3A4024` |
+| `background` | `#0F0E0C` with a soft gold glow at the top |
+| `surface` | `#1C1A17` |
+| `surfaceAlt` | `#26231F` |
 | `ink` | `#F4EFE6` |
-| `muted` | `#B3AE9C` |
-| `line` | `rgba(255,232,190,0.11)` |
-| `gold` | `#E0B866` |
-| Primary buttons, active chips, nav pill | Gold gradient with `#1B140A` text |
-| `danger` | `#FF7A6E` |
+| `inkSoft` | `#D8D1C4` |
+| `muted` | `#A39C8E` |
+| `line` | `rgba(255,255,255,0.12)` |
+| Primary buttons, active chips, nav pill | Black with a gold edge; gold gradient only on the one showpiece |
+| `danger` | `#FF9E92` |
 
 QR codes stay dark on white in both themes so cameras can scan them.
 
@@ -79,7 +79,7 @@ QR codes stay dark on white in both themes so cameras can scan them.
 
 ## 4. Typography
 
-- Interface font: **Plus Jakarta Sans** everywhere. Arabic brand name and, from Stage 2, Arabic interface text: **Reem Kufi** (headings) with a readable Arabic body face chosen then.
+- Interface font: **Plus Jakarta Sans**. Screen and section titles: **Cormorant Garamond** (bundled, OFL, one weight), set larger because its letters run small. The Arabic name واحة المرموم on the member card in **Reem Kufi**. Arabic brand name and, from Stage 2, Arabic interface text: **Reem Kufi** (headings) with a readable Arabic body face chosen then.
 - Fonts are bundled from `assets/brand/fonts/` (no runtime download from Google Fonts).
 - Prices and numbers use tabular figures.
 
@@ -98,7 +98,7 @@ QR codes stay dark on white in both themes so cameras can scan them.
 ## 5. Shape and spacing
 
 - Spacing on a 4 px grid: 4, 8, 12, 16, 20, 24, 32, 40. Screen side padding 20.
-- Radius: inputs 16, list rows 18, primary buttons 18, cards 22, nav bar 26, wallet and loyalty cards 28, chips and pills 999, small icon buttons 11 to 14.
+- Radius (royal look, tighter corners): small 10, inputs 12, list rows and buttons 14, cards 16, sheets and hero cards 20, nav bar 22, chips and pills 999. `packages/oasis_ui` tokens are the source of truth.
 - Heights: primary button 54, input 56, chip 40, bottom nav 70 (active pill 56).
 - Touch targets at least 44 x 44.
 
@@ -110,7 +110,7 @@ QR codes stay dark on white in both themes so cameras can scan them.
 
 ## 7. Motion
 
-- Spring curve for taps, pills and sheets: `Cubic(0.34, 1.56, 0.64, 1)`. Standard ease: `Cubic(0.2, 0.8, 0.2, 1)`.
+- Calm motion with no overshoot: `Cubic(0.22, 1, 0.36, 1)` for taps, pills, sheets and charts drawing in. Standard ease: `Cubic(0.2, 0.8, 0.2, 1)`.
 - Durations: press feedback 150 to 200 ms (scale to 0.96), chip and toggle 350 to 450 ms, nav pill slide 550 ms, sheet 600 ms, toast 600 ms.
 - Signature micro-animations: sliding liquid nav pill, add-to-cart flying dot, balance and points count-up, points burst after an order, gold shimmer on the heritage carousel.
 - Respect the system "reduce motion" setting: replace movement with a fade.

@@ -24,7 +24,7 @@ class AdminUserScreen extends ConsumerWidget {
       title: d?.user.displayName ?? 'User',
       showBack: true,
       children: [
-        if (detail.isLoading && d == null) const LoadingView(),
+        if (detail.isLoading && d == null && !detail.hasError) const LoadingView(),
         if (detail.hasError && d == null)
           ErrorView(message: failureMessage(detail.error!), onRetry: () => ref.invalidate(adminUserProvider(userId))),
         if (d != null) ..._body(context, ref, d),
@@ -37,6 +37,7 @@ class AdminUserScreen extends ConsumerWidget {
     final me = ref.watch(sessionProvider.select((s) => s.profile?.id)) == u.id;
     final admin = ref.read(adminRepositoryProvider);
     void reload() {
+      if (!context.mounted) return;
       ref.invalidate(adminUserProvider(userId));
       ref.invalidate(adminUsersProvider);
     }

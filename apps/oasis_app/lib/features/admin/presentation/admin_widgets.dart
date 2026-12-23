@@ -39,9 +39,13 @@ class InfoRow extends StatelessWidget {
     child: Row(
       children: [
         Expanded(child: Text(label, style: strong ? OasisText.title : OasisText.caption.copyWith(fontSize: 14))),
-        Text(
-          value,
-          style: OasisText.title.copyWith(fontSize: strong ? 16 : 14, color: color),
+        const SizedBox(width: OasisSpace.sm),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.right,
+            style: OasisText.title.copyWith(fontSize: strong ? 16 : 14, color: color),
+          ),
         ),
       ],
     ),
@@ -62,17 +66,23 @@ Future<bool> runAdminAction(BuildContext context, Future<void> Function() action
 
 /// Lets the admin pick a photo (JPEG, PNG or WebP up to 2 MB) and uploads it; null when cancelled.
 Future<String?> pickAndUploadPhoto(BuildContext context, WidgetRef ref) async {
-  final file = await FilePicker.pickFile(
-    type: FileType.custom,
-    allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp'],
-  );
-  if (file == null) return null;
+  // Read before the picker opens: the screen may be gone by the time it closes.
+  final admin = ref.read(adminRepositoryProvider);
   try {
+    final file = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp'],
+    );
+    if (file == null) return null;
     // Checked before reading, so a huge file is never loaded.
     checkAdminPhoto(file.name, await file.length() ?? 0);
-    return await ref.read(adminRepositoryProvider).uploadPhoto(bytes: await file.readAsBytes(), fileName: file.name);
+    return await admin.uploadPhoto(bytes: await file.readAsBytes(), fileName: file.name);
   } on AppFailure catch (e) {
     if (context.mounted) showFailure(context, e);
+    return null;
+  } on Exception {
+    // The picker itself failed (a platform error): say so instead of spinning.
+    if (context.mounted) showFailure(context, const UnknownFailure('The photo could not be opened. Try another one.'));
     return null;
   }
 }

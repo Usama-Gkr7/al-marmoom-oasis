@@ -16,8 +16,8 @@ Future<void> _settle(WidgetTester t, [int ms = 1500]) async {
 }
 
 /// Signs in on the static backend, then makes the account an admin.
-Future<(StaticBackend, ProviderContainer)> _admin(WidgetTester t) async {
-  t.view.physicalSize = const Size(1280 * 2, 900 * 2);
+Future<(StaticBackend, ProviderContainer)> _admin(WidgetTester t, {Size size = const Size(1280, 900)}) async {
+  t.view.physicalSize = size * 2;
   t.view.devicePixelRatio = 2;
   addTearDown(t.view.reset);
   final backend = StaticBackend(simulate: false, latency: Duration.zero);
@@ -196,4 +196,18 @@ void main() {
     expect(find.text('Expected in drawer'), findsNothing);
     expect(find.text('Counted'), findsOneWidget);
   });
+
+  for (final width in [320.0, 760.0]) {
+    testWidgets('overview and money fit a ${width.round()} px wide screen', (t) async {
+      // Signed in at a normal size; the guest Home before the role change is not under test here.
+      final (_, c) = await _admin(t, size: const Size(400, 900));
+      t.view.physicalSize = Size(width, 900) * 2;
+      await _settle(t, 2500);
+      expect(find.text('Best sellers'), findsOneWidget);
+      c.read(routerProvider).go('/admin/money');
+      await _settle(t, 2500);
+      expect(find.text('Wallet sales'), findsOneWidget);
+      // An overflow would have failed the test with a layout error.
+    });
+  }
 }
