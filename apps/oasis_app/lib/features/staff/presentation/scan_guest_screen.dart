@@ -10,8 +10,8 @@ import '../../../core/widgets/page.dart';
 import 'qr_scan_panel.dart';
 import 'staff_widgets.dart';
 
-/// Scan the guest's My QR: shows who it is and their wallet, then take an order or add cash.
-/// The code is good for one order and a couple of minutes, which proves the guest is here.
+/// Scan the guest's My QR: shows who it is and their wallet, then add cash or take an order.
+/// One guest per scan; after cash is added the camera opens again for the next guest.
 class ScanGuestScreen extends ConsumerStatefulWidget {
   const ScanGuestScreen({super.key});
 
@@ -24,7 +24,6 @@ class _ScanGuestScreenState extends ConsumerState<ScanGuestScreen> {
   bool _busy = false;
 
   Future<void> _scan(String code) async {
-    if (code == _found?.code) return;
     setState(() => _busy = true);
     try {
       final guest = await ref.read(staffRepositoryProvider).scanGuest(code);
@@ -36,6 +35,13 @@ class _ScanGuestScreenState extends ConsumerState<ScanGuestScreen> {
     }
   }
 
+  void _again() => setState(() => _found = null);
+
+  Future<void> _addCash(GuestMatch guest) async {
+    await context.push('/staff/top-up', extra: guest);
+    if (mounted) _again();
+  }
+
   @override
   Widget build(BuildContext context) {
     final found = _found;
@@ -44,7 +50,23 @@ class _ScanGuestScreenState extends ConsumerState<ScanGuestScreen> {
       showBack: true,
       onBack: () => context.canPop() ? context.pop() : context.go('/staff'),
       children: [
-        QrScanPanel(onCode: _scan, busy: _busy, hint: "Point the camera at the guest's My QR"),
+        QrScanPanel(
+          onCode: _scan,
+          active: found == null && !_busy,
+          hint: "Point the camera at the guest's My QR",
+          idle: found == null
+              ? const LoadingView()
+              : Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const BrandIcon(Icons.verified_rounded, color: OasisColors.goldLight, size: 40),
+                      const SizedBox(height: OasisSpace.sm),
+                      Text('Guest found', style: OasisText.title.copyWith(color: OasisColors.onInk)),
+                    ],
+                  ),
+                ),
+        ),
         const SizedBox(height: OasisSpace.lg),
         if (found == null)
           Text(
@@ -61,7 +83,7 @@ class _ScanGuestScreenState extends ConsumerState<ScanGuestScreen> {
                 child: OasisButton(
                   label: 'Add cash',
                   icon: Icons.payments_outlined,
-                  onPressed: () => context.push('/staff/top-up', extra: found.guest),
+                  onPressed: () => _addCash(found.guest),
                 ),
               ),
               const SizedBox(width: OasisSpace.md),
@@ -75,6 +97,8 @@ class _ScanGuestScreenState extends ConsumerState<ScanGuestScreen> {
               ),
             ],
           ),
+          const SizedBox(height: OasisSpace.sm),
+          OasisTextAction(label: 'Scan another guest', onPressed: _again),
         ],
       ],
     );

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +25,7 @@ class CashTopUpScreen extends ConsumerStatefulWidget {
 class _CashTopUpScreenState extends ConsumerState<CashTopUpScreen> {
   String _amount = '';
   bool _busy = false;
+  ({int fils, int balance})? _done;
   // One key per amount typed, so a retry after a dropped connection never adds the cash twice.
   String _key = newIdempotencyKey();
 
@@ -45,12 +49,8 @@ class _CashTopUpScreenState extends ConsumerState<CashTopUpScreen> {
           .cashTopUp(guestId: widget.guest.id, amountFils: fils, idempotencyKey: _key);
       ref.invalidate(currentShiftProvider);
       if (!mounted) return;
-      showOasisToast(
-        context,
-        title: '${Money.format(fils)} added',
-        message: '${widget.guest.fullName} · new balance ${Money.format(balance)}',
-      );
-      context.canPop() ? context.pop() : context.go('/staff');
+      unawaited(HapticFeedback.mediumImpact());
+      setState(() => _done = (fils: fils, balance: balance));
     } on AppFailure catch (e) {
       if (mounted) showFailure(context, e);
     } finally {
@@ -60,6 +60,8 @@ class _CashTopUpScreenState extends ConsumerState<CashTopUpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final done = _done;
+    if (done != null) return _Added(guest: widget.guest, fils: done.fils, balance: done.balance);
     final fils = _amount.isEmpty ? 0 : Money.aed(int.parse(_amount));
     return OasisPage(
       title: 'Add cash',
@@ -142,5 +144,56 @@ class _Key extends StatelessWidget {
           ? BrandIcon(Icons.backspace_outlined, color: OasisColors.ink)
           : Text(label, style: OasisText.number.copyWith(fontSize: 24)),
     ),
+  );
+}
+
+/// The confirmation after cash is added: the amount, who it went to and their new balance.
+class _Added extends StatelessWidget {
+  const _Added({required this.guest, required this.fils, required this.balance});
+  final GuestMatch guest;
+  final int fils;
+  final int balance;
+
+  @override
+  Widget build(BuildContext context) => OasisPage(
+    children: [
+      const SizedBox(height: OasisSpace.xxl),
+      Center(
+        child: Container(
+          width: 88,
+          height: 88,
+          decoration: BoxDecoration(
+            color: OasisColors.black,
+            shape: BoxShape.circle,
+            border: Border.all(color: OasisColors.gold, width: 2),
+          ),
+          child: const BrandIcon(Icons.check_rounded, color: OasisColors.goldLight, size: 44),
+        ),
+      ),
+      const SizedBox(height: OasisSpace.xl),
+      Semantics(
+        liveRegion: true,
+        child: Column(
+          children: [
+            Text('${Money.format(fils)} added', style: OasisText.h1, textAlign: TextAlign.center),
+            const SizedBox(height: OasisSpace.sm),
+            Text("to ${guest.fullName}'s wallet", style: OasisText.body, textAlign: TextAlign.center),
+          ],
+        ),
+      ),
+      const SizedBox(height: OasisSpace.xl),
+      GlassCard(
+        child: Row(
+          children: [
+            Expanded(child: Text('New balance', style: OasisText.caption.copyWith(fontSize: 14))),
+            Text(Money.format(balance), style: OasisText.title),
+          ],
+        ),
+      ),
+      const SizedBox(height: OasisSpace.sm),
+      Text('The guest gets a message on their phone too.', style: OasisText.caption, textAlign: TextAlign.center),
+      const SizedBox(height: OasisSpace.xxl),
+      OasisButton(label: 'Done', onPressed: () => context.canPop() ? context.pop() : context.go('/staff')),
+    ],
   );
 }
