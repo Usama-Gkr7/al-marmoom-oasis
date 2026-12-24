@@ -4,7 +4,11 @@ import 'package:oasis_ui/oasis_ui.dart';
 
 import '../../../core/widgets/catalog_image.dart';
 
-/// Editorial carousel of offers and events, black and white over the photos. Auto-advances; pauses while touched.
+// The carousel's trim: white by day, matte gold on the night theme (carousels may carry gold).
+Color get _trim => OasisColors.isDark ? OasisColors.matteGold : Colors.white;
+Color _trimA(double a) => _trim.withValues(alpha: a);
+
+/// Editorial carousel of offers and events over the photos: white by day, matte gold at night. Auto-advances; pauses while touched.
 class PromoCarousel extends StatefulWidget {
   const PromoCarousel({super.key, required this.promos, required this.onAction});
 
@@ -55,10 +59,10 @@ class _PromoCarouselState extends State<PromoCarousel> with SingleTickerProvider
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           GlassBox(
-            style: const GlassStyle(
+            style: GlassStyle(
               shadows: [
-                CssShadow(Color(0x80000000), dy: 22, blur: 44, spread: -20),
-                CssShadow(Color(0x26FFFFFF), spread: 1),
+                const CssShadow(Color(0x80000000), dy: 22, blur: 44, spread: -20),
+                CssShadow(_trimA(0.15), spread: 1),
               ],
             ),
             radius: 26,
@@ -91,7 +95,7 @@ class _PromoCarouselState extends State<PromoCarousel> with SingleTickerProvider
                       child: Container(
                         margin: const EdgeInsets.all(7),
                         decoration: BoxDecoration(
-                          border: Border.all(color: const Color(0x40FFFFFF)),
+                          border: Border.all(color: _trimA(0.25)),
                           borderRadius: BorderRadius.circular(20),
                         ),
                       ),
@@ -152,7 +156,7 @@ class _Dot extends StatelessWidget {
       curve: OasisMotion.spring,
       width: active ? 30 : 8,
       height: 8,
-      decoration: BoxDecoration(color: const Color(0x40FFFFFF), borderRadius: BorderRadius.circular(8)),
+      decoration: BoxDecoration(color: _trimA(0.25), borderRadius: BorderRadius.circular(8)),
       child: active
           ? AnimatedBuilder(
               animation: progress,
@@ -162,7 +166,7 @@ class _Dot extends StatelessWidget {
                   widthFactor: progress.value.clamp(0.27, 1.0),
                   heightFactor: 1,
                   child: DecoratedBox(
-                    decoration: BoxDecoration(color: const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(8)),
+                    decoration: BoxDecoration(color: _trim, borderRadius: BorderRadius.circular(8)),
                   ),
                 ),
               ),
@@ -188,13 +192,13 @@ class _ArrowButton extends StatelessWidget {
         height: 32,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: const Color(0x26FFFFFF),
+          color: _trimA(0.15),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0x40FFFFFF)),
+          border: Border.all(color: _trimA(0.25)),
         ),
         child: Transform.flip(
           flipX: !left,
-          child: const OasisIcon(OasisIcons.back, size: 18, color: Color(0xFFFFFFFF)),
+          child: OasisIcon(OasisIcons.back, size: 18, color: _trim),
         ),
       ),
     );
@@ -276,13 +280,10 @@ class _Slide extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(OasisRadius.pill),
-                        border: Border.all(color: const Color(0x99FFFFFF)),
+                        border: Border.all(color: _trimA(0.6)),
                         color: const Color(0x800E0E0F),
                       ),
-                      child: Text(
-                        promo.tag,
-                        style: OasisText.micro.copyWith(color: const Color(0xFFFFFFFF), letterSpacing: 0.22),
-                      ),
+                      child: Text(promo.tag, style: OasisText.micro.copyWith(color: _trim, letterSpacing: 0.22)),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -293,7 +294,7 @@ class _Slide extends StatelessWidget {
                       promo.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: OasisText.heading.copyWith(fontSize: 24, height: 1.05, color: const Color(0xFFFFFFFF)),
+                      style: OasisText.heading.copyWith(fontSize: 24, height: 1.05, color: _trim),
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -327,9 +328,9 @@ class _Slide extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(promo.cta, style: OasisText.label.copyWith(color: OasisColors.onInk)),
+                            Text(promo.cta, style: OasisText.label.copyWith(color: OasisColors.onCta)),
                             const SizedBox(width: 4),
-                            const OasisIcon(OasisIcons.chevronRight, size: 16, color: OasisColors.onInk),
+                            OasisIcon(OasisIcons.chevronRight, size: 16, color: OasisColors.onCta),
                           ],
                         ),
                       ),

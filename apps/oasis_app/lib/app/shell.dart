@@ -165,7 +165,7 @@ class _CartBar extends StatelessWidget {
                   height: 46,
                   padding: const EdgeInsets.symmetric(horizontal: 18),
                   alignment: Alignment.center,
-                  child: Text('Review order', style: OasisText.bodyStrong.copyWith(color: OasisColors.onInk)),
+                  child: Text('Review order', style: OasisText.bodyStrong.copyWith(color: OasisColors.onCta)),
                 ),
               ),
             ],

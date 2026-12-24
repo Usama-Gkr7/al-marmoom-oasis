@@ -58,7 +58,14 @@ abstract final class OasisColors {
   static Color get glassFill2 => _pick(const Color(0x57FFFFFF), const Color(0x14FFFFFF));
   static Color get glassEdge => _pick(const Color(0xD9FFFFFF), const Color(0x1FEBE1CD));
 
-  // Brand gold: the membership card and the logo only, never general controls.
+  /// Matte gold for the night theme's call-to-action buttons and carousels: flat, low contrast, no shine.
+  static const matteGold = Color(0xFFD0B47C);
+
+  /// Text on call-to-action buttons: dark on the night theme's matte gold, white on black by day.
+  static Color get onCta => _pick(const Color(0xFFFFFFFF), const Color(0xFF1A1A1A));
+
+  // Brand gold: the membership card, the logo, and on the night theme call-to-action buttons
+  // and carousels (matte). Never general controls.
   static const gold = Color(0xFFB8862F);
   static const goldLight = Color(0xFFF6DC98);
   static const goldMid = Color(0xFFD9A94E);
@@ -96,6 +103,13 @@ abstract final class OasisGradients {
     end: Alignment.bottomRight,
     colors: [Color(0xFF3A3A3A), Color(0xFF151515), Color(0xFF050505)],
     stops: [0, 0.55, 1],
+  );
+
+  /// Matte gold fill for call-to-action buttons on the night theme: an almost flat, soft champagne.
+  static const matteGold = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFFD6BC85), Color(0xFFC5A86E)],
   );
 
   /// Real brand gold, for cards and card details only (membership card, card chip, card figures).

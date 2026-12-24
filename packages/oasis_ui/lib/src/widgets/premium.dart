@@ -62,8 +62,9 @@ class MonogramAvatar extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
+          // Flat at night (matte), a soft fall of light by day.
           colors: OasisColors.isDark
-              ? const [Color(0xFF3A3A3C), Color(0xFF2C2C2E)]
+              ? const [Color(0xFF2C2C2E), Color(0xFF2C2C2E)]
               : const [Color(0xFFD1D1D6), Color(0xFFAEAEB2)],
         ),
       ),
@@ -238,9 +239,9 @@ class PorcelainTile extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: dark ? const [Color(0xFF262626), Color(0xFF161616)] : const [Colors.white, Color(0xFFF2F2F4)],
+          colors: dark ? const [Color(0xFF222222), Color(0xFF222222)] : const [Colors.white, Color(0xFFF2F2F4)],
         ),
-        border: Border.all(color: dark ? const Color(0x1FEBE1CD) : const Color(0x14000000), width: 0.5),
+        border: Border.all(color: dark ? const Color(0x14FFFFFF) : const Color(0x14000000), width: 0.5),
         boxShadow: dark
             ? const [
                 BoxShadow(color: Color(0x40140E06), offset: Offset(0, 2), blurRadius: 4),
@@ -258,7 +259,8 @@ class PorcelainTile extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.center,
           colors: [
-            Colors.white.withValues(alpha: dark ? 0.03 : 0.9),
+            // No glaze at night: the tile stays matte.
+            Colors.white.withValues(alpha: dark ? 0 : 0.9),
             Colors.white.withValues(alpha: 0),
           ],
           stops: const [0, 0.08],

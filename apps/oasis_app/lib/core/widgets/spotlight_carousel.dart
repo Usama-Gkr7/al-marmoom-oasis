@@ -106,8 +106,9 @@ class _SpotlightCarouselState extends State<SpotlightCarousel> {
                   height: 6,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(3),
-                    gradient: i == _index ? OasisGradients.gold : null,
-                    color: i == _index ? null : OasisColors.line,
+                    // Matte gold on the night theme (carousels may carry gold), the accent by day.
+                    gradient: i == _index && !OasisColors.isDark ? OasisGradients.gold : null,
+                    color: i == _index ? (OasisColors.isDark ? OasisColors.matteGold : null) : OasisColors.line,
                   ),
                 ),
             ],
@@ -167,7 +168,10 @@ class _Card extends StatelessWidget {
                           entry.tag.toUpperCase(),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: OasisText.micro.copyWith(color: OasisColors.bronze, letterSpacing: 1.1),
+                          style: OasisText.micro.copyWith(
+                            color: OasisColors.isDark ? OasisColors.matteGold : OasisColors.bronze,
+                            letterSpacing: 1.1,
+                          ),
                         ),
                         Text(
                           entry.title,

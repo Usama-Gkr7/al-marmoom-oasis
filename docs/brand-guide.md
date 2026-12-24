@@ -64,12 +64,12 @@ Mature and quiet: charcoal with faint marble veins and soft smoke-white light, i
 | `background` | `#121212` with a charcoal marble texture (`oasis_ui/assets/textures/charcoal_stone.jpg`) and faint smoke-white light |
 | `surface` | `#1A1A1A` |
 | `surfaceAlt` | `#242424` |
-| Cards | `#1F1F1F` -> `#181818` -> `#151515` with a `rgba(235,225,205,0.12)` ivory hairline |
+| Cards | Flat matte `#1B1B1B` with a `rgba(255,255,255,0.08)` hairline and a soft shadow |
 | `ink` | `#F3EEE6` |
 | `inkSoft` | `#D6D1C8` |
 | `muted` | `#A09C95` |
 | `line` | `rgba(235,225,205,0.12)` |
-| Primary buttons | Soft ivory `#F1EADC` -> `#DCD2BF` with dark text, no moving shine |
+| Primary buttons (calls to action) | Flat matte gold `#D6BC85` -> `#C5A86E` with dark text `#1A1A1A`, no moving shine |
 | Active chips, tab pill, add buttons | Near-black `#0B0B0B` with a soft light rim |
 | Membership card trim, avatar ring | Matte gold |
 | `danger` | `#FF9E92` |
@@ -84,7 +84,7 @@ QR codes stay dark on white in both themes so cameras can scan them.
 
 ## Gold policy (CEO direction, 24 Dec 2026)
 
-The app should feel mature, like a native Apple app, not decorated. Gold appears **only** on the membership card (its trim, chip, bar and tier name), on card details (a card chip, figures printed on a card) and in the logo. Everything else uses one matte monochrome accent:
+The app should feel mature, like a native Apple app, not decorated. Gold appears **only** on the membership card (its trim, chip, bar and tier name), on card details (a card chip, figures printed on a card) and in the logo. On the **dark theme** a flat matte gold (`#D6BC85` -> `#C5A86E`, dark text `#1A1A1A`; trim `#D0B47C`) is also used for call-to-action buttons (primary buttons, the cart bar's Review order, offer buttons) and in the carousels (offer banner title, tag, frame and dots; dish carousel tags and dots). Everything else uses one matte monochrome accent:
 
 | Role | Light | Dark |
 |---|---|---|
@@ -94,6 +94,7 @@ The app should feel mature, like a native Apple app, not decorated. Gold appears
 | Text on black panels (cart bar, photo tags) | white | white |
 
 - No shimmering or animated gold text, no gold glows, no gold borders on controls, no sparkles.
+- Dark theme surfaces are matte: flat fills, a fine hairline and a soft shadow; no glossy top highlights or glaze.
 - The phone nav is a floating frosted-glass capsule with icons only (labels kept for screen readers) and a clear glass lens under the active icon.
 - The guest avatar is a plain monogram circle.
 - `OasisGradients.gold` keeps its name for now but is the accent fill; real gold is `OasisGradients.brandGold`, for cards only.

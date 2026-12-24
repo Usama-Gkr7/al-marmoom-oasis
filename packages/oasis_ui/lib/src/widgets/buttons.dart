@@ -31,10 +31,10 @@ class OasisButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = switch (style) {
-      // Dark text on the night theme's ivory button.
-      OasisButtonStyle.primary => OasisColors.isDark ? OasisColors.black : OasisColors.onInk,
+      // Dark text on the night theme's matte-gold call to action.
+      OasisButtonStyle.primary => OasisColors.onCta,
       OasisButtonStyle.ghost => OasisColors.ink,
-      OasisButtonStyle.gold => OasisColors.onInk,
+      OasisButtonStyle.gold => OasisColors.onCta,
     };
     final enabled = onPressed != null && !loading;
     final content = Row(
@@ -67,7 +67,7 @@ class OasisButton extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: ExcludeSemantics(child: content),
     );
-    // No moving shine on the night theme's ivory button: calm, not flashy.
+    // No moving shine on the night theme's matte button: calm, not glossy.
     if (style == OasisButtonStyle.primary && enabled && !OasisColors.isDark) {
       box = Sheen(
         period: const Duration(milliseconds: 3200),

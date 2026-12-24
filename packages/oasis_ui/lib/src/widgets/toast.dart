@@ -107,49 +107,53 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
             label: '${widget.title}. ${widget.message ?? ''}',
             button: widget.onTap != null,
             child: ExcludeSemantics(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: widget.onTap == null
-                    ? null
-                    : () {
-                        widget.onTap!();
-                        unawaited(_close());
-                      },
-                // Swipe up to put it away.
-                onVerticalDragEnd: (d) {
-                  if ((d.primaryVelocity ?? 0) < -200) unawaited(_close());
-                },
-                child: FrostedGlass(
-                  radius: OasisRadius.card,
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          gradient: OasisGradients.black,
-                          borderRadius: BorderRadius.circular(13),
+              // The root overlay has no text style of its own; without one Flutter draws yellow underlines.
+              child: DefaultTextStyle(
+                style: OasisText.body,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: widget.onTap == null
+                      ? null
+                      : () {
+                          widget.onTap!();
+                          unawaited(_close());
+                        },
+                  // Swipe up to put it away.
+                  onVerticalDragEnd: (d) {
+                    if ((d.primaryVelocity ?? 0) < -200) unawaited(_close());
+                  },
+                  child: FrostedGlass(
+                    radius: OasisRadius.card,
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            gradient: OasisGradients.black,
+                            borderRadius: BorderRadius.circular(13),
+                          ),
+                          child: BrandIcon(widget.icon, color: OasisColors.onInk, size: 20),
                         ),
-                        child: BrandIcon(widget.icon, color: OasisColors.onInk, size: 20),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(widget.title, style: OasisText.title.copyWith(fontSize: 14)),
-                            if (widget.message != null)
-                              Text(widget.message!, style: OasisText.caption.copyWith(fontSize: 12), maxLines: 2),
-                          ],
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(widget.title, style: OasisText.title.copyWith(fontSize: 14)),
+                              if (widget.message != null)
+                                Text(widget.message!, style: OasisText.caption.copyWith(fontSize: 12), maxLines: 2),
+                            ],
+                          ),
                         ),
-                      ),
-                      if (widget.onTap != null) ...[
-                        const SizedBox(width: 8),
-                        BrandIcon(Icons.chevron_right_rounded, color: OasisColors.muted, size: 20),
+                        if (widget.onTap != null) ...[
+                          const SizedBox(width: 8),
+                          BrandIcon(Icons.chevron_right_rounded, color: OasisColors.muted, size: 20),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
