@@ -27,16 +27,18 @@ Future<void> _pumpSignedIn(WidgetTester t, Size size) async {
 }
 
 void main() {
-  testWidgets('home leads with the wallet; the metal membership card lives on profile', (t) async {
+  testWidgets('home leads with the membership card; profile leads with the wallet', (t) async {
     await _pumpSignedIn(t, const Size(390, 844));
-    expect(find.byType(TierCard), findsNothing);
+    expect(find.byType(TierCard), findsOneWidget);
     expect(find.text('Share the oasis'), findsNothing);
-    expect(find.text('My QR'), findsOneWidget);
-    expect(find.text('Wallet balance'), findsOneWidget);
+    expect(find.text('Your journey'), findsOneWidget);
+    expect(find.text('Wallet balance'), findsNothing);
 
     await t.tap(find.descendant(of: find.byType(OasisBottomNav), matching: find.bySemanticsLabel('Profile')));
     await _settle(t);
-    expect(find.byType(TierCard), findsOneWidget);
+    expect(find.byType(TierCard), findsNothing);
+    expect(find.text('Wallet balance'), findsOneWidget);
+    expect(find.text('My QR'), findsOneWidget);
     expect(find.text('Next reward'), findsOneWidget);
     await t.scrollUntilVisible(find.text('Delete account'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.byType(GlassGroup), findsNWidgets(3));

@@ -10,7 +10,7 @@ import '../../../core/providers/providers.dart';
 import '../../../core/providers/session.dart';
 import '../../../core/widgets/catalog_image.dart';
 import '../../../core/widgets/ledger_row.dart';
-import '../../../core/widgets/member_tier_card.dart';
+import '../../../core/widgets/wallet_hero.dart';
 import '../../../core/widgets/page.dart';
 import '../../../core/widgets/share_oasis_card.dart';
 
@@ -124,7 +124,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ],
         ),
         const SizedBox(height: 16),
-        MemberTierCard(name: profile?.fullName ?? 'Guest', points: wallet.points, balanceFils: wallet.balanceFils),
+        WalletHero(
+          balanceFils: wallet.balanceFils,
+          points: wallet.points,
+          tier: tier,
+          onTopUp: () => context.push('/top-up'),
+          onQr: () => context.push('/my-qr'),
+          onTier: () => context.push('/rewards'),
+        ),
         const SizedBox(height: 12),
         Row(
           children: [
@@ -167,23 +174,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         Text(
           'Reward names and point values are samples until the points rules are set.',
           style: OasisText.caption.copyWith(fontSize: 12),
-        ),
-        const SectionHeader(title: 'Wallet'),
-        Row(
-          children: [
-            Expanded(
-              child: OasisButton(label: 'Top up', icon: Icons.add_rounded, onPressed: () => context.push('/top-up')),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: OasisButton(
-                label: 'My QR',
-                icon: Icons.qr_code_2_rounded,
-                style: OasisButtonStyle.ghost,
-                onPressed: () => context.push('/my-qr'),
-              ),
-            ),
-          ],
         ),
         const SectionHeader(title: 'Wallet history'),
         if (wallet.ledger.isEmpty)
