@@ -55,23 +55,19 @@ Gradients:
 - **Black (primary buttons, wallet card, active chip, nav pill):** `#3A3A3A` -> `#111111` (55%) -> `#0A0A0A`, 135 degrees.
 - **Royal gold (heritage carousel, premium highlights, dark-theme primary buttons):** `#F6DC98` -> `#D9A94E` (55%) -> `#B9852E`, 135 degrees.
 
-### Dark theme ("Midnight Majlis": charcoal stone, ivory text, brushed matte gold)
+### Dark theme ("Midnight Majlis": black with a touch of navy, indigo and ember light, ivory accents)
 
-Mature and quiet: charcoal with faint marble veins and soft smoke-white light, ivory text and the ivory accent. Gold only on the membership card (see the gold policy).
+Chosen 24 Dec 2026 (option A). Matte throughout: no glossy highlights.
 
-| Token | Hex |
+| Token | Value |
 |---|---|
-| `background` | `#121212` with a charcoal marble texture (`oasis_ui/assets/textures/charcoal_stone.jpg`) and faint smoke-white light |
-| `surface` | `#1A1A1A` |
-| `surfaceAlt` | `#242424` |
-| Cards | Flat matte `#1B1B1B` with a `rgba(255,255,255,0.08)` hairline and a soft shadow |
-| `ink` | `#F3EEE6` |
-| `inkSoft` | `#D6D1C8` |
-| `muted` | `#A09C95` |
-| `line` | `rgba(235,225,205,0.12)` |
-| Primary buttons (calls to action) | Flat matte gold `#D6BC85` -> `#C5A86E` with dark text `#1A1A1A`, no moving shine |
-| Active chips, tab pill, add buttons | Near-black `#0B0B0B` with a soft light rim |
-| Membership card trim, avatar ring | Matte gold |
+| `background` | `#14151C` -> `#0D0D11` over the charcoal stone texture, with a faint indigo light top right (`rgba(80,72,160,0.30)`), a warm ember glow on the left (`rgba(201,130,60,0.14)`) and a soft indigo glow low right |
+| Cards | `#1F2029` -> `#191A22`, an indigo glow in the top corner and a faint ember at the bottom, `rgba(255,255,255,0.09)` hairline, soft shadow |
+| `surface` / `surfaceAlt` | `#1B1C24` / `#23242E` |
+| `ink` / `inkSoft` / `muted` | `#F3EEE6` / `#D6D1C8` / `#A09C95` |
+| `accent` | Ivory `#EDE7DC` (selection, progress, icons) |
+| Primary buttons, Review order, selected tab | Matte ivory `#F1EBDF` -> `#DDD5C6`, dark text `#14161F` |
+| Gold | Membership card; carousels (offer title, tag, frame, dots and button; dish-carousel tags and dots) in matte gold `#D6BC85` -> `#C5A86E` |
 | `danger` | `#FF9E92` |
 
 QR codes stay dark on white in both themes so cameras can scan them.
@@ -84,7 +80,7 @@ QR codes stay dark on white in both themes so cameras can scan them.
 
 ## Gold policy (CEO direction, 24 Dec 2026)
 
-The app should feel mature, like a native Apple app, not decorated. Gold appears **only** on the membership card (its trim, chip, bar and tier name), on card details (a card chip, figures printed on a card) and in the logo. On the **dark theme** a flat matte gold (`#D6BC85` -> `#C5A86E`, dark text `#1A1A1A`; trim `#D0B47C`) is also used for call-to-action buttons (primary buttons, the cart bar's Review order, offer buttons) and in the carousels (offer banner title, tag, frame and dots; dish carousel tags and dots). Everything else uses one matte monochrome accent:
+The app should feel mature, like a native Apple app, not decorated. Gold appears **only** on the membership card (its trim, chip, bar and tier name), on card details (a card chip, figures printed on a card) and in the logo. On the **dark theme** a flat matte gold (`#D6BC85` -> `#C5A86E`; trim `#D0B47C`) is also used in the carousels (offer banner title, tag, frame, dots and its button; dish carousel tags and dots). Other calls to action on the dark theme are matte ivory. Everything else uses one matte monochrome accent:
 
 | Role | Light | Dark |
 |---|---|---|

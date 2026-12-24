@@ -16,19 +16,19 @@ abstract final class OasisColors {
 
   static Color _pick(Color light, Color dark) => _dark ? dark : light;
 
-  // Roles: light value, then the "Midnight Majlis" dark value: charcoal stone, ivory text and
-  // brushed, matte gold used sparingly (mature, never shiny).
+  // Roles: light value, then the "Midnight Majlis" dark value: black with a touch of navy over charcoal
+  // stone, ivory text and ivory accents; gold only on the card and the carousels.
   static const backgroundLight = Color(0xFFF5F4F1);
-  static const backgroundDark = Color(0xFF121212);
+  static const backgroundDark = Color(0xFF111218);
   static Color get background => _pick(backgroundLight, backgroundDark);
-  static Color get surface => _pick(const Color(0xFFFFFFFF), const Color(0xFF1A1A1A));
-  static Color get surfaceAlt => _pick(const Color(0xFFECEBE7), const Color(0xFF242424));
+  static Color get surface => _pick(const Color(0xFFFFFFFF), const Color(0xFF1B1C24));
+  static Color get surfaceAlt => _pick(const Color(0xFFECEBE7), const Color(0xFF23242E));
 
   /// Main text and icons: near-black on light, warm ivory on dark.
   static Color get ink => _pick(const Color(0xFF111111), const Color(0xFFF3EEE6));
   static Color get inkSoft => _pick(const Color(0xFF3A3A3A), const Color(0xFFD6D1C8));
   static Color get muted => _pick(const Color(0xFF666666), const Color(0xFFA09C95));
-  static Color get line => _pick(const Color(0x1A000000), const Color(0x1FEBE1CD));
+  static Color get line => _pick(const Color(0x1A000000), const Color(0x1AFFFFFF));
 
   /// The one accent for controls, selection, progress and highlights: matte graphite on light,
   /// warm ivory on dark. Gold is kept for the membership card and the logo only.
@@ -38,7 +38,7 @@ abstract final class OasisColors {
   static Color get onAccent => _pick(const Color(0xFFFFFFFF), const Color(0xFF111111));
 
   /// Soft neutral tint for highlighted panels (the old gold tint, now neutral).
-  static Color get goldTint => _pick(const Color(0xFFF0EEEA), const Color(0xFF242424));
+  static Color get goldTint => _pick(const Color(0xFFF0EEEA), const Color(0xFF23242E));
   static Color get goldTextOnTint => _pick(const Color(0xFF3A3A3C), const Color(0xFFE5DFD5));
   static Color get danger => _pick(const Color(0xFFD13F3F), const Color(0xFFFF9E92));
   static Color get success => _pick(const Color(0xFF1D6B3A), const Color(0xFF8FD3A8));
@@ -53,16 +53,16 @@ abstract final class OasisColors {
   static Color get dockIdle => _pick(const Color(0xFF77726A), const Color(0xFF8F8B85));
 
   /// Switch track when off.
-  static Color get switchOff => _pick(const Color(0xFFE6E1D8), const Color(0xFF34322F));
+  static Color get switchOff => _pick(const Color(0xFFE6E1D8), const Color(0xFF30313C));
   static Color get glassFill => _pick(const Color(0x94FFFFFF), const Color(0x14FFFFFF));
   static Color get glassFill2 => _pick(const Color(0x57FFFFFF), const Color(0x14FFFFFF));
-  static Color get glassEdge => _pick(const Color(0xD9FFFFFF), const Color(0x1FEBE1CD));
+  static Color get glassEdge => _pick(const Color(0xD9FFFFFF), const Color(0x1AFFFFFF));
 
-  /// Matte gold for the night theme's call-to-action buttons and carousels: flat, low contrast, no shine.
+  /// Matte gold for the night theme's carousels: flat, low contrast, no shine.
   static const matteGold = Color(0xFFD0B47C);
 
-  /// Text on call-to-action buttons: dark on the night theme's matte gold, white on black by day.
-  static Color get onCta => _pick(const Color(0xFFFFFFFF), const Color(0xFF1A1A1A));
+  /// Text on call-to-action buttons: dark on the night theme's ivory, white on black by day.
+  static Color get onCta => _pick(const Color(0xFFFFFFFF), const Color(0xFF14161F));
 
   // Brand gold: the membership card, the logo, and on the night theme call-to-action buttons
   // and carousels (matte). Never general controls.
@@ -143,7 +143,7 @@ abstract final class OasisGradients {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: OasisColors.isDark
-        ? const [Color(0xFF1F1E1C), Color(0xFF262420)]
+        ? const [Color(0xFF1F2029), Color(0xFF262733)]
         : const [Color(0xFFF7F7F5), Color(0xFFEFEEEB)],
   );
 }

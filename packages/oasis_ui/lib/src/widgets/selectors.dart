@@ -89,7 +89,12 @@ class SegmentedTabs extends StatelessWidget {
                           child: Center(
                             child: AnimatedDefaultTextStyle(
                               duration: OasisMotion.chip,
-                              style: OasisText.label.copyWith(color: i == index ? OasisColors.ink : OasisColors.muted),
+                              style: OasisText.label.copyWith(
+                                color: i == index
+                                    // Dark label on the night theme's ivory pill.
+                                    ? (OasisColors.isDark ? OasisColors.onAccent : OasisColors.ink)
+                                    : OasisColors.muted,
+                              ),
                               child: ExcludeSemantics(child: Text(labels[i])),
                             ),
                           ),

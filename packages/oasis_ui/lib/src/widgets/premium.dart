@@ -64,7 +64,7 @@ class MonogramAvatar extends StatelessWidget {
           end: Alignment.bottomCenter,
           // Flat at night (matte), a soft fall of light by day.
           colors: OasisColors.isDark
-              ? const [Color(0xFF2C2C2E), Color(0xFF2C2C2E)]
+              ? const [Color(0xFF2A2B38), Color(0xFF2A2B38)]
               : const [Color(0xFFD1D1D6), Color(0xFFAEAEB2)],
         ),
       ),
@@ -239,7 +239,7 @@ class PorcelainTile extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: dark ? const [Color(0xFF222222), Color(0xFF222222)] : const [Colors.white, Color(0xFFF2F2F4)],
+          colors: dark ? const [Color(0xFF1F2029), Color(0xFF1F2029)] : const [Colors.white, Color(0xFFF2F2F4)],
         ),
         border: Border.all(color: dark ? const Color(0x14FFFFFF) : const Color(0x14000000), width: 0.5),
         boxShadow: dark

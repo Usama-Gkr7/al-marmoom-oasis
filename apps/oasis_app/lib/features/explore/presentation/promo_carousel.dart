@@ -321,7 +321,10 @@ class _Slide extends StatelessWidget {
                       semanticLabel: '${promo.cta}: ${promo.title}',
                       scale: 0.95,
                       child: GlassBox(
-                        style: GlassStyle.gold,
+                        // Carousels may carry gold: a matte gold button at night, black by day.
+                        style: OasisColors.isDark
+                            ? const GlassStyle(fill: CssLinear(180, [Color(0xFFD6BC85), Color(0xFFC5A86E)]))
+                            : GlassStyle.gold,
                         radius: OasisRadius.small,
                         height: 36,
                         padding: const EdgeInsets.symmetric(horizontal: 14),

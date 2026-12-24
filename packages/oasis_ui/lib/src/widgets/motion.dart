@@ -91,12 +91,23 @@ class _OasisBackdropState extends State<OasisBackdrop> with SingleTickerProvider
         fit: StackFit.expand,
         children: [
           // Charcoal stone with faint marble veins behind the night theme.
-          if (OasisColors.isDark)
+          if (OasisColors.isDark) ...[
             const Image(
               image: AssetImage('assets/textures/charcoal_stone.jpg', package: 'oasis_ui'),
               fit: BoxFit.cover,
               excludeFromSemantics: true,
             ),
+            // Tints the stone black with a touch of navy; the veins still show faintly.
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xE614151C), Color(0xF00D0D11)],
+                ),
+              ),
+            ),
+          ],
           // The glow is painted once and cached; each frame only moves the cached layer, which is cheap.
           AnimatedBuilder(
             animation: loop,
@@ -146,9 +157,10 @@ class _GlowPainter extends CustomPainter {
 
   // At night the same lights, dimmer and warmer, so the dark glass still has something to bend.
   static const _nightLights = [
-    // Charcoal night: soft smoke-white light drifting over the stone, no colour.
-    (0.44, 0.24, 0.88, 0.06, Color(0x12FFFFFF)),
-    (0.50, 0.30, 0.06, 0.62, Color(0x0AFFFFFF)),
+    // Night: a faint indigo light top right and low right, a warm ember on the left.
+    (0.50, 0.30, 0.92, 0.02, Color(0x4D5048A0)),
+    (0.46, 0.30, 0.02, 0.42, Color(0x24C9823C)),
+    (0.52, 0.30, 0.98, 0.84, Color(0x3D3C3A78)),
   ];
 
   @override

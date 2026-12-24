@@ -38,9 +38,30 @@ class CssLinear {
   }
 }
 
+/// A CSS `radial-gradient(rx ry at cx cy, color, transparent fade)`: an ellipse with radii as
+/// fractions of the box, centred at a fraction of the box, fading out by [fade].
+class CssRadial {
+  const CssRadial(this.cx, this.cy, this.rx, this.ry, this.color, {this.fade = 0.6});
+
+  final double cx;
+  final double cy;
+  final double rx;
+  final double ry;
+  final Color color;
+  final double fade;
+}
+
 /// Everything that describes a glass surface from the prototype.
 class GlassStyle {
-  const GlassStyle({this.fill, this.color, this.border, this.borderWidth = 1, this.shadows = const [], this.blur = 0});
+  const GlassStyle({
+    this.fill,
+    this.color,
+    this.border,
+    this.borderWidth = 1,
+    this.shadows = const [],
+    this.blur = 0,
+    this.glows = const [],
+  });
 
   final CssLinear? fill;
   final Color? color;
@@ -51,6 +72,9 @@ class GlassStyle {
   /// Backdrop blur radius in CSS px (0 = none). Use only on floating layers.
   final double blur;
 
+  /// Soft coloured light inside the surface, painted over the fill (the night theme's panels).
+  final List<CssRadial> glows;
+
   GlassStyle copyWith({CssLinear? fill, Color? color, Color? border, List<CssShadow>? shadows, double? blur}) =>
       GlassStyle(
         fill: fill ?? this.fill,
@@ -59,13 +83,20 @@ class GlassStyle {
         borderWidth: borderWidth,
         shadows: shadows ?? this.shadows,
         blur: blur ?? this.blur,
+        glows: glows,
       );
 
   static const _white90 = Color(0xE6FFFFFF);
   static const _white35 = Color(0x59FFFFFF);
   static const _edge = Color(0xD9FFFFFF);
-  // Night: matte charcoal, flat fills, no glossy highlights; a fine hairline and a soft shadow only.
-  static const _darkEdge = Color(0x14FFFFFF);
+  // Night: matte navy-black panels lit by a faint indigo light from the top right and a warm ember
+  // at the bottom left; no glossy highlights, a fine hairline and a soft shadow only.
+  static const _darkEdge = Color(0x17FFFFFF);
+  static const _nightGlows = [
+    CssRadial(0.95, 0, 1.1, 0.75, Color(0x4D4A428C)),
+    CssRadial(0, 1, 0.9, 0.7, Color(0x24965F2D), fade: 0.65),
+  ];
+  static const _nightPanel = CssLinear(160, [Color(0xFF1F2029), Color(0xFF191A22)]);
   static const _selectedRim = Color(0x40FFFFFF);
   static const _darkSoft = CssShadow(Color(0x99000000), dy: 16, blur: 30, spread: -14);
   static const _darkInsets = <CssShadow>[];
@@ -79,12 +110,7 @@ class GlassStyle {
   static GlassStyle get card => OasisColors.isDark ? _cardDark : _cardLight;
   // Cards sit lifted off the page: a lit top edge, a soft bevel at the foot, a tight contact
   // shadow and a long key shadow below.
-  static const _cardDark = GlassStyle(
-    // Flat matte charcoal with a fine hairline: no sheen, no lit edge.
-    color: Color(0xFF1B1B1B),
-    border: _darkEdge,
-    shadows: [_darkSoft],
-  );
+  static const _cardDark = GlassStyle(fill: _nightPanel, glows: _nightGlows, border: _darkEdge, shadows: [_darkSoft]);
   static const _cardLight = GlassStyle(
     fill: CssLinear(160, [Color(0xF7FFFFFF), Color(0xE6FFFBF3)]),
     border: _edge,
@@ -99,7 +125,7 @@ class GlassStyle {
   /// Floating frosted layers: nav, tabs, bell, points pill (`blur(24px)`).
   static GlassStyle get frosted => OasisColors.isDark ? _frostedDark : _frostedLight;
   static const _frostedDark = GlassStyle(
-    color: Color(0xF21C1C1C),
+    color: Color(0xF21C1D25),
     border: _darkEdge,
     shadows: [..._darkInsets, _darkSoft],
     blur: 24,
@@ -114,7 +140,7 @@ class GlassStyle {
   /// Frosted look without the blur, for frosted controls that sit inside scrolling content.
   static GlassStyle get frostedFlat => OasisColors.isDark ? _frostedFlatDark : _frostedFlatLight;
   static const _frostedFlatDark = GlassStyle(
-    color: Color(0xF71C1C1C),
+    color: Color(0xF71C1D25),
     border: _darkEdge,
     shadows: [..._darkInsets, _darkSoft],
   );
@@ -127,7 +153,7 @@ class GlassStyle {
   /// Selected chip and other small black controls; a soft light rim at night.
   static GlassStyle get ink => OasisColors.isDark ? _inkDark : _inkLight;
   static const _inkDark = GlassStyle(
-    color: Color(0xFF0E0E0E),
+    color: Color(0xFF14151C),
     border: _selectedRim,
     shadows: [CssShadow(Color(0x8C000000), dy: 10, blur: 22, spread: -12)],
   );
@@ -140,10 +166,10 @@ class GlassStyle {
     ],
   );
 
-  /// Primary black button (`.btn.pri`); at night a call to action in flat matte gold with dark text.
+  /// Primary black button (`.btn.pri`); at night a call to action in matte ivory with dark text.
   static GlassStyle get primary => OasisColors.isDark ? _ctaDark : _primaryLight;
   static const _ctaDark = GlassStyle(
-    fill: CssLinear(180, [Color(0xFFD6BC85), Color(0xFFC5A86E)]),
+    fill: CssLinear(180, [Color(0xFFF1EBDF), Color(0xFFDDD5C6)]),
     shadows: [CssShadow(Color(0x99000000), dy: 12, blur: 26, spread: -12)],
   );
   static const _primaryLight = GlassStyle(
@@ -154,8 +180,8 @@ class GlassStyle {
     ],
   );
 
-  /// Call to action on a black bar (the cart bar's "Review order", offer buttons): black with a fine
-  /// light edge by day, flat matte gold with dark text at night.
+  /// Call to action on a black bar (the cart bar's "Review order"): black with a fine light edge by
+  /// day, matte ivory with dark text at night.
   static GlassStyle get gold => OasisColors.isDark ? _ctaDark : _goldLight;
   static const _goldLight = GlassStyle(
     fill: CssLinear(135, [Color(0xFF2A2A2A), Color(0xFF0C0C0C)]),
@@ -179,8 +205,8 @@ class GlassStyle {
   /// White pill that slides inside segmented tabs.
   static GlassStyle get tabPill => OasisColors.isDark ? _tabPillDark : _tabPillLight;
   static const _tabPillDark = GlassStyle(
-    color: Color(0xFF0E0E0E),
-    border: Color(0x1FFFFFFF),
+    // Matte ivory pill under the selected tab at night (its label turns dark).
+    fill: CssLinear(180, [Color(0xFFF1EBDF), Color(0xFFDDD5C6)]),
     shadows: [CssShadow(Color(0x80000000), dy: 6, blur: 14, spread: -6)],
   );
   static const _tabPillLight = GlassStyle(
@@ -205,7 +231,7 @@ class GlassStyle {
   /// No backdrop blur: the bar is opaque, and blur is the costliest effect on the web.
   static GlassStyle get smoke => OasisColors.isDark ? _smokeDark : _smokeLight;
   static const _smokeDark = GlassStyle(
-    color: Color(0xFF151515),
+    color: Color(0xFF15161D),
     border: Color(0x1FFFFFFF),
     shadows: [CssShadow(Color(0xB3000000), dy: 20, blur: 40, spread: -14)],
   );
@@ -222,7 +248,7 @@ class GlassStyle {
   static GlassStyle get dock => OasisColors.isDark ? _dockDark : _dockLight;
   // Matte frosted glass at night: blurred, but no glossy top highlight.
   static const _dockDark = GlassStyle(
-    color: Color(0xB8202020),
+    color: Color(0xBF1E1F28),
     border: Color(0x1AFFFFFF),
     shadows: [CssShadow(Color(0x99000000), dy: 16, blur: 34, spread: -12)],
     blur: 24,
@@ -268,7 +294,8 @@ class GlassStyle {
   /// Invite and points cards: the card surface with a fine neutral rule.
   static GlassStyle get goldTint => OasisColors.isDark ? _goldTintDark : _goldTintLight;
   static const _goldTintDark = GlassStyle(
-    color: Color(0xFF1B1B1B),
+    fill: _nightPanel,
+    glows: _nightGlows,
     border: _darkEdge,
     shadows: [..._darkInsets, _darkSoft],
   );
@@ -297,7 +324,7 @@ class GlassStyle {
   static GlassStyle get ghost => OasisColors.isDark ? _ghostDark : _ghostLight;
   static const _ghostDark = GlassStyle(
     color: Color(0x0DFFFFFF),
-    border: _darkEdge,
+    border: Color(0x26FFFFFF),
     shadows: [..._darkInsets, _darkSoft],
   );
   static const _ghostLight = GlassStyle(
@@ -311,7 +338,7 @@ class GlassStyle {
 
   /// Solid white card that carries an animated glow border.
   static GlassStyle get white => OasisColors.isDark ? _whiteDark : _whiteLight;
-  static const _whiteDark = GlassStyle(color: Color(0xFF1A1A1A), shadows: [..._darkInsets, _darkSoft]);
+  static const _whiteDark = GlassStyle(color: Color(0xFF1B1C24), shadows: [..._darkInsets, _darkSoft]);
   static const _whiteLight = GlassStyle(
     color: Color(0xFFFFFFFF),
     shadows: [
@@ -364,6 +391,22 @@ class GlassPainter extends CustomPainter {
     if (!body) return;
     if (style.color != null) canvas.drawRRect(rr, Paint()..color = style.color!);
     if (style.fill != null) canvas.drawRRect(rr, Paint()..shader = style.fill!.shader(rect, shift: fillShift));
+    if (style.glows.isNotEmpty) {
+      canvas.save();
+      canvas.clipRRect(rr);
+      for (final g in style.glows) {
+        canvas.save();
+        canvas.translate(size.width * g.cx, size.height * g.cy);
+        canvas.scale(size.width * g.rx, size.height * g.ry);
+        canvas.drawCircle(
+          Offset.zero,
+          1,
+          Paint()..shader = ui.Gradient.radial(Offset.zero, 1, [g.color, g.color.withValues(alpha: 0)], [0, g.fade]),
+        );
+        canvas.restore();
+      }
+      canvas.restore();
+    }
     final insets = style.shadows.where((s) => s.inset).toList();
     if (insets.isNotEmpty) {
       canvas.save();
