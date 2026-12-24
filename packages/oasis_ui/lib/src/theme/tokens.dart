@@ -16,38 +16,38 @@ abstract final class OasisColors {
 
   static Color _pick(Color light, Color dark) => _dark ? dark : light;
 
-  // Roles: light value, then the "Midnight Majlis" dark value: warm near-black night with ivory text,
-  // gold lamplight and fine gold trim (the royal look).
+  // Roles: light value, then the "Midnight Majlis" dark value: charcoal stone, ivory text and
+  // brushed, matte gold used sparingly (mature, never shiny).
   static const backgroundLight = Color(0xFFF5F4F1);
-  static const backgroundDark = Color(0xFF0F0E0C);
+  static const backgroundDark = Color(0xFF121212);
   static Color get background => _pick(backgroundLight, backgroundDark);
-  static Color get surface => _pick(const Color(0xFFFFFFFF), const Color(0xFF1C1A17));
-  static Color get surfaceAlt => _pick(const Color(0xFFECEBE7), const Color(0xFF26231F));
+  static Color get surface => _pick(const Color(0xFFFFFFFF), const Color(0xFF1A1A1A));
+  static Color get surfaceAlt => _pick(const Color(0xFFECEBE7), const Color(0xFF242424));
 
   /// Main text and icons: near-black on light, warm ivory on dark.
-  static Color get ink => _pick(const Color(0xFF111111), const Color(0xFFF4EFE6));
-  static Color get inkSoft => _pick(const Color(0xFF3A3A3A), const Color(0xFFD8D1C4));
-  static Color get muted => _pick(const Color(0xFF666666), const Color(0xFFA39C8E));
-  static Color get line => _pick(const Color(0x1A000000), const Color(0x29D9A94E));
-  static Color get goldTint => _pick(const Color(0xFFFFF2CF), const Color(0xFF2E2718));
-  static Color get goldTextOnTint => _pick(const Color(0xFF8A5A12), const Color(0xFFF0CF85));
+  static Color get ink => _pick(const Color(0xFF111111), const Color(0xFFF3EEE6));
+  static Color get inkSoft => _pick(const Color(0xFF3A3A3A), const Color(0xFFD6D1C8));
+  static Color get muted => _pick(const Color(0xFF666666), const Color(0xFFA09C95));
+  static Color get line => _pick(const Color(0x1A000000), const Color(0x1FEBE1CD));
+  static Color get goldTint => _pick(const Color(0xFFFFF2CF), const Color(0xFF26231D));
+  static Color get goldTextOnTint => _pick(const Color(0xFF8A5A12), const Color(0xFFD9C08A));
   static Color get danger => _pick(const Color(0xFFD13F3F), const Color(0xFFFF9E92));
   static Color get success => _pick(const Color(0xFF1D6B3A), const Color(0xFF8FD3A8));
-  static Color get successTint => _pick(const Color(0xFFE7F2EA), const Color(0xFF1F2B22));
-  static Color get warningTint => _pick(const Color(0xFFFFF1D2), const Color(0xFF2E2718));
-  static Color get dangerTint => _pick(const Color(0xFFFDECEA), const Color(0xFF3A221E));
+  static Color get successTint => _pick(const Color(0xFFE7F2EA), const Color(0xFF1D2420));
+  static Color get warningTint => _pick(const Color(0xFFFFF1D2), const Color(0xFF26231D));
+  static Color get dangerTint => _pick(const Color(0xFFFDECEA), const Color(0xFF2E1F1D));
 
   /// Bronze text and icons on light gold (about 6.5:1 either way).
-  static Color get bronze => _pick(const Color(0xFF7A4E0E), const Color(0xFFEACB8A));
+  static Color get bronze => _pick(const Color(0xFF7A4E0E), const Color(0xFFCDB27A));
 
   /// Idle icons on the nav dock (about 4.8:1).
-  static Color get dockIdle => _pick(const Color(0xFF77726A), const Color(0xFFA39C8E));
+  static Color get dockIdle => _pick(const Color(0xFF77726A), const Color(0xFF8F8B85));
 
   /// Switch track when off.
-  static Color get switchOff => _pick(const Color(0xFFE6E1D8), const Color(0xFF3A352D));
-  static Color get glassFill => _pick(const Color(0x94FFFFFF), const Color(0x1FFFF0D8));
+  static Color get switchOff => _pick(const Color(0xFFE6E1D8), const Color(0xFF34322F));
+  static Color get glassFill => _pick(const Color(0x94FFFFFF), const Color(0x14FFFFFF));
   static Color get glassFill2 => _pick(const Color(0x57FFFFFF), const Color(0x14FFFFFF));
-  static Color get glassEdge => _pick(const Color(0xD9FFFFFF), const Color(0x2ED9A94E));
+  static Color get glassEdge => _pick(const Color(0xD9FFFFFF), const Color(0x1FEBE1CD));
 
   // Brand: the same in both themes.
   static const gold = Color(0xFFB8862F);
@@ -56,7 +56,7 @@ abstract final class OasisColors {
   static const goldDeep = Color(0xFFB9852E);
 
   /// Count badges and dots: black on light, gold at night. Never a bright alert colour.
-  static Color get badge => _pick(const Color(0xFF111111), goldLight);
+  static Color get badge => _pick(const Color(0xFF111111), const Color(0xFFD9C08A));
   static Color get onBadge => _pick(const Color(0xFFFFFFFF), onGold);
   static const onGold = Color(0xFF1B140A);
 
@@ -88,10 +88,19 @@ abstract final class OasisGradients {
     colors: [Color(0xFF3A3A3A), Color(0xFF151515), Color(0xFF050505)],
     stops: [0, 0.55, 1],
   );
-  static const gold = LinearGradient(
+
+  /// Royal gold by day; at night a brushed, matte gold with little contrast, so it never looks shiny.
+  static LinearGradient get gold => OasisColors.isDark ? _matteGold : _gold;
+  static const _gold = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [OasisColors.goldLight, OasisColors.goldMid, OasisColors.goldDeep],
+    stops: [0, 0.55, 1],
+  );
+  static const _matteGold = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFD9C08A), Color(0xFFC9A96A), Color(0xFFB39459)],
     stops: [0, 0.55, 1],
   );
   static LinearGradient get glass => LinearGradient(
@@ -103,7 +112,7 @@ abstract final class OasisGradients {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: OasisColors.isDark
-        ? const [Color(0xFF2E2718), Color(0xFF362D1C)]
+        ? const [Color(0xFF1F1E1C), Color(0xFF262420)]
         : const [Color(0xFFFFFDF8), Color(0xFFF8F1E3)],
   );
 }

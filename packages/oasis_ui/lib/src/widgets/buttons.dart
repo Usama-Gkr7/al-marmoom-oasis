@@ -31,9 +31,10 @@ class OasisButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = switch (style) {
-      OasisButtonStyle.primary => OasisColors.onInk,
+      // Dark text on the night theme's ivory button.
+      OasisButtonStyle.primary => OasisColors.isDark ? OasisColors.black : OasisColors.onInk,
       OasisButtonStyle.ghost => OasisColors.ink,
-      OasisButtonStyle.gold => OasisColors.goldLight,
+      OasisButtonStyle.gold => OasisColors.isDark ? const Color(0xFFD9C08A) : OasisColors.goldLight,
     };
     final enabled = onPressed != null && !loading;
     final content = Row(
@@ -66,7 +67,8 @@ class OasisButton extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: ExcludeSemantics(child: content),
     );
-    if (style == OasisButtonStyle.primary && enabled) {
+    // No moving shine on the night theme's ivory button: calm, not flashy.
+    if (style == OasisButtonStyle.primary && enabled && !OasisColors.isDark) {
       box = Sheen(
         period: const Duration(milliseconds: 3200),
         travelFraction: 0.6,
@@ -206,8 +208,8 @@ class AddButton extends StatelessWidget {
             // Gold-rimmed with a gold plus at night, so it stands out on the dark cards.
             style: OasisColors.isDark
                 ? const GlassStyle(
-                    fill: CssLinear(135, [Color(0xFF3A3632), Color(0xFF111111)]),
-                    border: Color(0xB3D9A94E),
+                    fill: CssLinear(135, [Color(0xFF151515), Color(0xFF0A0A0A)]),
+                    border: Color(0x99C9A96A),
                   )
                 : const GlassStyle(fill: CssLinear(135, [Color(0xFF3A3A3A), Color(0xFF111111)])),
             radius: 11,
@@ -215,7 +217,7 @@ class AddButton extends StatelessWidget {
             height: 32,
             child: BrandIcon(
               Icons.add_rounded,
-              color: OasisColors.isDark ? OasisColors.goldLight : OasisColors.onInk,
+              color: OasisColors.isDark ? const Color(0xFFD9C08A) : OasisColors.onInk,
               size: 20,
             ),
           ),

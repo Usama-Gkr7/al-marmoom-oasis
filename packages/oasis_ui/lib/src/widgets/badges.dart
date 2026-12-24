@@ -102,7 +102,7 @@ class GoldProgressBar extends StatelessWidget {
             builder: (context, v, _) => FractionallySizedBox(
               widthFactor: v,
               heightFactor: 1,
-              child: const DecoratedBox(decoration: BoxDecoration(gradient: OasisGradients.gold)),
+              child: DecoratedBox(decoration: BoxDecoration(gradient: OasisGradients.gold)),
             ),
           ),
         ),

@@ -48,13 +48,13 @@ class _SpotlightCarouselState extends State<SpotlightCarousel> {
   late final PageController _pages = PageController(viewportFraction: 0.9);
   int _index = 0;
 
-  // Warm tints from the brand: champagne, coral, sand and pearl; deep versions at night.
+  // Warm tints from the brand: champagne, coral, sand and pearl; charcoal at night.
   static List<List<Color>> get _tints => OasisColors.isDark ? _nightTints : _dayTints;
   static const _nightTints = [
-    [Color(0xFF2E2718), Color(0xFF362D1C)],
-    [Color(0xFF3A2A20), Color(0xFF46321F)],
-    [Color(0xFF221F1B), Color(0xFF3A3226)],
-    [Color(0xFF1C1A17), Color(0xFF24211C)],
+    [Color(0xFF1F1F1F), Color(0xFF161616)],
+    [Color(0xFF222120), Color(0xFF171717)],
+    [Color(0xFF1C1C1C), Color(0xFF242322)],
+    [Color(0xFF1A1A1A), Color(0xFF202020)],
   ];
   static const _dayTints = [
     [Color(0xFFF8EAC6), Color(0xFFEDCF92)],
@@ -208,11 +208,11 @@ class _Card extends StatelessWidget {
                                   decoration: BoxDecoration(
                                     gradient: OasisGradients.black,
                                     borderRadius: BorderRadius.circular(14),
-                                    border: OasisColors.isDark ? Border.all(color: const Color(0xB3D9A94E)) : null,
+                                    border: OasisColors.isDark ? Border.all(color: const Color(0x99C9A96A)) : null,
                                   ),
                                   child: BrandIcon(
                                     Icons.add_rounded,
-                                    color: OasisColors.isDark ? OasisColors.goldLight : OasisColors.onInk,
+                                    color: OasisColors.isDark ? const Color(0xFFD9C08A) : OasisColors.onInk,
                                     size: 22,
                                   ),
                                 ),

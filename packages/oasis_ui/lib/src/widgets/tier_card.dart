@@ -3,6 +3,7 @@ import 'dart:ui' as ui show Gradient;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/tokens.dart';
 import '../theme/typography.dart';
 import 'brand.dart';
 import 'horizon_line.dart';
@@ -23,6 +24,11 @@ class _Trim {
   static const gold = _Trim(
     metal: [Color(0xFFF6DC98), Color(0xFFD9A94E), Color(0xFFB9852E), Color(0xFFF6DC98)],
     name: Color(0xFFE8C77E),
+  );
+  // Night: brushed gold with less contrast, so the trim reads as metal, not shine.
+  static const matteGold = _Trim(
+    metal: [Color(0xFFD9C08A), Color(0xFFC2A266), Color(0xFF9E8150), Color(0xFFD9C08A)],
+    name: Color(0xFFD4BC88),
   );
   static const platinum = _Trim(
     metal: [Color(0xFFF4F6F9), Color(0xFFC3C8D0), Color(0xFF9AA1AB), Color(0xFFF4F6F9)],
@@ -76,7 +82,7 @@ class TierCard extends StatefulWidget {
 
   /// The lettering colour of a tier's name, for showing tiers outside the card.
   static Color nameColor(TierFinish finish) => switch (finish) {
-    TierFinish.gold => _Trim.gold.name,
+    TierFinish.gold => (OasisColors.isDark ? _Trim.matteGold : _Trim.gold).name,
     TierFinish.platinum => _Trim.platinum.name,
     TierFinish.diamond => _Trim.diamond.name,
   };
@@ -110,7 +116,7 @@ class _TierCardState extends State<TierCard> with SingleTickerProviderStateMixin
   }
 
   _Trim get _trim => switch (widget.finish) {
-    TierFinish.gold => _Trim.gold,
+    TierFinish.gold => OasisColors.isDark ? _Trim.matteGold : _Trim.gold,
     TierFinish.platinum => _Trim.platinum,
     TierFinish.diamond => _Trim.diamond,
   };

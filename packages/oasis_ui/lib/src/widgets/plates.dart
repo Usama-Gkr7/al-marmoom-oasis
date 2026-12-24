@@ -164,7 +164,7 @@ class _SlideToConfirmState extends State<SlideToConfirm> with SingleTickerProvid
                           : (d) => setState(() => _pos = (_pos + d.delta.dx).clamp(0, _max)),
                       onHorizontalDragEnd: widget.busy ? null : (_) => _end(),
                       child: DecoratedBox(
-                        decoration: const BoxDecoration(shape: BoxShape.circle, gradient: OasisGradients.gold),
+                        decoration: BoxDecoration(shape: BoxShape.circle, gradient: OasisGradients.gold),
                         child: Center(
                           child: widget.busy
                               ? const SizedBox.square(

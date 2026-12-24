@@ -55,23 +55,24 @@ Gradients:
 - **Black (primary buttons, wallet card, active chip, nav pill):** `#3A3A3A` -> `#111111` (55%) -> `#0A0A0A`, 135 degrees.
 - **Royal gold (heritage carousel, premium highlights, dark-theme primary buttons):** `#F6DC98` -> `#D9A94E` (55%) -> `#B9852E`, 135 degrees.
 
-### Dark theme ("Midnight Majlis": warm near-black night, ivory text, gold lamplight and fine gold trim)
+### Dark theme ("Midnight Majlis": charcoal stone, ivory text, brushed matte gold)
 
-The royal look at night: warm black panels lit from above, a fine gold edge on every surface, black buttons trimmed in gold.
+Mature and quiet, like a fine-dining menu: charcoal with faint marble veins and soft smoke-white light, ivory text, and gold used only as a brushed, matte rim on what is selected. Gold never shines or glows at night.
 
 | Token | Hex |
 |---|---|
-| `background` | `#0F0E0C` with soft gold lamplight glows |
-| `surface` | `#1C1A17` |
-| `surfaceAlt` | `#26231F` |
-| Cards | `#29251F` -> `#1E1B18` -> `#1A1815` (lit from above) with a `rgba(217,169,78,0.18)` gold edge |
-| `ink` | `#F4EFE6` |
-| `inkSoft` | `#D8D1C4` |
-| `muted` | `#A39C8E` |
-| `line` | `rgba(217,169,78,0.16)` |
-| Primary buttons | Black with a fine gold edge (`rgba(217,169,78,0.7)`) |
-| Active chips, nav pill, add buttons | Black with a gold rim; gold plus on add buttons |
-| Moving card border | Golds only |
+| `background` | `#121212` with a charcoal marble texture (`oasis_ui/assets/textures/charcoal_stone.jpg`) and faint smoke-white light |
+| `surface` | `#1A1A1A` |
+| `surfaceAlt` | `#242424` |
+| Cards | `#1F1F1F` -> `#181818` -> `#151515` with a `rgba(235,225,205,0.12)` ivory hairline |
+| `ink` | `#F3EEE6` |
+| `inkSoft` | `#D6D1C8` |
+| `muted` | `#A09C95` |
+| `line` | `rgba(235,225,205,0.12)` |
+| Matte gold (night) | `#D9C08A` -> `#C9A96A` -> `#B39459`; rims `rgba(201,169,106,0.55)` |
+| Primary buttons | Soft ivory `#F1EADC` -> `#DCD2BF` with dark text, no moving shine |
+| Active chips, nav pill, tab pill, add buttons | Near-black `#0B0B0B` with a matte gold rim |
+| Membership card trim, avatar ring | Matte gold |
 | `danger` | `#FF9E92` |
 
 QR codes stay dark on white in both themes so cameras can scan them.

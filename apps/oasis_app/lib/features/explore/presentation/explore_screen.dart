@@ -266,7 +266,7 @@ class _HeritageHeader extends StatelessWidget {
               const SizedBox(width: 8),
               Transform.rotate(
                 angle: 0.785,
-                child: Container(width: 8, height: 8, decoration: const BoxDecoration(gradient: OasisGradients.gold)),
+                child: Container(width: 8, height: 8, decoration: BoxDecoration(gradient: OasisGradients.gold)),
               ),
               const SizedBox(width: 8),
               Container(width: 40, height: 1, color: OasisColors.gold.withValues(alpha: 0.5)),

@@ -90,6 +90,13 @@ class _OasisBackdropState extends State<OasisBackdrop> with SingleTickerProvider
       child: Stack(
         fit: StackFit.expand,
         children: [
+          // Charcoal stone with faint marble veins behind the night theme.
+          if (OasisColors.isDark)
+            const Image(
+              image: AssetImage('assets/textures/charcoal_stone.jpg', package: 'oasis_ui'),
+              fit: BoxFit.cover,
+              excludeFromSemantics: true,
+            ),
           // The glow is painted once and cached; each frame only moves the cached layer, which is cheap.
           AnimatedBuilder(
             animation: loop,
@@ -139,10 +146,9 @@ class _GlowPainter extends CustomPainter {
 
   // At night the same lights, dimmer and warmer, so the dark glass still has something to bend.
   static const _nightLights = [
-    // Midnight: two faint gold pools over near-black, like lamplight in a majlis.
-    (0.40, 0.30, 0.06, 0.02, Color(0x2BD9A94E)),
-    (0.34, 0.26, 0.96, 0.30, Color(0x14F6DC98)),
-    (0.50, 0.36, 0.94, 1.02, Color(0x1CF6DC98)),
+    // Charcoal night: soft smoke-white light drifting over the stone, no colour.
+    (0.44, 0.24, 0.88, 0.06, Color(0x12FFFFFF)),
+    (0.50, 0.30, 0.06, 0.62, Color(0x0AFFFFFF)),
   ];
 
   @override
@@ -520,11 +526,11 @@ class _GlowBorderPainter extends CustomPainter {
   ];
   // Night: golds only, so the moving edge reads as royal trim.
   static const _nightColors = [
-    Color(0x40D9A94E),
-    Color(0xFFF6DC98),
-    Color(0xFFB9852E),
-    Color(0xFFF2C25F),
-    Color(0x40D9A94E),
+    Color(0x33C9A96A),
+    Color(0xFFD9C08A),
+    Color(0xFF8C7344),
+    Color(0xFFC9A96A),
+    Color(0x33C9A96A),
   ];
 
   @override
