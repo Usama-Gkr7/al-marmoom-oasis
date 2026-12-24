@@ -57,7 +57,7 @@ class OasisSideNav extends StatelessWidget {
                         trigger: index,
                         scale: 1.04,
                         duration: const Duration(milliseconds: 500),
-                        child: const GlassBox(style: GlassStyle.navPill, radius: 14),
+                        child: GlassBox(style: GlassStyle.navPill, radius: 14),
                       ),
                     ),
                     for (var i = 0; i < items.length; i++)

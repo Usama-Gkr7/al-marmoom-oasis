@@ -31,7 +31,8 @@ class OasisButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = switch (style) {
-      OasisButtonStyle.primary => OasisColors.onInk,
+      // Dark text on the night theme's champagne gold.
+      OasisButtonStyle.primary => OasisColors.isDark ? OasisColors.onGold : OasisColors.onInk,
       OasisButtonStyle.ghost => OasisColors.ink,
       OasisButtonStyle.gold => OasisColors.goldLight,
     };
@@ -203,11 +204,17 @@ class AddButton extends StatelessWidget {
         height: 44,
         child: Center(
           child: GlassBox(
-            style: const GlassStyle(fill: CssLinear(135, [Color(0xFF3A3A3A), Color(0xFF111111)])),
+            style: OasisColors.isDark
+                ? GlassStyle.primary
+                : const GlassStyle(fill: CssLinear(135, [Color(0xFF3A3A3A), Color(0xFF111111)])),
             radius: 11,
             width: 32,
             height: 32,
-            child: const BrandIcon(Icons.add_rounded, color: OasisColors.onInk, size: 20),
+            child: BrandIcon(
+              Icons.add_rounded,
+              color: OasisColors.isDark ? OasisColors.onGold : OasisColors.onInk,
+              size: 20,
+            ),
           ),
         ),
       ),

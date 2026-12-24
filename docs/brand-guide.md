@@ -55,18 +55,24 @@ Gradients:
 - **Black (primary buttons, wallet card, active chip, nav pill):** `#3A3A3A` -> `#111111` (55%) -> `#0A0A0A`, 135 degrees.
 - **Royal gold (heritage carousel, premium highlights, dark-theme primary buttons):** `#F6DC98` -> `#D9A94E` (55%) -> `#B9852E`, 135 degrees.
 
-### Dark theme ("Midnight Majlis", near-black night with ivory text and gold light)
+### Dark theme ("Midnight Majlis", the desert night of the website's night pages: navy, cream text, champagne gold)
+
+Matched to alsalah.app/new-year so the app and the website feel like one brand at night.
 
 | Token | Hex |
 |---|---|
-| `background` | `#0F0E0C` with a soft gold glow at the top |
-| `surface` | `#1C1A17` |
-| `surfaceAlt` | `#26231F` |
-| `ink` | `#F4EFE6` |
-| `inkSoft` | `#D8D1C4` |
-| `muted` | `#A39C8E` |
-| `line` | `rgba(255,255,255,0.12)` |
-| Primary buttons, active chips, nav pill | Black with a gold edge; gold gradient only on the one showpiece |
+| `background` | `#090A16` with soft indigo light top right and low right, and a warm ember on the left |
+| `surface` | `#0F1022` |
+| `surfaceAlt` | `#17182C` |
+| Cards | `#0D0E1C` with indigo `#1A1831` from the top right and ember `#1F1610` at the bottom left, `rgba(233,196,137,0.24)` gold hairline |
+| `ink` | `#FFF7EA` (18:1 on the background) |
+| `inkSoft` | `#E2DCD2` |
+| `muted` | `#A6A1A0` (7.4:1 on surface) |
+| `line` | `rgba(233,196,137,0.18)` |
+| Gold text and icons at night | `#E9C489`, highlights `#F3D7A4` |
+| Primary buttons, add buttons | Champagne gold `#F6DCAB` -> `#E2B773` (55%) -> `#C9914A`, dark text `#1B140A` |
+| Secondary buttons | Faint fill `rgba(255,255,255,0.05)` with a light hairline |
+| Active chips, nav pill, tab pill | Lifted indigo `#2A2744` -> `#15152A` with a gold rim |
 | `danger` | `#FF9E92` |
 
 QR codes stay dark on white in both themes so cameras can scan them.

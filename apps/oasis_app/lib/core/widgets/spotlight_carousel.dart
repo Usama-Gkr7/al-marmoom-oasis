@@ -48,13 +48,13 @@ class _SpotlightCarouselState extends State<SpotlightCarousel> {
   late final PageController _pages = PageController(viewportFraction: 0.9);
   int _index = 0;
 
-  // Warm tints from the brand: champagne, coral, sand and pearl; deep versions at night.
+  // Warm tints from the brand: champagne, coral, sand and pearl; night indigo and ember at night.
   static List<List<Color>> get _tints => OasisColors.isDark ? _nightTints : _dayTints;
   static const _nightTints = [
-    [Color(0xFF2E2718), Color(0xFF362D1C)],
-    [Color(0xFF573D2A), Color(0xFF624430)],
-    [Color(0xFF221F1B), Color(0xFF5A5437)],
-    [Color(0xFF1C1A17), Color(0xFF24211C)],
+    [Color(0xFF1D1A35), Color(0xFF2A2546)],
+    [Color(0xFF2A1C12), Color(0xFF3A2718)],
+    [Color(0xFF16182E), Color(0xFF2A2236)],
+    [Color(0xFF121326), Color(0xFF1B1C33)],
   ];
   static const _dayTints = [
     [Color(0xFFF8EAC6), Color(0xFFEDCF92)],

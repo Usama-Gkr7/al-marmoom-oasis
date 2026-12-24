@@ -55,11 +55,15 @@ class OasisBottomNav extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0xFF2A2724), Color(0xFF0E0D0C)],
+                          // Indigo at night, so the pill reads against the navy dock.
+                          colors: OasisColors.isDark
+                              ? const [Color(0xFF2A2744), Color(0xFF15152A)]
+                              : const [Color(0xFF2A2724), Color(0xFF0E0D0C)],
                         ),
+                        border: OasisColors.isDark ? Border.all(color: const Color(0x66E9C489), width: 0.8) : null,
                         borderRadius: BorderRadius.circular(_radius - 7),
                         boxShadow: const [BoxShadow(color: Color(0x40000000), offset: Offset(0, 4), blurRadius: 10)],
                       ),

@@ -139,9 +139,10 @@ class _GlowPainter extends CustomPainter {
 
   // At night the same lights, dimmer and warmer, so the dark glass still has something to bend.
   static const _nightLights = [
-    // Midnight: two faint gold pools over near-black, like lamplight in a majlis.
-    (0.40, 0.30, 0.06, 0.02, Color(0x1FD9A94E)),
-    (0.50, 0.36, 0.94, 1.02, Color(0x14F6DC98)),
+    // Desert night, as on the website: indigo sky light top right and low right, a warm ember on the left.
+    (0.60, 0.36, 0.86, 0.04, Color(0x384A3A78)),
+    (0.46, 0.30, 0.02, 0.40, Color(0x1AC9914A)),
+    (0.52, 0.36, 1.02, 0.80, Color(0x294A3A78)),
   ];
 
   @override
