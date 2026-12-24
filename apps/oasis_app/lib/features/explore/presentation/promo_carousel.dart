@@ -1,8 +1,50 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
+import '../../../core/providers/cart.dart';
+import '../../../core/providers/explore_filter.dart';
+import '../../../core/providers/providers.dart';
 import '../../../core/widgets/catalog_image.dart';
+import '../../../core/widgets/catalog_sheets.dart';
+
+/// What tapping an offer does, on Home and Explore alike.
+void openPromo(BuildContext context, WidgetRef ref, Promo p) {
+  final menu = ref.read(menuProvider).value ?? const <MenuItem>[];
+  final acts = ref.read(activitiesProvider).value ?? const <Activity>[];
+  final sold = ref.read(soldOutProvider).value ?? const <String>{};
+  switch (p.action) {
+    case PromoAction.openItem:
+      final item = menu.where((m) => m.id == p.targetId).firstOrNull;
+      if (item != null) showItemSheet(context, item, soldOut: sold.contains(item.id));
+    case PromoAction.addDeal:
+      for (final id in ['visit', 'karak']) {
+        final item = menu.where((m) => m.id == id).firstOrNull;
+        if (item != null) ref.read(cartProvider.notifier).addItem(item);
+      }
+      showOasisToast(
+        context,
+        title: 'Deal added to your order',
+        message: 'Visit Meal + Karak Chai',
+        icon: Icons.local_offer_outlined,
+      );
+    case PromoAction.openRides:
+      ref.read(exploreFilterProvider.notifier).tab(ExploreTab.rides);
+      context.go('/explore');
+    case PromoAction.openActivity:
+      final a = acts.where((x) => x.id == p.targetId).firstOrNull;
+      if (a != null) showActivitySheet(context, a);
+    case PromoAction.notify:
+      showOasisToast(
+        context,
+        title: 'We’ll let you know',
+        message: '${p.title} · bookings open soon',
+        icon: Icons.notifications_active_outlined,
+      );
+  }
+}
 
 // The carousel's trim: white by day, matte gold on the night theme (carousels may carry gold).
 Color get _trim => OasisColors.isDark ? OasisColors.matteGold : Colors.white;

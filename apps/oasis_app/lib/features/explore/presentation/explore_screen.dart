@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
-import '../../../core/providers/cart.dart';
 import '../../../core/providers/explore_filter.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/widgets/catalog_sheets.dart';
@@ -18,40 +17,6 @@ class ExploreScreen extends ConsumerWidget {
   const ExploreScreen({super.key});
 
   static const _categories = ['All', 'Mains', 'Sides', 'Drinks'];
-
-  void _onPromo(BuildContext context, WidgetRef ref, Promo p) {
-    final menu = ref.read(menuProvider).value ?? const <MenuItem>[];
-    final acts = ref.read(activitiesProvider).value ?? const <Activity>[];
-    final sold = ref.read(soldOutProvider).value ?? const <String>{};
-    switch (p.action) {
-      case PromoAction.openItem:
-        final item = menu.where((m) => m.id == p.targetId).firstOrNull;
-        if (item != null) showItemSheet(context, item, soldOut: sold.contains(item.id));
-      case PromoAction.addDeal:
-        for (final id in ['visit', 'karak']) {
-          final item = menu.where((m) => m.id == id).firstOrNull;
-          if (item != null) ref.read(cartProvider.notifier).addItem(item);
-        }
-        showOasisToast(
-          context,
-          title: 'Deal added to your order',
-          message: 'Visit Meal + Karak Chai',
-          icon: Icons.local_offer_outlined,
-        );
-      case PromoAction.openRides:
-        ref.read(exploreFilterProvider.notifier).tab(ExploreTab.rides);
-      case PromoAction.openActivity:
-        final a = acts.where((x) => x.id == p.targetId).firstOrNull;
-        if (a != null) showActivitySheet(context, a);
-      case PromoAction.notify:
-        showOasisToast(
-          context,
-          title: 'We’ll let you know',
-          message: '${p.title} · bookings open soon',
-          icon: Icons.notifications_active_outlined,
-        );
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -90,7 +55,7 @@ class ExploreScreen extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 14),
-        if (promos.isNotEmpty) PromoCarousel(promos: promos, onAction: (p) => _onPromo(context, ref, p)),
+        if (promos.isNotEmpty) PromoCarousel(promos: promos, onAction: (p) => openPromo(context, ref, p)),
         const SizedBox(height: 16),
         SegmentedTabs(
           labels: const ['Menu', 'Bites', 'Henna', 'Rides'],

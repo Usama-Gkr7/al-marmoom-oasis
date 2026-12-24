@@ -27,11 +27,12 @@ Future<void> _pumpSignedIn(WidgetTester t, Size size) async {
 }
 
 void main() {
-  testWidgets('home and profile show the metal membership card on a phone', (t) async {
+  testWidgets('home leads with the wallet; the metal membership card lives on profile', (t) async {
     await _pumpSignedIn(t, const Size(390, 844));
-    expect(find.byType(TierCard), findsOneWidget);
+    expect(find.byType(TierCard), findsNothing);
+    expect(find.text('Share the oasis'), findsNothing);
     expect(find.text('My QR'), findsOneWidget);
-    expect(find.text('Your journey'), findsOneWidget);
+    expect(find.text('Wallet balance'), findsOneWidget);
 
     await t.tap(find.descendant(of: find.byType(OasisBottomNav), matching: find.bySemanticsLabel('Profile')));
     await _settle(t);

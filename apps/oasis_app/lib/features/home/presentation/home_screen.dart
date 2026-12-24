@@ -12,11 +12,10 @@ import '../../../core/providers/theme_mode.dart';
 import '../../../core/widgets/catalog_sheets.dart';
 import '../../../core/widgets/spotlight_carousel.dart';
 import '../../../core/widgets/fly_to_cart.dart';
-import '../../../core/widgets/member_tier_card.dart';
 import '../../../core/widgets/catalog_image.dart';
 import '../../../core/widgets/catalog_widgets.dart';
 import '../../../core/widgets/page.dart';
-import '../../../core/widgets/share_oasis_card.dart';
+import '../../explore/presentation/promo_carousel.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -27,6 +26,7 @@ class HomeScreen extends ConsumerWidget {
     final wallet = ref.watch(walletSummaryProvider);
     final orders = (ref.watch(ordersProvider).value ?? const <Order>[]).where((o) => o.status.isActive).toList();
     final tier = LoyaltyRules.tierFor(wallet.points);
+    final promos = ref.watch(promosProvider).value ?? const <Promo>[];
 
     void openTab(ExploreTab t) {
       ref.read(exploreFilterProvider.notifier).tab(t);
@@ -62,33 +62,23 @@ class HomeScreen extends ConsumerWidget {
         ],
       ),
       const SizedBox(height: 20),
-      Tilt(
-        maxDegrees: 6,
-        glare: BorderRadius.circular(TierCard.radius),
-        child: Pressable(
-          onTap: () => context.go('/profile'),
-          semanticLabel: 'Membership and wallet',
-          scale: 0.98,
-          child: MemberTierCard(
-            name: profile?.fullName ?? 'Guest',
-            points: wallet.points,
-            balanceFils: wallet.balanceFils,
-          ),
-        ),
+      _WalletHero(
+        balanceFils: wallet.balanceFils,
+        points: wallet.points,
+        tier: tier,
+        onTopUp: () => context.push('/top-up'),
+        onQr: () => context.push('/my-qr'),
+        onCard: () => context.go('/profile'),
       ),
-      const SizedBox(height: 14),
+      const SizedBox(height: 16),
       Row(
         children: [
-          _QuickAction(icon: Icons.add_rounded, label: 'Top up', onTap: () => context.push('/top-up')),
           _QuickAction(icon: Icons.restaurant_menu_rounded, label: 'Menu', onTap: () => openTab(ExploreTab.menu)),
+          _QuickAction(icon: Icons.local_cafe_outlined, label: 'Bites', onTap: () => openTab(ExploreTab.bites)),
+          _QuickAction(icon: Icons.brush_outlined, label: 'Henna', onTap: () => openTab(ExploreTab.henna)),
           _QuickAction(icon: Icons.explore_outlined, label: 'Rides', onTap: () => openTab(ExploreTab.rides)),
-          _QuickAction(icon: Icons.qr_code_2_rounded, label: 'My QR', onTap: () => context.push('/my-qr')),
         ],
       ),
-      const SizedBox(height: 14),
-      _JourneyCard(points: wallet.points, tier: tier, onTap: () => context.push('/rewards')),
-      const SizedBox(height: 12),
-      const ShareOasisCard(),
       if (wallet.balanceFils < Money.aed(50)) ...[
         const SizedBox(height: 16),
         GlassBox(
@@ -156,6 +146,10 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
           ),
+      ],
+      if (promos.isNotEmpty) ...[
+        const SectionHeader(title: 'Today at the oasis'),
+        PromoCarousel(promos: promos, onAction: (p) => openPromo(context, ref, p)),
       ],
     ];
     final right = <Widget>[
@@ -324,44 +318,6 @@ class _QuickAction extends StatelessWidget {
   }
 }
 
-/// Where the guest stands on the tier journey: Gold, Platinum, Diamond.
-class _JourneyCard extends StatelessWidget {
-  const _JourneyCard({required this.points, required this.tier, required this.onTap});
-
-  final int points;
-  final LoyaltyTier tier;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final next = tier.next;
-    return GlassCard(
-      onTap: onTap,
-      semanticLabel: 'Rewards and tiers',
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text('Your journey', style: OasisText.title.copyWith(fontSize: 15)),
-              const Spacer(),
-              Text('Rewards', style: OasisText.label),
-              const BrandIcon(Icons.chevron_right_rounded, size: 20),
-            ],
-          ),
-          Text(
-            next == null ? '${tier.label} · top tier reached' : '${next.minPoints - points} points to ${next.label}',
-            style: OasisText.caption.copyWith(fontSize: 12),
-          ),
-          const SizedBox(height: 16),
-          MilestoneTrack(stops: [for (final t in LoyaltyTier.values) (t.label, t.minPoints)], value: points),
-        ],
-      ),
-    );
-  }
-}
-
 /// Sun in dark mode, moon in light: one tap switches the whole app, and the choice is kept.
 class _ThemeButton extends ConsumerWidget {
   @override
@@ -371,6 +327,95 @@ class _ThemeButton extends ConsumerWidget {
       icon: dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
       semanticLabel: dark ? 'Switch to light theme' : 'Switch to dark theme',
       onPressed: () => ref.read(themeModeProvider.notifier).toggle(Theme.of(context).brightness),
+    );
+  }
+}
+
+/// Home's first card: what the guest can spend, with the two things they do at a counter. The membership card lives on Profile.
+class _WalletHero extends StatelessWidget {
+  const _WalletHero({
+    required this.balanceFils,
+    required this.points,
+    required this.tier,
+    required this.onTopUp,
+    required this.onQr,
+    required this.onCard,
+  });
+
+  final int balanceFils;
+  final int points;
+  final LoyaltyTier tier;
+  final VoidCallback onTopUp;
+  final VoidCallback onQr;
+  final VoidCallback onCard;
+
+  @override
+  Widget build(BuildContext context) {
+    final amount = Money.format(balanceFils).replaceFirst('AED ', '');
+    return GlassBox(
+      style: GlassStyle.frosted,
+      radius: 24,
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Wallet balance', style: OasisText.caption),
+          const SizedBox(height: 4),
+          Semantics(
+            label: 'Wallet balance ${Money.format(balanceFils)}',
+            excludeSemantics: true,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text('AED ', style: OasisText.title.copyWith(color: OasisColors.muted)),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(amount, style: OasisText.display.copyWith(fontSize: 44, height: 1.1)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: OasisButton(label: 'Top up', icon: Icons.add_rounded, onPressed: onTopUp),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OasisButton(
+                  label: 'My QR',
+                  icon: Icons.qr_code_2_rounded,
+                  style: OasisButtonStyle.ghost,
+                  onPressed: onQr,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Pressable(
+            onTap: onCard,
+            semanticLabel: '${tier.label} member, $points points. Open membership card',
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                children: [
+                  OasisIcon(OasisIcons.star, size: 16, color: OasisColors.accent),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text('${tier.label} member · $points points', style: OasisText.label.copyWith(fontSize: 13)),
+                  ),
+                  Icon(Icons.chevron_right_rounded, size: 20, color: OasisColors.muted),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
