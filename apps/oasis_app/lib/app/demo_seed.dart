@@ -19,6 +19,10 @@ Future<void> seedDemo(ProviderContainer c) async {
   final acts = await c.read(activitiesProvider.future);
   final cart = c.read(cartProvider.notifier);
   cart.addItem(menu.firstWhere((m) => m.id == 'visit'), quantity: 2);
+  // A few dishes in one order, so the order card shows its photo stack.
+  for (final id in ['machboos', 'karak', 'pizza']) {
+    cart.addItem(menu.firstWhere((m) => m.id == id));
+  }
   final camel = acts.firstWhere((a) => a.id == 'camel');
   cart.addActivity(camel, camel.options.first);
   await cart.placeOrder();
