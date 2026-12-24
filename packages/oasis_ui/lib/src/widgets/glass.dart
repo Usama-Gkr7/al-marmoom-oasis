@@ -91,14 +91,13 @@ class GlassStyle {
   static const _edge = Color(0xD9FFFFFF);
   // Night: matte navy-black panels lit by a faint indigo light from the top right and a warm ember
   // at the bottom left; no glossy highlights, a fine hairline and a soft shadow only.
-  static const _darkEdge = Color(0x17FFFFFF);
-  static const _nightGlows = [
-    CssRadial(0.95, 0, 1.1, 0.75, Color(0x4D4A428C)),
-    CssRadial(0, 1, 0.9, 0.7, Color(0x24965F2D), fade: 0.65),
-  ];
-  static const _nightPanel = CssLinear(160, [Color(0xFF1F2029), Color(0xFF191A22)]);
+  static const _darkEdge = Color(0x1AFFFFFF);
+  // Fully matte at night, like the oasis website: flat cards, no glows inside them.
+  static const _nightGlows = <CssRadial>[];
+  static const _nightPanel = CssLinear(180, [Color(0xFF1C1A22), Color(0xFF1C1A22)]);
   static const _selectedRim = Color(0x40FFFFFF);
-  static const _darkSoft = CssShadow(Color(0x99000000), dy: 16, blur: 30, spread: -14);
+  // No drop shadows at night: depth comes from the lighter card and its hairline only.
+  static const _darkSoft = CssShadow(Color(0x00000000));
   static const _darkInsets = <CssShadow>[];
   static const _soft = CssShadow(Color(0x47281E0A), dy: 12, blur: 32, spread: -14);
   static const _glassInsets = [
@@ -125,7 +124,7 @@ class GlassStyle {
   /// Floating frosted layers: nav, tabs, bell, points pill (`blur(24px)`).
   static GlassStyle get frosted => OasisColors.isDark ? _frostedDark : _frostedLight;
   static const _frostedDark = GlassStyle(
-    color: Color(0xF21C1D25),
+    color: Color(0xF71C1A22),
     border: _darkEdge,
     shadows: [..._darkInsets, _darkSoft],
     blur: 24,
@@ -140,7 +139,7 @@ class GlassStyle {
   /// Frosted look without the blur, for frosted controls that sit inside scrolling content.
   static GlassStyle get frostedFlat => OasisColors.isDark ? _frostedFlatDark : _frostedFlatLight;
   static const _frostedFlatDark = GlassStyle(
-    color: Color(0xF71C1D25),
+    color: Color(0xFA1C1A22),
     border: _darkEdge,
     shadows: [..._darkInsets, _darkSoft],
   );
@@ -153,7 +152,7 @@ class GlassStyle {
   /// Selected chip and other small black controls; a soft light rim at night.
   static GlassStyle get ink => OasisColors.isDark ? _inkDark : _inkLight;
   static const _inkDark = GlassStyle(
-    color: Color(0xFF14151C),
+    color: Color(0xFF16141B),
     border: _selectedRim,
     shadows: [CssShadow(Color(0x8C000000), dy: 10, blur: 22, spread: -12)],
   );
@@ -205,7 +204,7 @@ class GlassStyle {
   /// The recessed track behind segmented tabs: a soft grey well by day, so the white pill reads,
   /// and a darker matte well at night.
   static GlassStyle get track => OasisColors.isDark ? _trackDark : _trackLight;
-  static const _trackDark = GlassStyle(color: Color(0xFF15161D), border: Color(0x14FFFFFF));
+  static const _trackDark = GlassStyle(color: Color(0xFF16141B), border: Color(0x14FFFFFF));
   static const _trackLight = GlassStyle(
     color: Color(0xFFE8E7E3),
     shadows: [CssShadow(Color(0x14000000), dy: 1, blur: 2, inset: true)],
@@ -215,7 +214,7 @@ class GlassStyle {
   static GlassStyle get tabPill => OasisColors.isDark ? _tabPillDark : _tabPillLight;
   static const _tabPillDark = GlassStyle(
     // A quiet matte step up from the track at night, not a bright block.
-    color: Color(0xFF2A2B36),
+    color: Color(0xFF2A2732),
     border: Color(0x1FFFFFFF),
     shadows: [CssShadow(Color(0x66000000), dy: 4, blur: 10, spread: -4)],
   );
@@ -241,7 +240,7 @@ class GlassStyle {
   /// No backdrop blur: the bar is opaque, and blur is the costliest effect on the web.
   static GlassStyle get smoke => OasisColors.isDark ? _smokeDark : _smokeLight;
   static const _smokeDark = GlassStyle(
-    color: Color(0xFF15161D),
+    color: Color(0xFF17151C),
     border: Color(0x1FFFFFFF),
     shadows: [CssShadow(Color(0xB3000000), dy: 20, blur: 40, spread: -14)],
   );
@@ -258,7 +257,7 @@ class GlassStyle {
   static GlassStyle get dock => OasisColors.isDark ? _dockDark : _dockLight;
   // Matte frosted glass at night: blurred, but no glossy top highlight.
   static const _dockDark = GlassStyle(
-    color: Color(0xBF1E1F28),
+    color: Color(0xD91C1A22),
     border: Color(0x1AFFFFFF),
     shadows: [CssShadow(Color(0x99000000), dy: 16, blur: 34, spread: -12)],
     blur: 24,
@@ -348,7 +347,7 @@ class GlassStyle {
 
   /// Solid white card that carries an animated glow border.
   static GlassStyle get white => OasisColors.isDark ? _whiteDark : _whiteLight;
-  static const _whiteDark = GlassStyle(color: Color(0xFF1B1C24), shadows: [..._darkInsets, _darkSoft]);
+  static const _whiteDark = GlassStyle(color: Color(0xFF1C1A22), shadows: [..._darkInsets, _darkSoft]);
   static const _whiteLight = GlassStyle(
     color: Color(0xFFFFFFFF),
     shadows: [

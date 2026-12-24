@@ -97,13 +97,13 @@ class _OasisBackdropState extends State<OasisBackdrop> with SingleTickerProvider
               fit: BoxFit.cover,
               excludeFromSemantics: true,
             ),
-            // Tints the stone black with a touch of navy; the veins still show faintly.
+            // Tints the stone a plum-black; the veins still show faintly.
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0xE614151C), Color(0xF00D0D11)],
+                  colors: [Color(0xED131118), Color(0xF50D0C10)],
                 ),
               ),
             ),
@@ -157,10 +157,11 @@ class _GlowPainter extends CustomPainter {
 
   // At night the same lights, dimmer and warmer, so the dark glass still has something to bend.
   static const _nightLights = [
-    // Night: a faint indigo light top right and low right, a warm ember on the left.
-    (0.50, 0.30, 0.92, 0.02, Color(0x4D5048A0)),
-    (0.46, 0.30, 0.02, 0.42, Color(0x24C9823C)),
-    (0.52, 0.30, 0.98, 0.84, Color(0x3D3C3A78)),
+    // Night: soft purple light top right and low right, a warm brown glow on the left and low left.
+    (0.48, 0.28, 0.92, 0.02, Color(0x4D7048A8)),
+    (0.44, 0.30, 0.02, 0.44, Color(0x338C5830)),
+    (0.50, 0.26, 0.98, 0.88, Color(0x3D5C3A82)),
+    (0.40, 0.22, 0.12, 0.98, Color(0x29784A28)),
   ];
 
   @override

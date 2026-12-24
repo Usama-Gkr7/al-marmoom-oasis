@@ -16,13 +16,13 @@ abstract final class OasisColors {
 
   static Color _pick(Color light, Color dark) => _dark ? dark : light;
 
-  // Roles: light value, then the "Midnight Majlis" dark value: black with a touch of navy over charcoal
-  // stone, ivory text and ivory accents; gold only on the card and the carousels.
+  // Roles: light value, then the "Midnight Majlis" dark value: fully matte plum-charcoal over
+  // charcoal stone with soft purple and brown light, ivory text and accents; gold on the card and carousels.
   static const backgroundLight = Color(0xFFF5F4F1);
-  static const backgroundDark = Color(0xFF111218);
+  static const backgroundDark = Color(0xFF131118);
   static Color get background => _pick(backgroundLight, backgroundDark);
-  static Color get surface => _pick(const Color(0xFFFFFFFF), const Color(0xFF1B1C24));
-  static Color get surfaceAlt => _pick(const Color(0xFFECEBE7), const Color(0xFF23242E));
+  static Color get surface => _pick(const Color(0xFFFFFFFF), const Color(0xFF1C1A22));
+  static Color get surfaceAlt => _pick(const Color(0xFFECEBE7), const Color(0xFF26232D));
 
   /// Main text and icons: near-black on light, warm ivory on dark.
   static Color get ink => _pick(const Color(0xFF111111), const Color(0xFFF3EEE6));
@@ -38,7 +38,7 @@ abstract final class OasisColors {
   static Color get onAccent => _pick(const Color(0xFFFFFFFF), const Color(0xFF111111));
 
   /// Soft neutral tint for highlighted panels (the old gold tint, now neutral).
-  static Color get goldTint => _pick(const Color(0xFFF0EEEA), const Color(0xFF23242E));
+  static Color get goldTint => _pick(const Color(0xFFF0EEEA), const Color(0xFF26232D));
   static Color get goldTextOnTint => _pick(const Color(0xFF3A3A3C), const Color(0xFFE5DFD5));
   static Color get danger => _pick(const Color(0xFFD13F3F), const Color(0xFFFF9E92));
   static Color get success => _pick(const Color(0xFF1D6B3A), const Color(0xFF8FD3A8));
@@ -143,7 +143,7 @@ abstract final class OasisGradients {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: OasisColors.isDark
-        ? const [Color(0xFF1F2029), Color(0xFF262733)]
+        ? const [Color(0xFF1F1D26), Color(0xFF26232D)]
         : const [Color(0xFFF7F7F5), Color(0xFFEFEEEB)],
   );
 }

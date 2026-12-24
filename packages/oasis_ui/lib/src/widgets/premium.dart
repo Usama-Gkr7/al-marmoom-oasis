@@ -64,7 +64,7 @@ class MonogramAvatar extends StatelessWidget {
           end: Alignment.bottomCenter,
           // Flat at night (matte), a soft fall of light by day.
           colors: OasisColors.isDark
-              ? const [Color(0xFF2A2B38), Color(0xFF2A2B38)]
+              ? const [Color(0xFF2E2B36), Color(0xFF2E2B36)]
               : const [Color(0xFFD1D1D6), Color(0xFFAEAEB2)],
         ),
       ),
@@ -239,14 +239,12 @@ class PorcelainTile extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: dark ? const [Color(0xFF1F2029), Color(0xFF1F2029)] : const [Colors.white, Color(0xFFF2F2F4)],
+          colors: dark ? const [Color(0xFF1C1A22), Color(0xFF1C1A22)] : const [Colors.white, Color(0xFFF2F2F4)],
         ),
         border: Border.all(color: dark ? const Color(0x14FFFFFF) : const Color(0x14000000), width: 0.5),
+        // Matte at night: no shadow, only the hairline.
         boxShadow: dark
-            ? const [
-                BoxShadow(color: Color(0x40140E06), offset: Offset(0, 2), blurRadius: 4),
-                BoxShadow(color: Color(0x66140E06), offset: Offset(0, 10), blurRadius: 18, spreadRadius: -8),
-              ]
+            ? null
             : const [
                 BoxShadow(color: Color(0x1A000000), offset: Offset(0, 1), blurRadius: 2),
                 BoxShadow(color: Color(0x33000000), offset: Offset(0, 10), blurRadius: 18, spreadRadius: -10),
