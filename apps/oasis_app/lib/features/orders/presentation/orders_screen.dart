@@ -36,7 +36,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       maxWidth: OasisLayout.maxContent,
       children: [
         // The owner prefers this screen's original sans title over the serif used elsewhere.
-        Semantics(header: true, child: Text('Order history', style: OasisText.display.copyWith(fontSize: 28))),
+        Semantics(header: true, child: Text('Order history', style: OasisText.h1)),
         const SizedBox(height: 4),
         Text('Live updates from the kitchen and ride stations.', style: OasisText.caption.copyWith(fontSize: 14)),
         if (all.isNotEmpty) ...[
@@ -89,7 +89,9 @@ class _FoodOrderCard extends StatelessWidget {
     return GlassCard(
       onTap: () => context.push('/order/${order.id}'),
       semanticLabel: 'Order ${order.number} details',
-      borderColor: order.status == OrderStatus.ready ? OasisColors.accent : null,
+      borderColor: order.status == OrderStatus.ready
+          ? OasisColors.accent.withValues(alpha: OasisColors.isDark ? 0.45 : 1)
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

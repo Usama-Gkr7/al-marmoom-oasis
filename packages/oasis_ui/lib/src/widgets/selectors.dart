@@ -57,7 +57,7 @@ class SegmentedTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GlassBox(
-      style: GlassStyle.frostedFlat,
+      style: GlassStyle.track,
       radius: 16,
       height: 54,
       padding: const EdgeInsets.all(4),
@@ -89,12 +89,7 @@ class SegmentedTabs extends StatelessWidget {
                           child: Center(
                             child: AnimatedDefaultTextStyle(
                               duration: OasisMotion.chip,
-                              style: OasisText.label.copyWith(
-                                color: i == index
-                                    // Dark label on the night theme's ivory pill.
-                                    ? (OasisColors.isDark ? OasisColors.onAccent : OasisColors.ink)
-                                    : OasisColors.muted,
-                              ),
+                              style: OasisText.label.copyWith(color: i == index ? OasisColors.ink : OasisColors.muted),
                               child: ExcludeSemantics(child: Text(labels[i])),
                             ),
                           ),

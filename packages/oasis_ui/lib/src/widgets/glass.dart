@@ -202,12 +202,22 @@ class GlassStyle {
     ],
   );
 
+  /// The recessed track behind segmented tabs: a soft grey well by day, so the white pill reads,
+  /// and a darker matte well at night.
+  static GlassStyle get track => OasisColors.isDark ? _trackDark : _trackLight;
+  static const _trackDark = GlassStyle(color: Color(0xFF15161D), border: Color(0x14FFFFFF));
+  static const _trackLight = GlassStyle(
+    color: Color(0xFFE8E7E3),
+    shadows: [CssShadow(Color(0x14000000), dy: 1, blur: 2, inset: true)],
+  );
+
   /// White pill that slides inside segmented tabs.
   static GlassStyle get tabPill => OasisColors.isDark ? _tabPillDark : _tabPillLight;
   static const _tabPillDark = GlassStyle(
-    // Matte ivory pill under the selected tab at night (its label turns dark).
-    fill: CssLinear(180, [Color(0xFFF1EBDF), Color(0xFFDDD5C6)]),
-    shadows: [CssShadow(Color(0x80000000), dy: 6, blur: 14, spread: -6)],
+    // A quiet matte step up from the track at night, not a bright block.
+    color: Color(0xFF2A2B36),
+    border: Color(0x1FFFFFFF),
+    shadows: [CssShadow(Color(0x66000000), dy: 4, blur: 10, spread: -4)],
   );
   static const _tabPillLight = GlassStyle(
     color: Color(0xEBFFFFFF),
