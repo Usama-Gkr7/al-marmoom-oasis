@@ -48,13 +48,13 @@ class _SpotlightCarouselState extends State<SpotlightCarousel> {
   late final PageController _pages = PageController(viewportFraction: 0.9);
   int _index = 0;
 
-  // Warm tints from the brand: champagne, coral, sand and pearl; at night soft black with a hint of navy or ember.
+  // Warm tints from the brand: champagne, coral, sand and pearl; deep versions at night.
   static List<List<Color>> get _tints => OasisColors.isDark ? _nightTints : _dayTints;
   static const _nightTints = [
-    [Color(0xFF23243A), Color(0xFF17181E)],
-    [Color(0xFF17181E), Color(0xFF261E18)],
-    [Color(0xFF1F2030), Color(0xFF18191F)],
-    [Color(0xFF18191F), Color(0xFF221C18)],
+    [Color(0xFF2E2718), Color(0xFF362D1C)],
+    [Color(0xFF3A2A20), Color(0xFF46321F)],
+    [Color(0xFF221F1B), Color(0xFF3A3226)],
+    [Color(0xFF1C1A17), Color(0xFF24211C)],
   ];
   static const _dayTints = [
     [Color(0xFFF8EAC6), Color(0xFFEDCF92)],
@@ -206,13 +206,13 @@ class _Card extends StatelessWidget {
                                   width: 44,
                                   height: 44,
                                   decoration: BoxDecoration(
-                                    // Champagne gold at night, like the other add buttons.
-                                    gradient: OasisColors.isDark ? OasisGradients.champagne : OasisGradients.black,
+                                    gradient: OasisGradients.black,
                                     borderRadius: BorderRadius.circular(14),
+                                    border: OasisColors.isDark ? Border.all(color: const Color(0xB3D9A94E)) : null,
                                   ),
                                   child: BrandIcon(
                                     Icons.add_rounded,
-                                    color: OasisColors.isDark ? OasisColors.onGold : OasisColors.onInk,
+                                    color: OasisColors.isDark ? OasisColors.goldLight : OasisColors.onInk,
                                     size: 22,
                                   ),
                                 ),

@@ -12,12 +12,12 @@ class CatalogImage extends StatelessWidget {
   /// Shows the illustration even when a photo exists (gold carousel slides).
   final bool preferArt;
 
-  // The daytime illustrations, tinted to dusk on the night theme so they sit with the navy.
+  // The daytime illustrations, tinted to a warm dusk on the night theme so they sit with the dark panels.
   Widget _art() => Image.asset(
     'assets/art/$art.png',
     fit: fit,
     excludeFromSemantics: true,
-    color: OasisColors.isDark ? const Color(0xFF9C95B8) : null,
+    color: OasisColors.isDark ? const Color(0xFFB8A28A) : null,
     colorBlendMode: OasisColors.isDark ? BlendMode.multiply : null,
   );
 

@@ -552,9 +552,9 @@
     "semantic_hash": ""
   },
   "packages/oasis_ui/lib/src/widgets/side_nav.dart": {
-    "mtime": 1798094992.1247659,
-    "seen": 1798095219.7078125,
-    "ast_hash": "2b38eec3ce3a86bf7a0b797ceb82cc62",
+    "mtime": 1798095583.6803207,
+    "seen": 1798095753.007869,
+    "ast_hash": "b49e5e1bff905e1b96e28d7377aee86d",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/core/widgets/spotlight_carousel.dart": {

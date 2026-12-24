@@ -139,10 +139,10 @@ class _GlowPainter extends CustomPainter {
 
   // At night the same lights, dimmer and warmer, so the dark glass still has something to bend.
   static const _nightLights = [
-    // Night: a faint navy light top right and low right, a warm ember on the left, over soft black.
-    (0.62, 0.38, 0.86, 0.02, Color(0x334A4690)),
-    (0.48, 0.32, 0.02, 0.40, Color(0x1AC9914A)),
-    (0.54, 0.38, 1.02, 0.80, Color(0x244A4690)),
+    // Midnight: two faint gold pools over near-black, like lamplight in a majlis.
+    (0.40, 0.30, 0.06, 0.02, Color(0x2BD9A94E)),
+    (0.34, 0.26, 0.96, 0.30, Color(0x14F6DC98)),
+    (0.50, 0.36, 0.94, 1.02, Color(0x1CF6DC98)),
   ];
 
   @override
@@ -518,13 +518,13 @@ class _GlowBorderPainter extends CustomPainter {
     Color(0xFFA993FF),
     Color(0xFF3A3A3A),
   ];
-  // Night: champagne golds only, as on the website.
+  // Night: golds only, so the moving edge reads as royal trim.
   static const _nightColors = [
-    Color(0x3DE9C489),
-    Color(0xFFF3D7A4),
-    Color(0xFFC9914A),
-    Color(0xFFF6DCAB),
-    Color(0x3DE9C489),
+    Color(0x40D9A94E),
+    Color(0xFFF6DC98),
+    Color(0xFFB9852E),
+    Color(0xFFF2C25F),
+    Color(0x40D9A94E),
   ];
 
   @override

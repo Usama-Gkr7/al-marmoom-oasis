@@ -55,24 +55,23 @@ Gradients:
 - **Black (primary buttons, wallet card, active chip, nav pill):** `#3A3A3A` -> `#111111` (55%) -> `#0A0A0A`, 135 degrees.
 - **Royal gold (heritage carousel, premium highlights, dark-theme primary buttons):** `#F6DC98` -> `#D9A94E` (55%) -> `#B9852E`, 135 degrees.
 
-### Dark theme ("Midnight Majlis": soft black with a faint touch of navy, cream text, champagne gold)
+### Dark theme ("Midnight Majlis": warm near-black night, ivory text, gold lamplight and fine gold trim)
 
-Black is the base; navy is only a hint (corner light and selected pills). Lifted from pure black so cards read clearly.
+The royal look at night: warm black panels lit from above, a fine gold edge on every surface, black buttons trimmed in gold.
 
 | Token | Hex |
 |---|---|
-| `background` | `#0E0F13` with a faint navy light top right and low right, and a warm ember on the left |
-| `surface` | `#16171D` |
-| `surfaceAlt` | `#1D1E26` |
-| Cards | `#1A1B22` with a faint navy glow `#232438` from the top right and ember `#261E18` at the bottom left, `rgba(233,196,137,0.24)` gold hairline |
-| `ink` | `#FFF7EA` (16:1 on cards) |
-| `inkSoft` | `#E2DCD2` |
-| `muted` | `#ABA7A4` (7.2:1 on cards) |
-| `line` | `rgba(233,196,137,0.18)` |
-| Gold text and icons at night | `#E9C489`, highlights `#F3D7A4` |
-| Primary buttons, add buttons | Champagne gold `#F6DCAB` -> `#E2B773` (55%) -> `#C9914A`, dark text `#1B140A` |
-| Secondary buttons | Faint fill `rgba(255,255,255,0.05)` with a light hairline |
-| Active chips, nav pill, tab pill | Navy `#262840` -> `#17182A` with a gold rim |
+| `background` | `#0F0E0C` with soft gold lamplight glows |
+| `surface` | `#1C1A17` |
+| `surfaceAlt` | `#26231F` |
+| Cards | `#29251F` -> `#1E1B18` -> `#1A1815` (lit from above) with a `rgba(217,169,78,0.18)` gold edge |
+| `ink` | `#F4EFE6` |
+| `inkSoft` | `#D8D1C4` |
+| `muted` | `#A39C8E` |
+| `line` | `rgba(217,169,78,0.16)` |
+| Primary buttons | Black with a fine gold edge (`rgba(217,169,78,0.7)`) |
+| Active chips, nav pill, add buttons | Black with a gold rim; gold plus on add buttons |
+| Moving card border | Golds only |
 | `danger` | `#FF9E92` |
 
 QR codes stay dark on white in both themes so cameras can scan them.
