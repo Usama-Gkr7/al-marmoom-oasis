@@ -25,7 +25,7 @@ class OasisSideNav extends StatelessWidget {
     return Container(
       width: OasisLayout.sideNav,
       decoration: BoxDecoration(
-        color: OasisColors.isDark ? const Color(0x990B0C1A) : const Color(0x8CFFFFFF),
+        color: OasisColors.isDark ? const Color(0x99121317) : const Color(0x8CFFFFFF),
         border: Border(right: BorderSide(color: OasisColors.line)),
       ),
       child: SafeArea(
