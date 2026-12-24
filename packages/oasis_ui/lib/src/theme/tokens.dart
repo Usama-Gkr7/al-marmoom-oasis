@@ -94,6 +94,14 @@ abstract final class OasisGradients {
     colors: [OasisColors.goldLight, OasisColors.goldMid, OasisColors.goldDeep],
     stops: [0, 0.55, 1],
   );
+
+  /// The website's champagne gold, for buttons on the night theme (dark text on it).
+  static const champagne = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFF6DCAB), Color(0xFFE2B773), Color(0xFFC9914A)],
+    stops: [0, 0.55, 1],
+  );
   static LinearGradient get glass => LinearGradient(
     begin: const Alignment(-0.6, -1),
     end: const Alignment(0.6, 1),

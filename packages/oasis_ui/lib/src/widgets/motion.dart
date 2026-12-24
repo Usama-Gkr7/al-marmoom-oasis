@@ -140,9 +140,9 @@ class _GlowPainter extends CustomPainter {
   // At night the same lights, dimmer and warmer, so the dark glass still has something to bend.
   static const _nightLights = [
     // Desert night, as on the website: indigo sky light top right and low right, a warm ember on the left.
-    (0.60, 0.36, 0.86, 0.04, Color(0x384A3A78)),
-    (0.46, 0.30, 0.02, 0.40, Color(0x1AC9914A)),
-    (0.52, 0.36, 1.02, 0.80, Color(0x294A3A78)),
+    (0.62, 0.38, 0.86, 0.02, Color(0x4D4A3A78)),
+    (0.48, 0.32, 0.02, 0.40, Color(0x26C9914A)),
+    (0.54, 0.38, 1.02, 0.80, Color(0x3D4A3A78)),
   ];
 
   @override
@@ -510,12 +510,21 @@ class _GlowBorderPainter extends CustomPainter {
   final Animation<double> t;
   final double radius;
 
-  static const _colors = [
+  static List<Color> get _colors => OasisColors.isDark ? _nightColors : _dayColors;
+  static const _dayColors = [
     Color(0xFF3A3A3A),
     Color(0xFFF2C25F),
     Color(0xFFFF8A6B),
     Color(0xFFA993FF),
     Color(0xFF3A3A3A),
+  ];
+  // Night: champagne golds only, as on the website.
+  static const _nightColors = [
+    Color(0x3DE9C489),
+    Color(0xFFF3D7A4),
+    Color(0xFFC9914A),
+    Color(0xFFF6DCAB),
+    Color(0x3DE9C489),
   ];
 
   @override

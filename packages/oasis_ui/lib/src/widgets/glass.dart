@@ -38,9 +38,30 @@ class CssLinear {
   }
 }
 
+/// A CSS `radial-gradient(rx ry at cx cy, color, transparent fade)`: an ellipse with radii as
+/// fractions of the box, centred at a fraction of the box, fading out by [fade].
+class CssRadial {
+  const CssRadial(this.cx, this.cy, this.rx, this.ry, this.color, {this.fade = 0.6});
+
+  final double cx;
+  final double cy;
+  final double rx;
+  final double ry;
+  final Color color;
+  final double fade;
+}
+
 /// Everything that describes a glass surface from the prototype.
 class GlassStyle {
-  const GlassStyle({this.fill, this.color, this.border, this.borderWidth = 1, this.shadows = const [], this.blur = 0});
+  const GlassStyle({
+    this.fill,
+    this.color,
+    this.border,
+    this.borderWidth = 1,
+    this.shadows = const [],
+    this.blur = 0,
+    this.glows = const [],
+  });
 
   final CssLinear? fill;
   final Color? color;
@@ -51,6 +72,9 @@ class GlassStyle {
   /// Backdrop blur radius in CSS px (0 = none). Use only on floating layers.
   final double blur;
 
+  /// Soft coloured light inside the surface, painted over the fill (the website's night panels).
+  final List<CssRadial> glows;
+
   GlassStyle copyWith({CssLinear? fill, Color? color, Color? border, List<CssShadow>? shadows, double? blur}) =>
       GlassStyle(
         fill: fill ?? this.fill,
@@ -59,6 +83,7 @@ class GlassStyle {
         borderWidth: borderWidth,
         shadows: shadows ?? this.shadows,
         blur: blur ?? this.blur,
+        glows: glows,
       );
 
   static const _white90 = Color(0xE6FFFFFF);
@@ -68,6 +93,10 @@ class GlassStyle {
   static const _darkEdge = Color(0x3DE9C489);
   static const _darkSoft = CssShadow(Color(0x99000000), dy: 16, blur: 30, spread: -14);
   static const _darkInsets = [CssShadow(Color(0x0FFFF7EA), dy: 1, blur: 1, inset: true)];
+  static const _nightGlows = [
+    CssRadial(0.85, 0, 1.2, 0.7, Color(0xFF1D1A35)),
+    CssRadial(0, 1, 0.9, 0.6, Color(0xFF2A1C12), fade: 0.65),
+  ];
   static const _nightGold = CssLinear(135, [Color(0xFFF6DCAB), Color(0xFFE2B773), Color(0xFFC9914A)], [0, 0.55, 1]);
   static const _soft = CssShadow(Color(0x47281E0A), dy: 12, blur: 32, spread: -14);
   static const _glassInsets = [
@@ -80,8 +109,9 @@ class GlassStyle {
   // Cards sit lifted off the page: a lit top edge, a soft bevel at the foot, a tight contact
   // shadow and a long key shadow below.
   static const _cardDark = GlassStyle(
-    // Night panel: indigo light from the top right, a warm ember at the bottom left, gold hairline.
-    fill: CssLinear(225, [Color(0xFF1A1831), Color(0xFF0D0E1C), Color(0xFF1F1610)], [0, 0.55, 1]),
+    // The website's night panel: indigo light from the top right, a warm ember at the bottom left.
+    color: Color(0xFF0D0E1C),
+    glows: _nightGlows,
     border: _darkEdge,
     shadows: [
       CssShadow(Color(0x0FFFF7EA), dy: 1, blur: 1, inset: true),
@@ -259,7 +289,8 @@ class GlassStyle {
   /// Invite and points cards: the card surface with a thin gold rule, no gold wash.
   static GlassStyle get goldTint => OasisColors.isDark ? _goldTintDark : _goldTintLight;
   static const _goldTintDark = GlassStyle(
-    fill: CssLinear(225, [Color(0xFF1A1831), Color(0xFF0D0E1C), Color(0xFF1F1610)], [0, 0.55, 1]),
+    color: Color(0xFF0D0E1C),
+    glows: _nightGlows,
     border: Color(0x80E9C489),
     shadows: [..._darkInsets, _darkSoft],
   );
@@ -356,6 +387,22 @@ class GlassPainter extends CustomPainter {
     if (!body) return;
     if (style.color != null) canvas.drawRRect(rr, Paint()..color = style.color!);
     if (style.fill != null) canvas.drawRRect(rr, Paint()..shader = style.fill!.shader(rect, shift: fillShift));
+    if (style.glows.isNotEmpty) {
+      canvas.save();
+      canvas.clipRRect(rr);
+      for (final g in style.glows) {
+        canvas.save();
+        canvas.translate(size.width * g.cx, size.height * g.cy);
+        canvas.scale(size.width * g.rx, size.height * g.ry);
+        canvas.drawCircle(
+          Offset.zero,
+          1,
+          Paint()..shader = ui.Gradient.radial(Offset.zero, 1, [g.color, g.color.withValues(alpha: 0)], [0, g.fade]),
+        );
+        canvas.restore();
+      }
+      canvas.restore();
+    }
     final insets = style.shadows.where((s) => s.inset).toList();
     if (insets.isNotEmpty) {
       canvas.save();

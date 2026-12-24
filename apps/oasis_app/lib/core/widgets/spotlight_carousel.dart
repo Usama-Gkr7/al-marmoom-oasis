@@ -48,13 +48,13 @@ class _SpotlightCarouselState extends State<SpotlightCarousel> {
   late final PageController _pages = PageController(viewportFraction: 0.9);
   int _index = 0;
 
-  // Warm tints from the brand: champagne, coral, sand and pearl; night indigo and ember at night.
+  // Warm tints from the brand: champagne, coral, sand and pearl; at night the website's indigo and ember panels.
   static List<List<Color>> get _tints => OasisColors.isDark ? _nightTints : _dayTints;
   static const _nightTints = [
-    [Color(0xFF1D1A35), Color(0xFF2A2546)],
-    [Color(0xFF2A1C12), Color(0xFF3A2718)],
-    [Color(0xFF16182E), Color(0xFF2A2236)],
-    [Color(0xFF121326), Color(0xFF1B1C33)],
+    [Color(0xFF1D1A35), Color(0xFF0D0E1C)],
+    [Color(0xFF0D0E1C), Color(0xFF2A1C12)],
+    [Color(0xFF1A1831), Color(0xFF0F1022)],
+    [Color(0xFF0F1022), Color(0xFF221812)],
   ];
   static const _dayTints = [
     [Color(0xFFF8EAC6), Color(0xFFEDCF92)],
@@ -153,6 +153,7 @@ class _Card extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: tint),
                     borderRadius: BorderRadius.circular(26),
+                    border: OasisColors.isDark ? Border.all(color: OasisColors.glassEdge) : null,
                     boxShadow: const [
                       BoxShadow(color: Color(0x267A4E0E), offset: Offset(0, 14), blurRadius: 24, spreadRadius: -12),
                     ],
@@ -205,10 +206,15 @@ class _Card extends StatelessWidget {
                                   width: 44,
                                   height: 44,
                                   decoration: BoxDecoration(
-                                    gradient: OasisGradients.black,
+                                    // Champagne gold at night, like the other add buttons.
+                                    gradient: OasisColors.isDark ? OasisGradients.champagne : OasisGradients.black,
                                     borderRadius: BorderRadius.circular(14),
                                   ),
-                                  child: const BrandIcon(Icons.add_rounded, color: OasisColors.onInk, size: 22),
+                                  child: BrandIcon(
+                                    Icons.add_rounded,
+                                    color: OasisColors.isDark ? OasisColors.onGold : OasisColors.onInk,
+                                    size: 22,
+                                  ),
                                 ),
                               ),
                             ),
