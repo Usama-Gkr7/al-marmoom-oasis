@@ -89,7 +89,7 @@ class _FoodOrderCard extends StatelessWidget {
     return GlassCard(
       onTap: () => context.push('/order/${order.id}'),
       semanticLabel: 'Order ${order.number} details',
-      borderColor: order.status == OrderStatus.ready ? OasisColors.goldMid : null,
+      borderColor: order.status == OrderStatus.ready ? OasisColors.accent : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -294,7 +294,7 @@ class _RideTicketCard extends StatelessWidget {
     return GlassCard(
       onTap: () => context.push('/order/${order.id}'),
       semanticLabel: 'Ticket ${order.number}',
-      borderColor: yourTurn ? OasisColors.goldMid : null,
+      borderColor: yourTurn ? OasisColors.accent : null,
       child: Row(
         children: [
           SizedBox(

@@ -8,19 +8,12 @@ import '../theme/tokens.dart';
 /// dunes, lit in metal up to [value] (0 to 1) with a small sun at the head. Used wherever
 /// something advances: tier progress, order status, the QR timer.
 class HorizonLine extends StatelessWidget {
-  const HorizonLine({
-    super.key,
-    required this.value,
-    this.colors = const [OasisColors.goldLight, OasisColors.goldMid, OasisColors.goldDeep],
-    this.track,
-    this.height = 12,
-    this.animate = true,
-  });
+  const HorizonLine({super.key, required this.value, this.colors, this.track, this.height = 12, this.animate = true});
 
   final double value;
 
-  /// The lit part, light to deep.
-  final List<Color> colors;
+  /// The lit part, light to deep; defaults to the theme's accent (graphite by day, ivory at night).
+  final List<Color>? colors;
 
   /// The unlit horizon; defaults to the theme's hairline.
   final Color? track;
@@ -40,7 +33,13 @@ class HorizonLine extends StatelessWidget {
         tween: Tween(begin: still || !animate ? end : 0, end: end),
         duration: animate ? OasisMotion.countUp * 1.4 : Duration.zero,
         curve: OasisMotion.ease,
-        builder: (context, v, _) => CustomPaint(painter: _HorizonPainter(v, colors, track ?? OasisColors.line)),
+        builder: (context, v, _) => CustomPaint(
+          painter: _HorizonPainter(
+            v,
+            colors ?? [OasisColors.accent.withValues(alpha: 0.55), OasisColors.accent],
+            track ?? OasisColors.line,
+          ),
+        ),
       ),
     );
   }

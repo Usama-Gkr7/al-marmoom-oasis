@@ -29,16 +29,25 @@ abstract final class OasisColors {
   static Color get inkSoft => _pick(const Color(0xFF3A3A3A), const Color(0xFFD6D1C8));
   static Color get muted => _pick(const Color(0xFF666666), const Color(0xFFA09C95));
   static Color get line => _pick(const Color(0x1A000000), const Color(0x1FEBE1CD));
-  static Color get goldTint => _pick(const Color(0xFFFFF2CF), const Color(0xFF26231D));
-  static Color get goldTextOnTint => _pick(const Color(0xFF8A5A12), const Color(0xFFD9C08A));
+
+  /// The one accent for controls, selection, progress and highlights: matte graphite on light,
+  /// warm ivory on dark. Gold is kept for the membership card and the logo only.
+  static Color get accent => _pick(const Color(0xFF1C1C1E), const Color(0xFFEDE7DC));
+
+  /// Text and icons on [accent].
+  static Color get onAccent => _pick(const Color(0xFFFFFFFF), const Color(0xFF111111));
+
+  /// Soft neutral tint for highlighted panels (the old gold tint, now neutral).
+  static Color get goldTint => _pick(const Color(0xFFF0EEEA), const Color(0xFF242424));
+  static Color get goldTextOnTint => _pick(const Color(0xFF3A3A3C), const Color(0xFFE5DFD5));
   static Color get danger => _pick(const Color(0xFFD13F3F), const Color(0xFFFF9E92));
   static Color get success => _pick(const Color(0xFF1D6B3A), const Color(0xFF8FD3A8));
   static Color get successTint => _pick(const Color(0xFFE7F2EA), const Color(0xFF1D2420));
   static Color get warningTint => _pick(const Color(0xFFFFF1D2), const Color(0xFF26231D));
   static Color get dangerTint => _pick(const Color(0xFFFDECEA), const Color(0xFF2E1F1D));
 
-  /// Bronze text and icons on light gold (about 6.5:1 either way).
-  static Color get bronze => _pick(const Color(0xFF7A4E0E), const Color(0xFFCDB27A));
+  /// Secondary accent text and icons (neutral; about 7:1 either way).
+  static Color get bronze => _pick(const Color(0xFF48484A), const Color(0xFFCFC9BF));
 
   /// Idle icons on the nav dock (about 4.8:1).
   static Color get dockIdle => _pick(const Color(0xFF77726A), const Color(0xFF8F8B85));
@@ -49,15 +58,15 @@ abstract final class OasisColors {
   static Color get glassFill2 => _pick(const Color(0x57FFFFFF), const Color(0x14FFFFFF));
   static Color get glassEdge => _pick(const Color(0xD9FFFFFF), const Color(0x1FEBE1CD));
 
-  // Brand: the same in both themes.
+  // Brand gold: the membership card and the logo only, never general controls.
   static const gold = Color(0xFFB8862F);
   static const goldLight = Color(0xFFF6DC98);
   static const goldMid = Color(0xFFD9A94E);
   static const goldDeep = Color(0xFFB9852E);
 
-  /// Count badges and dots: black on light, gold at night. Never a bright alert colour.
-  static Color get badge => _pick(const Color(0xFF111111), const Color(0xFFD9C08A));
-  static Color get onBadge => _pick(const Color(0xFFFFFFFF), onGold);
+  /// Count badges and dots: black on light, ivory at night. Never a bright alert colour.
+  static Color get badge => _pick(const Color(0xFF111111), const Color(0xFFEDE7DC));
+  static Color get onBadge => _pick(const Color(0xFFFFFFFF), const Color(0xFF111111));
   static const onGold = Color(0xFF1B140A);
 
   /// Solid black for fills (buttons, chips, tiles), not text.
@@ -89,19 +98,27 @@ abstract final class OasisGradients {
     stops: [0, 0.55, 1],
   );
 
-  /// Royal gold by day; at night a brushed, matte gold with little contrast, so it never looks shiny.
-  static LinearGradient get gold => OasisColors.isDark ? _matteGold : _gold;
+  /// Real brand gold, for cards and card details only (membership card, card chip, card figures).
+  static const brandGold = _gold;
   static const _gold = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [OasisColors.goldLight, OasisColors.goldMid, OasisColors.goldDeep],
     stops: [0, 0.55, 1],
   );
-  static const _matteGold = LinearGradient(
+
+  /// The accent fill for progress, the current step and small highlights: matte graphite on
+  /// light, ivory on dark (kept under its old name; it is no longer gold).
+  static LinearGradient get gold => OasisColors.isDark ? _ivory : _graphite;
+  static const _graphite = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFFD9C08A), Color(0xFFC9A96A), Color(0xFFB39459)],
-    stops: [0, 0.55, 1],
+    colors: [Color(0xFF3A3A3C), Color(0xFF1C1C1E)],
+  );
+  static const _ivory = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFF3EEE6), Color(0xFFDCD5C9)],
   );
   static LinearGradient get glass => LinearGradient(
     begin: const Alignment(-0.6, -1),
@@ -113,7 +130,7 @@ abstract final class OasisGradients {
     end: Alignment.bottomRight,
     colors: OasisColors.isDark
         ? const [Color(0xFF1F1E1C), Color(0xFF262420)]
-        : const [Color(0xFFFFFDF8), Color(0xFFF8F1E3)],
+        : const [Color(0xFFF7F7F5), Color(0xFFEFEEEB)],
   );
 }
 

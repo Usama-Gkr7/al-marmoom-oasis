@@ -102,7 +102,7 @@ class _OrderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final mins = DateTime.now().difference(order.placedAt).inMinutes;
     return GlassCard(
-      borderColor: onHandOver != null ? OasisColors.gold : null,
+      borderColor: onHandOver != null ? OasisColors.accent : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -140,8 +140,8 @@ class _Check extends StatelessWidget {
               Checkbox(
                 value: value,
                 onChanged: (v) => onChanged(v ?? false),
-                activeColor: OasisColors.gold,
-                side: const BorderSide(color: OasisColors.gold, width: 1.5),
+                activeColor: OasisColors.accent,
+                side: BorderSide(color: OasisColors.accent, width: 1.5),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                 visualDensity: VisualDensity.compact,
               ),

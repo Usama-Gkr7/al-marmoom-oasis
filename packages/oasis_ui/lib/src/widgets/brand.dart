@@ -69,7 +69,7 @@ class OasisLockup extends StatelessWidget {
   }
 }
 
-/// Gold gradient text, for large display numbers on dark surfaces.
+/// Gold gradient text, for figures printed on a card (dark surfaces only).
 class GoldText extends StatelessWidget {
   const GoldText(this.text, {super.key, required this.style, this.maxLines});
 
@@ -80,7 +80,7 @@ class GoldText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ShaderMask(
-      shaderCallback: (r) => OasisGradients.gold.createShader(r),
+      shaderCallback: (r) => OasisGradients.brandGold.createShader(r),
       blendMode: BlendMode.srcIn,
       child: Text(
         text,

@@ -93,7 +93,7 @@ class _MyQrScreenState extends ConsumerState<MyQrScreen> {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: const Color(0xFFB8862F), width: 4),
+                border: Border.all(color: OasisColors.black, width: 4),
               ),
               child: Semantics(
                 label: 'Your account QR code',
@@ -146,11 +146,11 @@ class _MyQrScreenState extends ConsumerState<MyQrScreen> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const PulseDot(color: OasisColors.gold, ring: Color(0xB3B8862F)),
+              PulseDot(color: OasisColors.accent, ring: Color(0x66000000)),
               const SizedBox(width: 6),
               Text(
                 code == null ? 'Getting your code' : 'New code in ${(_left(code) - 10).clamp(0, 120)}s',
-                style: OasisText.micro.copyWith(color: OasisColors.gold),
+                style: OasisText.micro.copyWith(color: OasisColors.accent),
               ),
             ],
           ),

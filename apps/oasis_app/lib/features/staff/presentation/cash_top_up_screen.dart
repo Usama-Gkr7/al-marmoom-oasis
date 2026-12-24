@@ -165,9 +165,9 @@ class _Added extends StatelessWidget {
           decoration: BoxDecoration(
             color: OasisColors.black,
             shape: BoxShape.circle,
-            border: Border.all(color: OasisColors.gold, width: 2),
+            border: Border.all(color: OasisColors.accent, width: 2),
           ),
-          child: const BrandIcon(Icons.check_rounded, color: OasisColors.goldLight, size: 44),
+          child: const BrandIcon(Icons.check_rounded, color: OasisColors.onInk, size: 44),
         ),
       ),
       const SizedBox(height: OasisSpace.xl),

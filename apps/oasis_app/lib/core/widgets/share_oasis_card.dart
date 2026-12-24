@@ -18,7 +18,7 @@ class ShareOasisCard extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(gradient: OasisGradients.black, borderRadius: BorderRadius.circular(14)),
-            child: const BrandIcon(Icons.card_giftcard_rounded, color: OasisColors.goldLight, size: 22),
+            child: const BrandIcon(Icons.card_giftcard_rounded, color: OasisColors.onInk, size: 22),
           ),
           const SizedBox(width: 12),
           Expanded(

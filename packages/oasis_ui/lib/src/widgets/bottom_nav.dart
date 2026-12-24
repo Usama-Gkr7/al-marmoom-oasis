@@ -5,7 +5,7 @@ import '../theme/tokens.dart';
 import '../theme/typography.dart';
 import 'icons.dart';
 import 'motion.dart';
-import 'premium.dart';
+import 'glass.dart';
 
 class OasisNavItem {
   const OasisNavItem({required this.icon, required this.label, this.badge = 0});
@@ -14,8 +14,8 @@ class OasisNavItem {
   final int badge;
 }
 
-/// The dock: a floating solid white capsule with a gold-foil edge. A solid black pill glides
-/// to the active tab, whose icon turns bronze and shows its label and a bronze dot.
+/// The dock: a floating capsule of frosted liquid glass with icons only (the labels stay for
+/// screen readers). A clear glass lens glides under the active icon.
 class OasisBottomNav extends StatelessWidget {
   const OasisBottomNav({super.key, required this.items, required this.index, required this.onTap});
 
@@ -23,70 +23,50 @@ class OasisBottomNav extends StatelessWidget {
   final int index;
   final ValueChanged<int> onTap;
 
-  static const _height = 72.0;
-  static const _radius = 30.0;
+  static const _height = 64.0;
+  static const _radius = 32.0;
 
   @override
   Widget build(BuildContext context) {
     final n = items.length;
     return Padding(
-      padding: EdgeInsets.fromLTRB(14, 0, 14, MediaQuery.paddingOf(context).bottom + 8),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(_radius),
-          color: OasisColors.surface,
-          boxShadow: const [
-            BoxShadow(color: Color(0x38000000), offset: Offset(0, 14), blurRadius: 30, spreadRadius: -12),
-          ],
-        ),
-        child: SizedBox(
-          height: _height,
-          child: Stack(
-            children: [
-              // The black pill under the active tab, gliding from tab to tab.
-              AnimatedAlign(
-                duration: const Duration(milliseconds: 550),
-                curve: OasisMotion.spring,
-                alignment: Alignment(n == 1 ? 0 : -1 + 2 * index / (n - 1), 0),
-                child: FractionallySizedBox(
-                  widthFactor: 1 / n,
-                  heightFactor: 1,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Color(0xFF2A2724), Color(0xFF0E0D0C)],
-                        ),
-                        // A fine gold rim at night (royal trim).
-                        border: OasisColors.isDark ? Border.all(color: const Color(0x8CC9A96A), width: 0.8) : null,
-                        borderRadius: BorderRadius.circular(_radius - 7),
-                        boxShadow: const [BoxShadow(color: Color(0x40000000), offset: Offset(0, 4), blurRadius: 10)],
-                      ),
-                    ),
-                  ),
+      padding: EdgeInsets.fromLTRB(28, 0, 28, MediaQuery.paddingOf(context).bottom + 10),
+      child: GlassBox(
+        style: GlassStyle.dock,
+        radius: _radius,
+        height: _height,
+        padding: const EdgeInsets.all(6),
+        child: Stack(
+          children: [
+            AnimatedAlign(
+              duration: const Duration(milliseconds: 550),
+              curve: OasisMotion.spring,
+              alignment: Alignment(n == 1 ? 0 : -1 + 2 * index / (n - 1), 0),
+              child: FractionallySizedBox(
+                widthFactor: 1 / n,
+                heightFactor: 1,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: GlassBox(style: GlassStyle.lens, radius: _radius - 6),
                 ),
               ),
-              Row(
-                children: [
-                  for (var i = 0; i < n; i++)
-                    Expanded(
-                      child: _DockButton(
-                        item: items[i],
-                        selected: i == index,
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          onTap(i);
-                        },
-                      ),
+            ),
+            Row(
+              children: [
+                for (var i = 0; i < n; i++)
+                  Expanded(
+                    child: _DockButton(
+                      item: items[i],
+                      selected: i == index,
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        onTap(i);
+                      },
                     ),
-                ],
-              ),
-              const Positioned.fill(child: FoilEdge(radius: _radius)),
-            ],
-          ),
+                  ),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -102,8 +82,7 @@ class _DockButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Ivory for the selected tab at night (gold stays a quiet rim), gold by day.
-    final color = selected ? (OasisColors.isDark ? OasisColors.ink : OasisColors.goldLight) : OasisColors.dockIdle;
+    final color = selected ? OasisColors.accent : OasisColors.dockIdle;
     return Semantics(
       selected: selected,
       button: true,
@@ -112,76 +91,45 @@ class _DockButton extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: ExcludeSemantics(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  PopOnChange(
-                    trigger: selected,
-                    scale: selected ? 1.08 : 1,
-                    duration: const Duration(milliseconds: 500),
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 250),
-                      child: BrandIcon(item.icon, key: ValueKey(selected), size: 23, color: color),
-                    ),
+          child: Center(
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                PopOnChange(
+                  trigger: selected,
+                  scale: selected ? 1.08 : 1,
+                  duration: const Duration(milliseconds: 500),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 250),
+                    child: BrandIcon(item.icon, key: ValueKey(selected), size: 24, color: color),
                   ),
-                  if (item.badge > 0)
-                    Positioned(
-                      right: -9,
-                      top: -6,
-                      child: PopOnChange(
-                        trigger: item.badge,
-                        scale: 1.4,
-                        duration: const Duration(milliseconds: 400),
-                        child: Container(
-                          constraints: const BoxConstraints(minWidth: 18),
-                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                          decoration: BoxDecoration(
-                            color: OasisColors.badge,
-                            borderRadius: BorderRadius.circular(OasisRadius.pill),
-                            border: Border.all(color: OasisColors.surface, width: 1.5),
-                          ),
-                          child: Text(
-                            '${item.badge}',
-                            textAlign: TextAlign.center,
-                            style: OasisText.micro.copyWith(color: OasisColors.onBadge, fontSize: 10),
-                          ),
+                ),
+                if (item.badge > 0)
+                  Positioned(
+                    right: -9,
+                    top: -6,
+                    child: PopOnChange(
+                      trigger: item.badge,
+                      scale: 1.4,
+                      duration: const Duration(milliseconds: 400),
+                      child: Container(
+                        constraints: const BoxConstraints(minWidth: 18),
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                        decoration: BoxDecoration(
+                          color: OasisColors.badge,
+                          borderRadius: BorderRadius.circular(OasisRadius.pill),
+                          border: Border.all(color: OasisColors.surface, width: 1.5),
+                        ),
+                        child: Text(
+                          '${item.badge}',
+                          textAlign: TextAlign.center,
+                          style: OasisText.micro.copyWith(color: OasisColors.onBadge, fontSize: 10),
                         ),
                       ),
                     ),
-                ],
-              ),
-              ClipRect(
-                child: AnimatedSize(
-                  duration: const Duration(milliseconds: 350),
-                  curve: OasisMotion.ease,
-                  child: selected
-                      ? Padding(
-                          padding: const EdgeInsets.only(top: 3),
-                          child: Column(
-                            children: [
-                              Text(
-                                item.label,
-                                maxLines: 1,
-                                softWrap: false,
-                                overflow: TextOverflow.fade,
-                                style: OasisText.micro.copyWith(color: OasisColors.goldLight, fontSize: 11),
-                              ),
-                              const SizedBox(height: 3),
-                              Container(
-                                width: 5,
-                                height: 5,
-                                decoration: BoxDecoration(shape: BoxShape.circle, color: OasisColors.goldLight),
-                              ),
-                            ],
-                          ),
-                        )
-                      : const SizedBox(width: double.infinity),
-                ),
-              ),
-            ],
+                  ),
+              ],
+            ),
           ),
         ),
       ),

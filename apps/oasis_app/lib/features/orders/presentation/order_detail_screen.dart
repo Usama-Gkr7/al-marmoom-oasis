@@ -149,7 +149,7 @@ class _StatusCardState extends ConsumerState<_StatusCard> {
       ),
     };
     return GlassCard(
-      borderColor: order.status == OrderStatus.ready ? OasisColors.goldMid : null,
+      borderColor: order.status == OrderStatus.ready ? OasisColors.accent : null,
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
       child: Column(
         children: [
@@ -361,6 +361,8 @@ class _RideTicket extends StatelessWidget {
                             const SizedBox(height: 10),
                             HorizonLine(
                               value: done ? 1 : (1 - order.queuePosition * 0.2).clamp(0.1, 1),
+                              // The ticket is always light, so its line stays graphite in both themes.
+                              colors: const [Color(0x8C1C1C1E), Color(0xFF1C1C1E)],
                               track: const Color(0x1A000000),
                             ),
                           ],

@@ -80,9 +80,9 @@ class ExploreScreen extends ConsumerWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const OasisIcon(OasisIcons.star, size: 18, color: OasisColors.gold),
+                    OasisIcon(OasisIcons.star, size: 18, color: OasisColors.accent),
                     const SizedBox(width: 6),
-                    ShineText('$points points', style: OasisText.number.copyWith(fontSize: 14)),
+                    Text('$points points', style: OasisText.number.copyWith(fontSize: 14)),
                   ],
                 ),
               ),
@@ -262,14 +262,14 @@ class _HeritageHeader extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(width: 40, height: 1, color: OasisColors.gold.withValues(alpha: 0.5)),
+              Container(width: 40, height: 1, color: OasisColors.accent.withValues(alpha: 0.5)),
               const SizedBox(width: 8),
               Transform.rotate(
                 angle: 0.785,
                 child: Container(width: 8, height: 8, decoration: BoxDecoration(gradient: OasisGradients.gold)),
               ),
               const SizedBox(width: 8),
-              Container(width: 40, height: 1, color: OasisColors.gold.withValues(alpha: 0.5)),
+              Container(width: 40, height: 1, color: OasisColors.accent.withValues(alpha: 0.5)),
             ],
           ),
           const SizedBox(height: 8),

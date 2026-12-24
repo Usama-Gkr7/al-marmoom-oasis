@@ -87,7 +87,7 @@ class _OrderPlacedScreenState extends ConsumerState<OrderPlacedScreen> with Sing
                               shape: BoxShape.circle,
                               color: OasisColors.surface,
                               boxShadow: OasisShadows.hero,
-                              border: Border.all(color: OasisColors.goldMid, width: 3),
+                              border: Border.all(color: OasisColors.accent, width: 3),
                             ),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -213,7 +213,7 @@ class _BurstPainter extends CustomPainter {
     for (var i = 0; i < 12; i++) {
       final a = i * math.pi / 6;
       final r = 70 + 50 * fly;
-      p.color = OasisColors.goldMid.withValues(alpha: 1 - t * 0.7);
+      p.color = OasisColors.accent.withValues(alpha: 1 - t * 0.7);
       canvas.drawCircle(c + Offset(math.cos(a) * r, math.sin(a) * r), 6 * (1 - t * 0.5), p);
     }
     canvas.drawCircle(
@@ -222,7 +222,7 @@ class _BurstPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
-        ..color = OasisColors.goldMid.withValues(alpha: (1 - t) * 0.6),
+        ..color = OasisColors.accent.withValues(alpha: (1 - t) * 0.6),
     );
   }
 

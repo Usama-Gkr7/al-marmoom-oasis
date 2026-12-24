@@ -100,7 +100,7 @@ class _TopUpScreenState extends ConsumerState<TopUpScreen> {
                 }),
                 semanticLabel: '${Money.format(p.amountFils)}, ${p.title}',
                 radius: OasisRadius.row,
-                borderColor: _amountFils == p.amountFils ? OasisColors.gold : null,
+                borderColor: _amountFils == p.amountFils ? OasisColors.accent : null,
                 padding: const EdgeInsets.all(14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,7 +138,7 @@ class _TopUpScreenState extends ConsumerState<TopUpScreen> {
                 onTap: () => setState(() => _method = m),
                 semanticLabel: m.label,
                 radius: OasisRadius.row,
-                borderColor: _method == m ? OasisColors.gold : null,
+                borderColor: _method == m ? OasisColors.accent : null,
                 padding: const EdgeInsets.all(12),
                 child: Row(
                   children: [
@@ -169,14 +169,14 @@ class _TopUpScreenState extends ConsumerState<TopUpScreen> {
                       height: 22,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(color: _method == m ? OasisColors.gold : OasisColors.line, width: 2),
+                        border: Border.all(color: _method == m ? OasisColors.accent : OasisColors.line, width: 2),
                       ),
                       child: _method == m
                           ? Center(
                               child: Container(
                                 width: 10,
                                 height: 10,
-                                decoration: const BoxDecoration(color: OasisColors.gold, shape: BoxShape.circle),
+                                decoration: BoxDecoration(color: OasisColors.accent, shape: BoxShape.circle),
                               ),
                             )
                           : null,

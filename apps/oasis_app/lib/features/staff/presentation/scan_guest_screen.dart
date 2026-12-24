@@ -60,7 +60,7 @@ class _ScanGuestScreenState extends ConsumerState<ScanGuestScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const BrandIcon(Icons.verified_rounded, color: OasisColors.goldLight, size: 40),
+                      const BrandIcon(Icons.verified_rounded, color: OasisColors.onInk, size: 40),
                       const SizedBox(height: OasisSpace.sm),
                       Text('Guest found', style: OasisText.title.copyWith(color: OasisColors.onInk)),
                     ],

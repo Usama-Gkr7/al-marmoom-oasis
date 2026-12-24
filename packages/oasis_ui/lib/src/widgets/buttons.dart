@@ -34,7 +34,7 @@ class OasisButton extends StatelessWidget {
       // Dark text on the night theme's ivory button.
       OasisButtonStyle.primary => OasisColors.isDark ? OasisColors.black : OasisColors.onInk,
       OasisButtonStyle.ghost => OasisColors.ink,
-      OasisButtonStyle.gold => OasisColors.isDark ? const Color(0xFFD9C08A) : OasisColors.goldLight,
+      OasisButtonStyle.gold => OasisColors.onInk,
     };
     final enabled = onPressed != null && !loading;
     final content = Row(
@@ -104,7 +104,7 @@ class OasisLink extends StatelessWidget {
             label,
             style: OasisText.label.copyWith(
               decoration: TextDecoration.underline,
-              decorationColor: OasisColors.gold,
+              decorationColor: OasisColors.accent,
               decorationThickness: 2,
             ),
           ),
@@ -205,21 +205,17 @@ class AddButton extends StatelessWidget {
         height: 44,
         child: Center(
           child: GlassBox(
-            // Gold-rimmed with a gold plus at night, so it stands out on the dark cards.
+            // A soft light rim at night, so it stands out on the dark cards.
             style: OasisColors.isDark
                 ? const GlassStyle(
                     fill: CssLinear(135, [Color(0xFF151515), Color(0xFF0A0A0A)]),
-                    border: Color(0x99C9A96A),
+                    border: Color(0x40FFFFFF),
                   )
                 : const GlassStyle(fill: CssLinear(135, [Color(0xFF3A3A3A), Color(0xFF111111)])),
             radius: 11,
             width: 32,
             height: 32,
-            child: BrandIcon(
-              Icons.add_rounded,
-              color: OasisColors.isDark ? const Color(0xFFD9C08A) : OasisColors.onInk,
-              size: 20,
-            ),
+            child: BrandIcon(Icons.add_rounded, color: OasisColors.onInk, size: 20),
           ),
         ),
       ),

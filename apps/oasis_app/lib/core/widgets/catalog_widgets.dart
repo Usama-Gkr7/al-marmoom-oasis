@@ -202,7 +202,7 @@ class FeatureCard extends StatelessWidget {
                   color: const Color(0xA6050C0A),
                   borderRadius: BorderRadius.circular(OasisRadius.pill),
                 ),
-                child: Text(tag, style: OasisText.micro.copyWith(color: OasisColors.goldLight)),
+                child: Text(tag, style: OasisText.micro.copyWith(color: OasisColors.onInk)),
               ),
             ),
             Positioned(

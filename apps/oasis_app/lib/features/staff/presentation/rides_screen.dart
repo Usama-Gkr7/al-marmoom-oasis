@@ -141,13 +141,13 @@ class _TicketRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: riding ? OasisColors.black : OasisColors.surface,
         borderRadius: BorderRadius.circular(OasisRadius.card),
-        border: Border.all(color: riding ? OasisColors.gold : OasisColors.line),
+        border: Border.all(color: riding ? OasisColors.accent : OasisColors.line),
       ),
       child: Row(
         children: [
           CircleAvatar(
             radius: 16,
-            backgroundColor: riding ? OasisColors.gold : OasisColors.goldTint,
+            backgroundColor: riding ? OasisColors.accent : OasisColors.goldTint,
             child: Text('$place', style: OasisText.title.copyWith(fontSize: 14, color: OasisColors.black)),
           ),
           const SizedBox(width: OasisSpace.md),
@@ -155,7 +155,7 @@ class _TicketRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (riding) Text('Called', style: OasisText.caption.copyWith(color: OasisColors.goldLight)),
+                if (riding) Text('Called', style: OasisText.caption.copyWith(color: OasisColors.onInk)),
                 Text(
                   '#${order.number} · ${order.guestName ?? 'Guest'}',
                   style: OasisText.title.copyWith(fontSize: 15, color: fg),

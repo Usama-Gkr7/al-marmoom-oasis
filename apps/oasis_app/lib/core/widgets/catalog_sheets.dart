@@ -296,7 +296,7 @@ class _ItemSheetState extends ConsumerState<_ItemSheet> {
               children: [
                 Text(
                   Money.format(item.priceFils),
-                  style: OasisText.number.copyWith(fontSize: 20, color: OasisColors.gold),
+                  style: OasisText.number.copyWith(fontSize: 20, color: OasisColors.accent),
                 ),
                 if (item.unitLabel != null) Text(item.unitLabel!, style: OasisText.caption.copyWith(fontSize: 12)),
               ],
@@ -428,9 +428,9 @@ class _ExtraRow extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: selected ? OasisColors.black : null,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: selected ? OasisColors.goldMid : OasisColors.muted, width: 1.5),
+                    border: Border.all(color: selected ? OasisColors.accent : OasisColors.muted, width: 1.5),
                   ),
-                  child: selected ? const BrandIcon(Icons.check_rounded, size: 16, color: OasisColors.goldLight) : null,
+                  child: selected ? const BrandIcon(Icons.check_rounded, size: 16, color: OasisColors.onInk) : null,
                 ),
               ],
             ),
@@ -565,7 +565,7 @@ class _OptionTile extends StatelessWidget {
                 ),
                 Text(
                   Money.format(option.priceFils),
-                  style: OasisText.caption.copyWith(color: selected ? OasisColors.goldLight : OasisColors.muted),
+                  style: OasisText.caption.copyWith(color: selected ? OasisColors.onInk : OasisColors.muted),
                 ),
               ],
             ),

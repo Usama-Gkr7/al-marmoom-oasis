@@ -140,10 +140,11 @@ class _CartBar extends StatelessWidget {
                   height: 24,
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: OasisColors.goldMid, borderRadius: BorderRadius.circular(12)),
+                  // White on the black cart bar in both themes.
+                  decoration: BoxDecoration(color: OasisColors.onInk, borderRadius: BorderRadius.circular(12)),
                   child: Text(
                     '${cart.itemCount}',
-                    style: OasisText.micro.copyWith(color: OasisColors.onGold, fontSize: 12),
+                    style: OasisText.micro.copyWith(color: OasisColors.black, fontSize: 12),
                   ),
                 ),
               ),
@@ -164,7 +165,7 @@ class _CartBar extends StatelessWidget {
                   height: 46,
                   padding: const EdgeInsets.symmetric(horizontal: 18),
                   alignment: Alignment.center,
-                  child: Text('Review order', style: OasisText.bodyStrong.copyWith(color: OasisColors.goldLight)),
+                  child: Text('Review order', style: OasisText.bodyStrong.copyWith(color: OasisColors.onInk)),
                 ),
               ),
             ],

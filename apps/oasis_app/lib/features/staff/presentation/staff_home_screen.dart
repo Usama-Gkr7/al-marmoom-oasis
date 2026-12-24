@@ -62,7 +62,7 @@ class _ShiftHome extends ConsumerWidget {
           padding: const EdgeInsets.all(OasisSpace.md),
           child: Row(
             children: [
-              const BrandIcon(Icons.history_rounded, color: OasisColors.gold),
+              BrandIcon(Icons.history_rounded, color: OasisColors.accent),
               const SizedBox(width: OasisSpace.md),
               Expanded(
                 child: Column(
@@ -133,7 +133,7 @@ class _ShiftCard extends StatelessWidget {
     decoration: BoxDecoration(
       gradient: OasisGradients.black,
       borderRadius: BorderRadius.circular(OasisRadius.hero),
-      border: Border.all(color: OasisColors.gold),
+      border: Border.all(color: OasisColors.accent),
       boxShadow: OasisShadows.hero,
     ),
     child: Column(
@@ -161,7 +161,7 @@ class _ShiftCard extends StatelessWidget {
         Text(
           '${shift.cashTopUpCount} cash ${shift.cashTopUpCount == 1 ? 'top-up' : 'top-ups'}'
           ' · ${shift.cashOrderCount} cash ${shift.cashOrderCount == 1 ? 'order' : 'orders'}',
-          style: OasisText.caption.copyWith(color: OasisColors.goldLight),
+          style: OasisText.caption.copyWith(color: OasisColors.onInk),
         ),
       ],
     ),
@@ -227,12 +227,12 @@ class _StartShiftState extends ConsumerState<_StartShift> {
                 child: GlassCard(
                   onTap: () => setState(() => _station = s),
                   semanticLabel: s.label,
-                  borderColor: s == _station ? OasisColors.gold : null,
+                  borderColor: s == _station ? OasisColors.accent : null,
                   padding: const EdgeInsets.all(OasisSpace.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      BrandIcon(stationIcon(s), color: OasisColors.gold),
+                      BrandIcon(stationIcon(s), color: OasisColors.accent),
                       const SizedBox(height: OasisSpace.md),
                       Text(s.label, style: OasisText.title.copyWith(fontSize: 15)),
                     ],

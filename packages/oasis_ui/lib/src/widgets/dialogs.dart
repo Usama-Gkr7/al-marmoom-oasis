@@ -92,9 +92,9 @@ class _ConfirmDialog extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: destructive ? OasisColors.dangerTint : OasisColors.black,
                         shape: BoxShape.circle,
-                        border: destructive ? null : Border.all(color: OasisColors.gold),
+                        border: destructive ? null : Border.all(color: OasisColors.accent),
                       ),
-                      child: BrandIcon(icon, color: destructive ? OasisColors.danger : OasisColors.goldLight),
+                      child: BrandIcon(icon, color: destructive ? OasisColors.danger : OasisColors.onInk),
                     ),
                     const SizedBox(height: OasisSpace.lg),
                     Text(title, style: OasisText.heading.copyWith(fontSize: 22), textAlign: TextAlign.center),

@@ -190,9 +190,9 @@ class _DigitBox extends StatelessWidget {
         style: active
             ? GlassStyle(
                 fill: CssLinear(145, [OasisColors.glassFill, OasisColors.glassFill2]),
-                border: OasisColors.gold,
+                border: OasisColors.accent,
                 borderWidth: 2,
-                shadows: [CssShadow(Color(0x40B8862F), dy: 8, blur: 20, spread: -8)],
+                shadows: [CssShadow(Color(0x33000000), dy: 8, blur: 20, spread: -8)],
               )
             : GlassStyle.card,
         radius: OasisRadius.input,

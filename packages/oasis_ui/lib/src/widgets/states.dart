@@ -53,7 +53,7 @@ class EmptyState extends StatelessWidget {
               width: 76,
               height: 76,
               decoration: BoxDecoration(gradient: OasisGradients.goldTint, borderRadius: BorderRadius.circular(24)),
-              child: BrandIcon(icon, size: 34, color: OasisColors.gold),
+              child: BrandIcon(icon, size: 34, color: OasisColors.accent),
             ),
           const SizedBox(height: 16),
           Text(title, style: OasisText.h2, textAlign: TextAlign.center),

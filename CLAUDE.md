@@ -28,10 +28,10 @@ Wallet and loyalty app for Al Marmoom Oasis (Al Qudra, Dubai): guest app and sta
 ## Brand: always apply (theme, fonts, logo)
 
 Full guide with every value: `docs/brand-guide.md`. Assets: `assets/brand/` (logo SVGs, app icon, bundled fonts). Every screen in every app follows it:
-- Colours: black `#111111` and royal gold (`#B8862F`; gradient `#F6DC98` -> `#D9A94E` -> `#B9852E`) on warm neutrals (`#F5F4F1` background, white glass cards). Gold is trim, not a wash. No green. Light and dark ("Midnight Majlis": charcoal stone `#121212`, ivory text, brushed matte gold used sparingly) themes are both built.
+- Colours: black `#111111` on warm neutrals (`#F5F4F1` background, white glass cards), one matte accent (graphite by day, ivory at night). Royal gold (`#B8862F`; gradient `#F6DC98` -> `#D9A94E` -> `#B9852E`) is used **only** on the membership card, card details and the logo (CEO direction: mature, Apple-like, not gold everywhere). No green. Light and dark ("Midnight Majlis": charcoal stone `#121212`, ivory text) themes are both built.
 - Fonts: Plus Jakarta Sans for the interface (bundled, weights 400 to 800); Cormorant Garamond for screen and section titles; Reem Kufi for the Arabic name واحة المرموم.
 - Logo: leaf-and-palm mark plus واحة المرموم and AL MARMOOM OASIS; light and dark versions only, never altered.
-- Look and feel: liquid glass cards, black primary buttons, sliding nav pill, spring animations, real Al Marmoom photos; the prototype `prototype/index.html` is the visual reference for every screen.
+- Look and feel: liquid glass cards, black primary buttons, an icon-only frosted-glass nav on phones, spring animations, real Al Marmoom photos; the prototype `prototype/index.html` is the visual reference for every screen.
 - Gold text on white fails contrast: gold is for icons, badges, fills and large display text; readable text is black or grey.
 - All colours, fonts, sizes, radii and motion come from `packages/oasis_ui` tokens built from the brand guide, never raw values in widgets.
 

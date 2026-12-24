@@ -68,7 +68,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               stops: [0, 0.55, 1],
             ),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: OasisColors.goldLight.withValues(alpha: 0.35)),
+            border: Border.all(color: OasisColors.onInk.withValues(alpha: 0.35)),
             boxShadow: OasisShadows.hero,
           ),
           child: Column(
@@ -85,7 +85,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               Container(
                 width: 42,
                 height: 30,
-                decoration: BoxDecoration(gradient: OasisGradients.gold, borderRadius: BorderRadius.circular(6)),
+                decoration: BoxDecoration(gradient: OasisGradients.brandGold, borderRadius: BorderRadius.circular(6)),
               ),
               const Spacer(),
               Text(

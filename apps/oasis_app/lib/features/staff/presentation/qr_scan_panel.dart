@@ -59,7 +59,7 @@ class _QrScanPanelState extends State<QrScanPanel> {
         decoration: BoxDecoration(
           color: OasisColors.black,
           borderRadius: BorderRadius.circular(OasisRadius.hero),
-          border: Border.all(color: OasisColors.gold, width: 2),
+          border: Border.all(color: OasisColors.accent, width: 2),
         ),
         child: widget.active
             ? Stack(

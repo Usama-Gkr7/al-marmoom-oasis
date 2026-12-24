@@ -109,7 +109,7 @@ class _NotificationRow extends StatelessWidget {
                   width: 9,
                   height: 9,
                   margin: const EdgeInsets.only(top: 6, left: 8),
-                  decoration: const BoxDecoration(color: OasisColors.gold, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: OasisColors.accent, shape: BoxShape.circle),
                 ),
               ),
           ],

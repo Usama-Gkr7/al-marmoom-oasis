@@ -63,7 +63,7 @@ class StatTile extends StatelessWidget {
       children: [
         Text(label, style: OasisText.caption),
         const SizedBox(height: 4),
-        Text(value, style: OasisText.number.copyWith(fontSize: 24, color: highlight ? OasisColors.gold : null)),
+        Text(value, style: OasisText.number.copyWith(fontSize: 24, color: highlight ? OasisColors.accent : null)),
       ],
     ),
   );
@@ -79,7 +79,7 @@ class ActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = dark ? OasisColors.goldLight : OasisColors.ink;
+    final fg = dark ? OasisColors.onInk : OasisColors.ink;
     return Pressable(
       onTap: onTap,
       semanticLabel: label,
@@ -89,12 +89,12 @@ class ActionTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: dark ? OasisColors.black : OasisColors.surface,
           borderRadius: BorderRadius.circular(OasisRadius.card),
-          border: Border.all(color: dark ? OasisColors.gold : OasisColors.line),
+          border: Border.all(color: dark ? OasisColors.accent : OasisColors.line),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            BrandIcon(icon, color: dark ? OasisColors.goldLight : OasisColors.gold, size: 22),
+            BrandIcon(icon, color: dark ? OasisColors.onInk : OasisColors.accent, size: 22),
             const SizedBox(height: OasisSpace.md),
             Text(label, style: OasisText.title.copyWith(fontSize: 15, color: fg)),
           ],
@@ -114,14 +114,14 @@ class GuestCard extends StatelessWidget {
   Widget build(BuildContext context) => GlassCard(
     onTap: onTap,
     semanticLabel: onTap == null ? null : 'Choose ${guest.fullName}',
-    borderColor: onTap == null ? OasisColors.gold : null,
+    borderColor: onTap == null ? OasisColors.accent : null,
     padding: const EdgeInsets.all(OasisSpace.md),
     child: Row(
       children: [
         CircleAvatar(
           radius: 22,
           backgroundColor: OasisColors.black,
-          child: Text(guest.initial, style: OasisText.title.copyWith(color: OasisColors.goldLight)),
+          child: Text(guest.initial, style: OasisText.title.copyWith(color: OasisColors.onInk)),
         ),
         const SizedBox(width: OasisSpace.md),
         Expanded(

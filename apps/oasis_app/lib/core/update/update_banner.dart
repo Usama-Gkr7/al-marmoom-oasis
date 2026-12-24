@@ -59,7 +59,7 @@ class _UpdateBannerState extends State<UpdateBanner> {
                   decoration: BoxDecoration(
                     gradient: OasisGradients.black,
                     borderRadius: BorderRadius.circular(OasisRadius.card),
-                    border: Border.all(color: OasisColors.gold),
+                    border: Border.all(color: OasisColors.accent),
                     boxShadow: OasisShadows.hero,
                   ),
                   child: Row(

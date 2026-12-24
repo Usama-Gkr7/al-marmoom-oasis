@@ -218,7 +218,7 @@ class InviteScreen extends ConsumerWidget {
                     height: 32,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(color: OasisColors.black, borderRadius: BorderRadius.circular(10)),
-                    child: Text(n, style: OasisText.label.copyWith(color: OasisColors.goldLight)),
+                    child: Text(n, style: OasisText.label.copyWith(color: OasisColors.onInk)),
                   ),
                   const SizedBox(width: 12),
                   Expanded(

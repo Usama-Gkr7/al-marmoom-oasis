@@ -175,7 +175,7 @@ class _TrendChartState extends State<TrendChart> with SingleTickerProviderStateM
               Text((widget.tooltipTitles ?? widget.labels)[i], style: OasisText.caption.copyWith(fontSize: 12)),
               const SizedBox(height: 4),
               if (i < widget.values.length)
-                _key(OasisColors.gold, widget.format(widget.values[i]), widget.seriesName, dashed: false),
+                _key(OasisColors.accent, widget.format(widget.values[i]), widget.seriesName, dashed: false),
               if (prev != null && i < prev.length)
                 _key(OasisColors.muted, widget.format(prev[i]), widget.previousName, dashed: true),
             ],
@@ -306,14 +306,14 @@ class _TrendPainter extends CustomPainter {
       fill,
       Paint()
         ..shader = ui.Gradient.linear(Offset(0, top), Offset(0, top + plotH), [
-          OasisColors.goldMid.withValues(alpha: 0.30 * t),
-          OasisColors.goldMid.withValues(alpha: 0),
+          OasisColors.accent.withValues(alpha: 0.30 * t),
+          OasisColors.accent.withValues(alpha: 0),
         ]),
     );
     canvas.drawPath(
       path,
       Paint()
-        ..color = OasisColors.gold
+        ..color = OasisColors.accent
         ..strokeWidth = 2.4
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
@@ -331,7 +331,7 @@ class _TrendPainter extends CustomPainter {
       );
       // The dot wears a ring of the surface, so it reads over the line and the fill.
       canvas.drawCircle(Offset(x(h), y(values[h])), 6, Paint()..color = surface);
-      canvas.drawCircle(Offset(x(h), y(values[h])), 4.5, Paint()..color = OasisColors.gold);
+      canvas.drawCircle(Offset(x(h), y(values[h])), 4.5, Paint()..color = OasisColors.accent);
     }
   }
 
@@ -594,10 +594,10 @@ class _ColumnBarsState extends State<ColumnBars> with SingleTickerProviderStateM
                                     ),
                                     decoration: BoxDecoration(
                                       color: i == shown
-                                          ? OasisColors.gold
+                                          ? OasisColors.accent
                                           : (x == 0
                                                 ? OasisColors.surfaceAlt
-                                                : OasisColors.goldMid.withValues(alpha: 0.45)),
+                                                : OasisColors.accent.withValues(alpha: 0.45)),
                                       borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
                                     ),
                                   ),

@@ -39,7 +39,7 @@ class HomeScreen extends ConsumerWidget {
           Pressable(
             onTap: () => context.go('/profile'),
             semanticLabel: 'Profile',
-            child: GoldRingAvatar(initial: profile?.initial ?? 'G', size: 50),
+            child: MonogramAvatar(initial: profile?.initial ?? 'G', size: 50),
           ),
           const SizedBox(width: 12),
           Expanded(

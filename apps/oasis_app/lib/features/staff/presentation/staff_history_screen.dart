@@ -128,7 +128,7 @@ class _ShiftCard extends StatelessWidget {
       child: GlassCard(
         onTap: onTap,
         semanticLabel: '${shift.station.label} shift',
-        borderColor: selected ? OasisColors.gold : null,
+        borderColor: selected ? OasisColors.accent : null,
         padding: const EdgeInsets.all(OasisSpace.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -177,7 +177,7 @@ class _Totals extends StatelessWidget {
     decoration: BoxDecoration(
       gradient: OasisGradients.black,
       borderRadius: BorderRadius.circular(OasisRadius.card),
-      border: Border.all(color: OasisColors.gold),
+      border: Border.all(color: OasisColors.accent),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,7 +191,7 @@ class _Totals extends StatelessWidget {
         Text(
           'Top-ups ${Money.format(history.topUpsFils)} · Cash orders ${Money.format(history.cashOrdersFils)}'
           ' · Wallet orders ${Money.format(history.walletOrdersFils)}',
-          style: OasisText.caption.copyWith(color: OasisColors.goldLight),
+          style: OasisText.caption.copyWith(color: OasisColors.onInk),
         ),
       ],
     ),

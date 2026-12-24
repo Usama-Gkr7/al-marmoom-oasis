@@ -275,8 +275,8 @@ class _PointsArt extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const BrandIcon(Icons.star_rounded, color: OasisColors.onInk, size: 44),
-            Text('+79 points', style: OasisText.h2.copyWith(color: OasisColors.onGold)),
+            BrandIcon(Icons.star_rounded, color: OasisColors.onAccent, size: 44),
+            Text('+79 points', style: OasisText.h2.copyWith(color: OasisColors.onAccent)),
           ],
         ),
       ),
@@ -289,7 +289,7 @@ class _DashedRing extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = OasisColors.gold.withValues(alpha: 0.4)
+      ..color = OasisColors.accent.withValues(alpha: 0.4)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5
       ..strokeCap = StrokeCap.round;

@@ -108,7 +108,7 @@ class _ReviewOrderScreenState extends ConsumerState<ReviewOrderScreen> {
         PointsStrip(
           title: Text('+${cart.points} loyalty points'),
           subtitle: 'added the moment this order is placed',
-          trailing: ShineText('${wallet.points + cart.points} points', style: OasisText.number.copyWith(fontSize: 12)),
+          trailing: Text('${wallet.points + cart.points} points', style: OasisText.number.copyWith(fontSize: 12)),
         ),
         if (short) ...[
           const SizedBox(height: 12),

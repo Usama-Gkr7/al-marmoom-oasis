@@ -118,7 +118,7 @@ class _SlideToConfirmState extends State<SlideToConfirm> with SingleTickerProvid
               decoration: BoxDecoration(
                 gradient: OasisGradients.black,
                 borderRadius: BorderRadius.circular(_height / 2),
-                border: Border.all(color: OasisColors.goldMid.withValues(alpha: 0.35)),
+                border: Border.all(color: const Color(0x33FFFFFF)),
                 boxShadow: OasisShadows.primaryButton,
               ),
               child: Stack(
@@ -130,7 +130,7 @@ class _SlideToConfirmState extends State<SlideToConfirm> with SingleTickerProvid
                     width: _knob + pos,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: OasisColors.goldMid.withValues(alpha: 0.22),
+                        color: const Color(0x1FFFFFFF),
                         borderRadius: BorderRadius.circular(_knob / 2),
                       ),
                     ),
@@ -141,12 +141,11 @@ class _SlideToConfirmState extends State<SlideToConfirm> with SingleTickerProvid
                     child: Center(
                       child: Opacity(
                         opacity: widget.busy ? 1 : (1 - f * 1.4).clamp(0.0, 1.0),
-                        child: ShineText(
+                        child: Text(
                           widget.busy ? widget.busyLabel : widget.label,
-                          colors: ShineText.champagne,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: OasisText.label.copyWith(fontSize: 15),
+                          style: OasisText.label.copyWith(fontSize: 15, color: OasisColors.onInk),
                         ),
                       ),
                     ),
@@ -164,14 +163,22 @@ class _SlideToConfirmState extends State<SlideToConfirm> with SingleTickerProvid
                           : (d) => setState(() => _pos = (_pos + d.delta.dx).clamp(0, _max)),
                       onHorizontalDragEnd: widget.busy ? null : (_) => _end(),
                       child: DecoratedBox(
-                        decoration: BoxDecoration(shape: BoxShape.circle, gradient: OasisGradients.gold),
+                        // A white knob on the black track, in both themes.
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Colors.white, Color(0xFFE5E5EA)],
+                          ),
+                        ),
                         child: Center(
                           child: widget.busy
-                              ? const SizedBox.square(
+                              ? SizedBox.square(
                                   dimension: 22,
-                                  child: CircularProgressIndicator(strokeWidth: 2.5, color: OasisColors.onGold),
+                                  child: CircularProgressIndicator(strokeWidth: 2.5, color: OasisColors.black),
                                 )
-                              : const BrandIcon(Icons.arrow_forward_rounded, color: OasisColors.onGold, size: 24),
+                              : const BrandIcon(Icons.arrow_forward_rounded, color: OasisColors.black, size: 24),
                         ),
                       ),
                     ),

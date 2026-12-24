@@ -4,7 +4,7 @@ import '../theme/tokens.dart';
 import '../theme/typography.dart';
 import 'motion.dart';
 
-/// `+79 pts` pill in soft gold.
+/// `+79 pts` pill on a soft neutral tint.
 class PointsBadge extends StatelessWidget {
   const PointsBadge({super.key, required this.points, this.prefix = '+'});
 
@@ -18,7 +18,7 @@ class PointsBadge extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: OasisGradients.goldTint,
         borderRadius: BorderRadius.circular(OasisRadius.pill),
-        border: Border.all(color: OasisColors.gold.withValues(alpha: 0.25)),
+        border: Border.all(color: OasisColors.line),
       ),
       child: Text(
         '$prefix$points points',

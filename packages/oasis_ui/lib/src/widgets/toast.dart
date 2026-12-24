@@ -131,7 +131,7 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
                           gradient: OasisGradients.black,
                           borderRadius: BorderRadius.circular(13),
                         ),
-                        child: BrandIcon(widget.icon, color: OasisColors.goldLight, size: 20),
+                        child: BrandIcon(widget.icon, color: OasisColors.onInk, size: 20),
                       ),
                       const SizedBox(width: 12),
                       Expanded(

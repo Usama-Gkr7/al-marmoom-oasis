@@ -228,7 +228,7 @@ class _SignOffBanner extends StatelessWidget {
     semanticLabel: 'Shifts waiting for sign-off',
     child: Row(
       children: [
-        const Icon(Icons.fact_check_outlined, color: OasisColors.gold),
+        Icon(Icons.fact_check_outlined, color: OasisColors.accent),
         const SizedBox(width: OasisSpace.md),
         Expanded(
           child: Text(
@@ -415,7 +415,7 @@ class _Legend extends StatelessWidget {
     );
     return Wrap(
       spacing: OasisSpace.lg,
-      children: [key(OasisColors.gold, 'This period'), key(OasisColors.muted, _capital(before), dashed: true)],
+      children: [key(OasisColors.accent, 'This period'), key(OasisColors.muted, _capital(before), dashed: true)],
     );
   }
 }

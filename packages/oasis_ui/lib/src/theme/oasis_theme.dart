@@ -12,12 +12,12 @@ abstract final class OasisTheme {
     // The role colours read below follow this brightness.
     OasisColors.useBrightness(brightness);
     final scheme = ColorScheme.fromSeed(
-      seedColor: OasisColors.gold,
+      seedColor: OasisColors.black,
       brightness: brightness,
       primary: OasisColors.black,
       onPrimary: OasisColors.onInk,
-      secondary: OasisColors.gold,
-      onSecondary: OasisColors.onGold,
+      secondary: OasisColors.accent,
+      onSecondary: OasisColors.onAccent,
       surface: OasisColors.background,
       onSurface: OasisColors.ink,
       error: OasisColors.danger,
@@ -44,11 +44,13 @@ abstract final class OasisTheme {
       highlightColor: Colors.transparent,
       dividerColor: OasisColors.line,
       iconTheme: IconThemeData(color: OasisColors.ink, size: 22),
-      // Gold track with a white knob when on; warm grey when off.
+      // Accent track (graphite by day, ivory at night) when on; warm grey when off.
       switchTheme: SwitchThemeData(
-        thumbColor: const WidgetStatePropertyAll(Colors.white),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? OasisColors.onAccent : Colors.white,
+        ),
         trackColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? OasisColors.goldMid : OasisColors.switchOff,
+          (s) => s.contains(WidgetState.selected) ? OasisColors.accent : OasisColors.switchOff,
         ),
         trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),

@@ -45,7 +45,7 @@ class WalletReadyScreen extends ConsumerWidget {
                           gradient: OasisGradients.gold,
                           boxShadow: OasisShadows.hero,
                         ),
-                        child: const BrandIcon(Icons.check_rounded, size: 52, color: OasisColors.onGold),
+                        child: BrandIcon(Icons.check_rounded, size: 52, color: OasisColors.onAccent),
                       ),
                     ),
                   ),

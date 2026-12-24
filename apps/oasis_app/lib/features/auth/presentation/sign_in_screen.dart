@@ -71,7 +71,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         OasisButton(label: 'Send code', loading: _busy, onPressed: _send),
         const SizedBox(height: 22),
         GlassCard(
-          borderColor: OasisColors.gold.withValues(alpha: 0.4),
+          borderColor: OasisColors.accent.withValues(alpha: 0.4),
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [

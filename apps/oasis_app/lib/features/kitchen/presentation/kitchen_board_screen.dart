@@ -263,7 +263,7 @@ class _Ticket extends StatelessWidget {
       _ => ('Served', OrderStatus.served),
     };
     return GlassCard(
-      borderColor: late ? OasisColors.danger : (order.status == OrderStatus.ready ? OasisColors.gold : null),
+      borderColor: late ? OasisColors.danger : (order.status == OrderStatus.ready ? OasisColors.accent : null),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -57,7 +57,7 @@ Gradients:
 
 ### Dark theme ("Midnight Majlis": charcoal stone, ivory text, brushed matte gold)
 
-Mature and quiet, like a fine-dining menu: charcoal with faint marble veins and soft smoke-white light, ivory text, and gold used only as a brushed, matte rim on what is selected. Gold never shines or glows at night.
+Mature and quiet: charcoal with faint marble veins and soft smoke-white light, ivory text and the ivory accent. Gold only on the membership card (see the gold policy).
 
 | Token | Hex |
 |---|---|
@@ -69,9 +69,8 @@ Mature and quiet, like a fine-dining menu: charcoal with faint marble veins and 
 | `inkSoft` | `#D6D1C8` |
 | `muted` | `#A09C95` |
 | `line` | `rgba(235,225,205,0.12)` |
-| Matte gold (night) | `#D9C08A` -> `#C9A96A` -> `#B39459`; rims `rgba(201,169,106,0.55)` |
 | Primary buttons | Soft ivory `#F1EADC` -> `#DCD2BF` with dark text, no moving shine |
-| Active chips, nav pill, tab pill, add buttons | Near-black `#0B0B0B` with a matte gold rim |
+| Active chips, tab pill, add buttons | Near-black `#0B0B0B` with a soft light rim |
 | Membership card trim, avatar ring | Matte gold |
 | `danger` | `#FF9E92` |
 
@@ -82,6 +81,22 @@ QR codes stay dark on white in both themes so cameras can scan them.
 - Gold text on white fails (about 2.4:1). Use gold for icons, badges, borders, button fills and large display text only; body text, prices and labels on light surfaces are `#111111` or `#666666`.
 - Black text on the gold gradient passes. White text on black passes.
 - Every text and background pair must reach 4.5:1 (3:1 for text 24 px and larger). Check with `node .claude/skills/apple-design/scripts/contrast.mjs --fg "#hex" --bg "#hex"`.
+
+## Gold policy (CEO direction, 24 Dec 2026)
+
+The app should feel mature, like a native Apple app, not decorated. Gold appears **only** on the membership card (its trim, chip, bar and tier name), on card details (a card chip, figures printed on a card) and in the logo. Everything else uses one matte monochrome accent:
+
+| Role | Light | Dark |
+|---|---|---|
+| `accent` (selection, progress, current step, switches, small highlights) | graphite `#1C1C1E` | warm ivory `#EDE7DC` |
+| `onAccent` | `#FFFFFF` | `#111111` |
+| Soft tint (points pill, highlighted panels) | `#F0EEEA` | `#242424` |
+| Text on black panels (cart bar, photo tags) | white | white |
+
+- No shimmering or animated gold text, no gold glows, no gold borders on controls, no sparkles.
+- The phone nav is a floating frosted-glass capsule with icons only (labels kept for screen readers) and a clear glass lens under the active icon.
+- The guest avatar is a plain monogram circle.
+- `OasisGradients.gold` keeps its name for now but is the accent fill; real gold is `OasisGradients.brandGold`, for cards only.
 
 ## 4. Typography
 

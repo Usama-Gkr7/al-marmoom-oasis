@@ -135,13 +135,13 @@ class _GlowPainter extends CustomPainter {
   const _GlowPainter();
 
   // (rx%, ry%, cx%, cy%, colour) from the prototype's final `.app::before`.
-  // Soft warm lights from the prototype, all in the gold family: white with a little golden feel.
+  // Day: soft white light with only a breath of warmth, so the glass has something to bend
+  // without tinting the page gold.
   static const _lights = [
-    (0.34, 0.26, 0.88, 0.04, Color(0x8CFFC98A)),
-    (0.40, 0.30, 0.04, 0.28, Color(0x73F2C25F)),
-    (0.36, 0.28, 0.96, 0.62, Color(0x47F6DC98)),
-    (0.50, 0.36, 0.30, 1.04, Color(0x4DFFBE80)),
-    (0.30, 0.24, 0.50, 0.45, Color(0x59FFE2AA)),
+    (0.34, 0.26, 0.88, 0.04, Color(0xB3FFFFFF)),
+    (0.40, 0.30, 0.04, 0.28, Color(0x33F3E9DA)),
+    (0.36, 0.28, 0.96, 0.62, Color(0x80FFFFFF)),
+    (0.50, 0.36, 0.30, 1.04, Color(0x26EFE6D8)),
   ];
 
   // At night the same lights, dimmer and warmer, so the dark glass still has something to bend.
@@ -387,68 +387,6 @@ class _SheenPainter extends CustomPainter {
   bool shouldRepaint(_SheenPainter old) => old.p != p;
 }
 
-/// Gold text that shimmers as the gradient slides along it (`.gold` + `shine`).
-class ShineText extends StatefulWidget {
-  const ShineText(
-    this.text, {
-    super.key,
-    required this.style,
-    this.colors = const [Color(0xFFA8741F), Color(0xFFE8B448), Color(0xFFC58A2A), Color(0xFFA8741F)],
-    this.period = const Duration(milliseconds: 3500),
-    this.maxLines,
-    this.overflow,
-    this.textAlign,
-  });
-
-  /// Pale champagne gold used on dark promo cards.
-  static const champagne = [Color(0xFFFBEEC6), Color(0xFFE2B65C), Color(0xFFFFF3D0), Color(0xFFE2B65C)];
-
-  final String text;
-  final TextStyle style;
-  final List<Color> colors;
-  final Duration period;
-  final int? maxLines;
-  final TextOverflow? overflow;
-  final TextAlign? textAlign;
-
-  @override
-  State<ShineText> createState() => _ShineTextState();
-}
-
-class _ShineTextState extends State<ShineText> with SingleTickerProviderStateMixin, AmbientLoop {
-  @override
-  Duration get loopDuration => widget.period;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Text(
-      widget.text,
-      maxLines: widget.maxLines,
-      overflow: widget.overflow,
-      textAlign: widget.textAlign,
-      style: widget.style.copyWith(color: Colors.white),
-    );
-    return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: loop,
-        child: text,
-        builder: (_, child) => ShaderMask(
-          blendMode: BlendMode.srcIn,
-          shaderCallback: (r) {
-            final period = r.width * 2;
-            final shift = period * loop.value;
-            final cs = [...widget.colors, widget.colors.first];
-            return ui.Gradient.linear(Offset(r.left + shift, 0), Offset(r.left + shift + period, 0), cs, [
-              for (var i = 0; i < cs.length; i++) i / (cs.length - 1),
-            ], TileMode.repeated);
-          },
-          child: child,
-        ),
-      ),
-    );
-  }
-}
-
 /// White card with a slowly travelling rainbow-gold edge (`.glow` + `glowb`).
 class GlowBorder extends StatefulWidget {
   const GlowBorder({super.key, required this.child, this.radius = 20, this.fill});
@@ -518,19 +456,19 @@ class _GlowBorderPainter extends CustomPainter {
 
   static List<Color> get _colors => OasisColors.isDark ? _nightColors : _dayColors;
   static const _dayColors = [
-    Color(0xFF3A3A3A),
-    Color(0xFFF2C25F),
-    Color(0xFFFF8A6B),
-    Color(0xFFA993FF),
-    Color(0xFF3A3A3A),
+    Color(0xFF3A3A3C),
+    Color(0xFFAEAEB2),
+    Color(0xFFE5E5EA),
+    Color(0xFF8E8E93),
+    Color(0xFF3A3A3C),
   ];
-  // Night: golds only, so the moving edge reads as royal trim.
+  // Night: soft light only; the moving edge reads as a bevel, not a colour.
   static const _nightColors = [
-    Color(0x33C9A96A),
-    Color(0xFFD9C08A),
-    Color(0xFF8C7344),
-    Color(0xFFC9A96A),
-    Color(0x33C9A96A),
+    Color(0x26FFFFFF),
+    Color(0xFFF3EEE6),
+    Color(0xFF636366),
+    Color(0xFFC7C7CC),
+    Color(0x26FFFFFF),
   ];
 
   @override

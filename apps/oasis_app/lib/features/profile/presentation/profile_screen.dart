@@ -99,7 +99,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       children: [
         Row(
           children: [
-            GoldRingAvatar(initial: profile?.initial ?? 'G', size: 56),
+            MonogramAvatar(initial: profile?.initial ?? 'G', size: 56),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -328,7 +328,7 @@ class _RewardCard extends StatelessWidget {
                   children: [
                     Text(
                       ready ? 'Ready to redeem' : '${points - have} points to go',
-                      style: OasisText.micro.copyWith(color: OasisColors.goldLight),
+                      style: OasisText.micro.copyWith(color: OasisColors.onInk),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -338,7 +338,12 @@ class _RewardCard extends StatelessWidget {
                       style: OasisText.title.copyWith(fontSize: 14, color: OasisColors.onInk),
                     ),
                     const SizedBox(height: 8),
-                    HorizonLine(value: have / points, track: const Color(0x40FFFFFF), height: 10),
+                    HorizonLine(
+                      value: have / points,
+                      colors: const [Color(0x99FFFFFF), Colors.white],
+                      track: const Color(0x40FFFFFF),
+                      height: 10,
+                    ),
                   ],
                 ),
               ),

@@ -7,23 +7,21 @@ import '../theme/typography.dart';
 import 'glass.dart';
 import 'icons.dart';
 
-/// A thin gold-foil edge for black cards; place it last in a Stack, filling the card.
+/// A thin light edge for black cards, brighter at one corner like light catching a bevel;
+/// place it last in a Stack, filling the card.
 class FoilEdge extends StatelessWidget {
   const FoilEdge({super.key, required this.radius});
   final double radius;
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-    child: RepaintBoundary(child: CustomPaint(painter: _FoilEdgePainter(radius, OasisColors.isDark))),
+    child: RepaintBoundary(child: CustomPaint(painter: _FoilEdgePainter(radius))),
   );
 }
 
 class _FoilEdgePainter extends CustomPainter {
-  const _FoilEdgePainter(this.radius, this.dark);
+  const _FoilEdgePainter(this.radius);
   final double radius;
-
-  /// Night uses a softer, matte gold so the edge never glints.
-  final bool dark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -33,97 +31,56 @@ class _FoilEdgePainter extends CustomPainter {
       rr,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
-        ..shader = SweepGradient(
-          colors: [
-            (dark ? _matteLight : OasisColors.goldLight).withValues(alpha: dark ? 0.55 : 0.9),
-            OasisColors.goldMid.withValues(alpha: 0.05),
-            (dark ? _matteDeep : OasisColors.gold).withValues(alpha: dark ? 0.35 : 0.55),
-            OasisColors.goldMid.withValues(alpha: 0.05),
-            (dark ? _matteLight : OasisColors.goldLight).withValues(alpha: dark ? 0.55 : 0.9),
-          ],
-          stops: const [0, 0.22, 0.5, 0.78, 1],
-          transform: const GradientRotation(-math.pi / 3),
+        ..strokeWidth = 1
+        ..shader = const SweepGradient(
+          colors: [Color(0x59FFFFFF), Color(0x0DFFFFFF), Color(0x26FFFFFF), Color(0x0DFFFFFF), Color(0x59FFFFFF)],
+          stops: [0, 0.22, 0.5, 0.78, 1],
+          transform: GradientRotation(-math.pi / 3),
         ).createShader(rect),
     );
   }
 
   @override
-  bool shouldRepaint(_FoilEdgePainter old) => old.radius != radius || old.dark != dark;
+  bool shouldRepaint(_FoilEdgePainter old) => old.radius != radius;
 }
 
-// Brushed gold for the night theme: little contrast, so it reads as metal, not shine.
-const _matteLight = Color(0xFFD9C08A);
-const _matteMid = Color(0xFFC2A266);
-const _matteDeep = Color(0xFF9E8150);
-
-/// The guest's initial inside a gold-foil ring, on black.
-class GoldRingAvatar extends StatelessWidget {
-  const GoldRingAvatar({super.key, required this.initial, this.size = 48});
+/// The guest's initial in a quiet filled circle, like a system contact monogram.
+class MonogramAvatar extends StatelessWidget {
+  const MonogramAvatar({super.key, required this.initial, this.size = 48});
 
   final String initial;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: size,
-      child: CustomPaint(
-        painter: _RingPainter(OasisColors.isDark),
-        child: Padding(
-          padding: EdgeInsets.all(size * 0.09),
-          child: DecoratedBox(
-            decoration: const BoxDecoration(shape: BoxShape.circle, gradient: OasisGradients.black),
-            child: Center(
-              child: Text(
-                initial,
-                style: OasisText.number.copyWith(
-                  fontSize: size * 0.4,
-                  color: OasisColors.isDark ? _matteLight : OasisColors.goldLight,
-                  height: 1,
-                ),
-              ),
-            ),
-          ),
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: OasisColors.isDark
+              ? const [Color(0xFF3A3A3C), Color(0xFF2C2C2E)]
+              : const [Color(0xFFD1D1D6), Color(0xFFAEAEB2)],
+        ),
+      ),
+      child: Text(
+        initial,
+        style: OasisText.number.copyWith(
+          fontSize: size * 0.42,
+          fontWeight: FontWeight.w600,
+          color: OasisColors.isDark ? OasisColors.ink : Colors.white,
+          height: 1,
         ),
       ),
     );
   }
 }
 
-class _RingPainter extends CustomPainter {
-  const _RingPainter(this.dark);
-  final bool dark;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final w = size.width * 0.05;
-    canvas.drawCircle(
-      rect.center,
-      size.width / 2 - w / 2,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w
-        ..shader = SweepGradient(
-          colors: dark
-              ? const [_matteLight, _matteMid, _matteDeep, _matteMid, _matteLight]
-              : const [
-                  OasisColors.goldLight,
-                  OasisColors.goldMid,
-                  OasisColors.goldDeep,
-                  OasisColors.goldMid,
-                  OasisColors.goldLight,
-                ],
-        ).createShader(rect),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter old) => old.dark != dark;
-}
-
-/// A journey line through milestones (tiers): nodes light up gold as they are reached.
+/// A journey line through milestones (tiers): nodes fill with the accent as they are reached.
 /// Stops are spaced evenly; [value] fills each segment in proportion.
 class MilestoneTrack extends StatelessWidget {
   const MilestoneTrack({super.key, required this.stops, required this.value});
@@ -233,9 +190,6 @@ class _Node extends StatelessWidget {
         gradient: reached ? OasisGradients.gold : null,
         color: reached ? null : OasisColors.surface,
         border: Border.all(color: reached ? OasisColors.surface : OasisColors.line, width: reached ? 3 : 2),
-        boxShadow: reached
-            ? [BoxShadow(color: OasisColors.goldMid.withValues(alpha: 0.45), blurRadius: 10, spreadRadius: 1)]
-            : null,
       ),
     );
   }
@@ -263,8 +217,8 @@ class GlassGroup extends StatelessWidget {
   }
 }
 
-/// A raised porcelain tile with a gold icon: white with a lit top edge and a soft drop shadow
-/// in light, a lifted warm-black tile in dark. [danger] gives the icon the danger colour.
+/// A raised porcelain tile with a graphite icon: white with a lit top edge and a soft drop shadow
+/// in light, a lifted charcoal tile with an ivory icon in dark. [danger] gives the icon the danger colour.
 class PorcelainTile extends StatelessWidget {
   const PorcelainTile({super.key, required this.icon, this.size = 44, this.danger = false});
 
@@ -275,7 +229,7 @@ class PorcelainTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = OasisColors.isDark;
-    final glyph = BrandIcon(icon, size: size * 0.46, color: danger ? OasisColors.danger : Colors.white);
+    final glyph = BrandIcon(icon, size: size * 0.46, color: danger ? OasisColors.danger : OasisColors.accent);
     return Container(
       width: size,
       height: size,
@@ -284,7 +238,7 @@ class PorcelainTile extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: dark ? const [Color(0xFF262626), Color(0xFF161616)] : const [Colors.white, Color(0xFFF3EFE7)],
+          colors: dark ? const [Color(0xFF262626), Color(0xFF161616)] : const [Colors.white, Color(0xFFF2F2F4)],
         ),
         border: Border.all(color: dark ? const Color(0x1FEBE1CD) : const Color(0x14000000), width: 0.5),
         boxShadow: dark
@@ -294,7 +248,7 @@ class PorcelainTile extends StatelessWidget {
               ]
             : const [
                 BoxShadow(color: Color(0x1A000000), offset: Offset(0, 1), blurRadius: 2),
-                BoxShadow(color: Color(0x663C2A0E), offset: Offset(0, 10), blurRadius: 18, spreadRadius: -10),
+                BoxShadow(color: Color(0x33000000), offset: Offset(0, 10), blurRadius: 18, spreadRadius: -10),
               ],
       ),
       foregroundDecoration: BoxDecoration(
@@ -311,21 +265,7 @@ class PorcelainTile extends StatelessWidget {
         ),
       ),
       alignment: Alignment.center,
-      child: danger
-          ? glyph
-          : ShaderMask(
-              blendMode: BlendMode.srcIn,
-              // The deeper end of the gold, so the icon stays clear on white (WCAG 3:1 for icons).
-              shaderCallback: (b) => LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                // Matte gold at night, so the icon reads as brushed metal, not shine.
-                colors: dark
-                    ? const [Color(0xFFD9C08A), Color(0xFFC9A96A), Color(0xFFB39459)]
-                    : const [OasisColors.goldMid, OasisColors.goldDeep, Color(0xFF94621A)],
-              ).createShader(b),
-              child: glyph,
-            ),
+      child: glyph,
     );
   }
 }

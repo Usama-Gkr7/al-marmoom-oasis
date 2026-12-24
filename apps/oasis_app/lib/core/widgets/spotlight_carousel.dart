@@ -208,13 +208,9 @@ class _Card extends StatelessWidget {
                                   decoration: BoxDecoration(
                                     gradient: OasisGradients.black,
                                     borderRadius: BorderRadius.circular(14),
-                                    border: OasisColors.isDark ? Border.all(color: const Color(0x99C9A96A)) : null,
+                                    border: OasisColors.isDark ? Border.all(color: const Color(0x40FFFFFF)) : null,
                                   ),
-                                  child: BrandIcon(
-                                    Icons.add_rounded,
-                                    color: OasisColors.isDark ? const Color(0xFFD9C08A) : OasisColors.onInk,
-                                    size: 22,
-                                  ),
+                                  child: BrandIcon(Icons.add_rounded, color: OasisColors.onInk, size: 22),
                                 ),
                               ),
                             ),
