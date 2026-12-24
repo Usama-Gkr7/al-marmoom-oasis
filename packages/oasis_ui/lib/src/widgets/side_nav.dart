@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,7 +11,8 @@ import 'icons.dart';
 import 'motion.dart';
 
 /// Side menu for tablets and desktop (prototype web mode): brand name on top, then the same
-/// items as the bottom nav, with the black liquid pill sliding between them.
+/// items as the bottom nav, with the liquid pill sliding between them. An ivory panel with
+/// soft gold sparkles in both themes, so it reads like a lit majlis beside the night content.
 class OasisSideNav extends StatelessWidget {
   const OasisSideNav({super.key, required this.items, required this.index, required this.onTap});
 
@@ -24,62 +27,78 @@ class OasisSideNav extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: OasisLayout.sideNav,
-      decoration: BoxDecoration(
-        color: OasisColors.isDark ? const Color(0x99121317) : const Color(0x8CFFFFFF),
-        border: Border(right: BorderSide(color: OasisColors.line)),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFFFDF8), Color(0xFFF6F0E4)],
+        ),
+        border: Border(right: BorderSide(color: Color(0x66D9A94E))),
       ),
-      child: SafeArea(
-        right: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 24, 14, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 4, 0, 24),
-                child: Semantics(
-                  header: true,
-                  child: Text('Al Marmoom', style: OasisText.h2.copyWith(fontSize: 18, fontWeight: FontWeight.w800)),
+      child: Stack(
+        children: [
+          const Positioned.fill(child: _Sparkles()),
+          _content(),
+        ],
+      ),
+    );
+  }
+
+  Widget _content() {
+    return SafeArea(
+      right: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 24, 14, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 4, 0, 24),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  'Al Marmoom',
+                  style: OasisText.h2.copyWith(fontSize: 18, fontWeight: FontWeight.w800, color: OasisColors.black),
                 ),
               ),
-              SizedBox(
-                height: items.length * (_item + _gap),
-                child: Stack(
-                  children: [
-                    AnimatedPositioned(
-                      duration: OasisMotion.pill,
-                      curve: OasisMotion.spring,
+            ),
+            SizedBox(
+              height: items.length * (_item + _gap),
+              child: Stack(
+                children: [
+                  AnimatedPositioned(
+                    duration: OasisMotion.pill,
+                    curve: OasisMotion.spring,
+                    left: 0,
+                    right: 0,
+                    top: index * (_item + _gap),
+                    height: _item,
+                    child: PopOnChange(
+                      trigger: index,
+                      scale: 1.04,
+                      duration: const Duration(milliseconds: 500),
+                      child: GlassBox(style: GlassStyle.navPill, radius: 14),
+                    ),
+                  ),
+                  for (var i = 0; i < items.length; i++)
+                    Positioned(
                       left: 0,
                       right: 0,
-                      top: index * (_item + _gap),
+                      top: i * (_item + _gap),
                       height: _item,
-                      child: PopOnChange(
-                        trigger: index,
-                        scale: 1.04,
-                        duration: const Duration(milliseconds: 500),
-                        child: GlassBox(style: GlassStyle.navPill, radius: 14),
+                      child: _SideItem(
+                        item: items[i],
+                        selected: i == index,
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          onTap(i);
+                        },
                       ),
                     ),
-                    for (var i = 0; i < items.length; i++)
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        top: i * (_item + _gap),
-                        height: _item,
-                        child: _SideItem(
-                          item: items[i],
-                          selected: i == index,
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            onTap(i);
-                          },
-                        ),
-                      ),
-                  ],
-                ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -150,4 +169,59 @@ class _SideItem extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Soft gold four-point sparkles scattered over the side menu; each twinkles once on its own
+/// beat as the menu appears, then rests at a gentle glow (still with reduced motion).
+class _Sparkles extends StatefulWidget {
+  const _Sparkles();
+
+  @override
+  State<_Sparkles> createState() => _SparklesState();
+}
+
+class _SparklesState extends State<_Sparkles> with SingleTickerProviderStateMixin, AmbientLoop {
+  @override
+  Duration get loopDuration => const Duration(seconds: 6);
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: RepaintBoundary(child: CustomPaint(painter: _SparklePainter(loop))),
+  );
+}
+
+class _SparklePainter extends CustomPainter {
+  _SparklePainter(this.t) : super(repaint: t);
+  final Animation<double> t;
+
+  // (x, y, size, beat): fixed positions so the menu looks the same every time.
+  static final _stars = () {
+    final r = math.Random(7);
+    return [for (var i = 0; i < 18; i++) (r.nextDouble(), r.nextDouble(), 3.0 + r.nextDouble() * 4.5, r.nextDouble())];
+  }();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final (x, y, s, beat) in _stars) {
+      // A twinkle rises and falls around this star's beat, then settles at a soft glow.
+      final d = (t.value - beat * 0.8).abs();
+      final glow = 0.45 + 0.55 * math.max(0, 1 - d * 6);
+      final c = Offset(x * size.width, y * size.height);
+      final r = s * (0.8 + 0.4 * glow);
+      final paint = Paint()..color = OasisColors.goldMid.withValues(alpha: 0.85 * glow);
+      canvas.drawPath(
+        Path()
+          ..moveTo(c.dx, c.dy - r)
+          ..quadraticBezierTo(c.dx, c.dy, c.dx + r, c.dy)
+          ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy + r)
+          ..quadraticBezierTo(c.dx, c.dy, c.dx - r, c.dy)
+          ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy - r)
+          ..close(),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SparklePainter old) => false;
 }

@@ -1,7 +1,7 @@
 # Graph Report - al-marmoom-oasis  (2026-12-24)
 
 ## Corpus Check
-- 220 files · ~135,216 words
+- 220 files · ~135,228 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 18 file(s) not represented in the graph (top: (none) 8, .ttf 8, .lock 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b22466f6`
+- Built from commit: `52541323`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -732,7 +732,7 @@ Cohesion: 0.50
 Nodes (3): formatter, page_width, include
 
 ## Knowledge Gaps
-- **1943 isolated node(s):** `art`, `photo`, `fit`, `preferArt`, `build` (+1938 more)
+- **1943 isolated node(s):** `SpotlightEntry`, `tag`, `title`, `meta`, `price` (+1938 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2275 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -740,16 +740,16 @@ Nodes (3): formatter, page_width, include
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Shift` connect `package:oasis_ui/oasis_ui.dart` to `models/staff.dart`, `staff_home_screen.dart`, `staff_history_screen.dart`, `static_backend.dart`, `admin_money_screen.dart`?**
-  _High betweenness centrality (0.006) - this node is a cross-community bridge._
-- **What connects `art`, `photo`, `fit` to the rest of the system?**
+  _High betweenness centrality (0.007) - this node is a cross-community bridge._
+- **What connects `SpotlightEntry`, `tag`, `title` to the rest of the system?**
   _1943 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Paid Services and Tools` be split into smaller, more focused modules?**
   _Cohesion score 0.11904761904761904 - nodes in this community are weakly interconnected._
 - **Why does `OrderRepository` connect `providers.dart` to `repositories.dart`, `supabase_backend.dart`, `static_backend.dart`?**
-  _High betweenness centrality (0.005) - this node is a cross-community bridge._
+  _High betweenness centrality (0.006) - this node is a cross-community bridge._
 - **Should `Open Business Decisions` be split into smaller, more focused modules?**
   _Cohesion score 0.11578947368421053 - nodes in this community are weakly interconnected._
-- **Why does `_DesertSceneState` connect `_DesertSceneState` to `State`, `desert_scene.dart`?**
+- **Why does `sessionProvider` connect `sessionProvider` to `splash_screen.dart`, `staff_home_screen.dart`, `session.dart`, `my_qr_screen.dart`, `notifications_screen.dart`, `cash_top_up_screen.dart`, `package:oasis_ui/oasis_ui.dart`, `onboarding_screen.dart`, `invite_screen.dart`, `admin_money_screen.dart`, `review_order_screen.dart`, `providers/admin.dart`, `verify_code_screen.dart`, `profile_screen.dart`, `scan_guest_screen.dart`?**
   _High betweenness centrality (0.005) - this node is a cross-community bridge._
 - **Should `models/admin.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.024096385542168676 - nodes in this community are weakly interconnected._
