@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/tokens.dart';
 import '../theme/typography.dart';
 import 'icons.dart';
-import 'motion.dart';
 
 /// A round plate: the photo clipped to a circle inside a white rim, with a soft drop shadow.
 class Plate extends StatelessWidget {

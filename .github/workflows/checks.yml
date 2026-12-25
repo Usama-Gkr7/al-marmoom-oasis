@@ -1,0 +1,48 @@
+# Runs on every push and pull request, so a broken change is caught before it reaches main.
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Analyze and test the apps
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: dart format --line-length 120 --output none --set-exit-if-changed apps packages
+      - run: flutter analyze
+      - name: Core tests
+        working-directory: packages/oasis_core
+        run: dart test
+      - name: App tests
+        working-directory: apps/oasis_app
+        run: flutter test --timeout 120s
+
+  database:
+    name: Database tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      # Only the database: the tests need no Studio, Storage or Auth emails.
+      - run: supabase db start
+      - run: supabase test db

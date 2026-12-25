@@ -148,7 +148,39 @@ class _MyQrScreenState extends ConsumerState<MyQrScreen> {
                         child: error == null
                             ? const LoadingView()
                             : Center(
-                                child: OasisTextAction(label: 'No connection · try again', onPressed: _load),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(8),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        error is ValidationFailure
+                                            ? error.message
+                                            : 'No connection. Check your internet.',
+                                        textAlign: TextAlign.center,
+                                        style: OasisText.caption.copyWith(color: const Color(0xFF555555)),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      // The panel is always white, so the link keeps dark ink in the dark theme too.
+                                      Pressable(
+                                        onTap: _load,
+                                        semanticLabel: 'Try again',
+                                        child: ConstrainedBox(
+                                          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+                                          child: Center(
+                                            child: Text(
+                                              'Try again',
+                                              style: OasisText.label.copyWith(
+                                                color: const Color(0xFF111111),
+                                                decoration: TextDecoration.underline,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
                       )
                     else
