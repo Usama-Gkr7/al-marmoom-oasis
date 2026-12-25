@@ -66,7 +66,7 @@ class _Ink {
 /// The tier name on white ceramic: deep enough to read on white, still the tier's metal.
 Color _ceramicName(TierFinish finish) => switch (finish) {
   TierFinish.gold => const Color(0xFFA47629),
-  TierFinish.platinum => const Color(0xFF6B737E),
+  TierFinish.platinum => const Color(0xFF4A515B),
   TierFinish.diamond => const Color(0xFF5E68C2),
 };
 
@@ -176,7 +176,11 @@ class _TierCardState extends State<TierCard> with SingleTickerProviderStateMixin
           children: [
             Positioned.fill(
               child: RepaintBoundary(
-                child: CustomPaint(painter: ceramic ? const _CeramicPainter() : const _CarbonPainter()),
+                child: CustomPaint(
+                  painter: ceramic
+                      ? _CeramicPainter(framed: widget.finish == TierFinish.platinum)
+                      : const _CarbonPainter(),
+                ),
               ),
             ),
             if (!ceramic) ...[
@@ -556,9 +560,11 @@ class _CarbonPainter extends CustomPainter {
 }
 
 /// White ceramic, painted once: a soft pool of light at the top left fading to a warm white,
-/// and a hairline edge so the card holds its shape on a light page.
+/// and a hairline edge so the card holds its shape on a light page. [framed] (Platinum) adds a
+/// silver edge and a thin inner frame, since silver alone barely shows on white.
 class _CeramicPainter extends CustomPainter {
-  const _CeramicPainter();
+  const _CeramicPainter({this.framed = false});
+  final bool framed;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -573,17 +579,39 @@ class _CeramicPainter extends CustomPainter {
           const [0, 1],
         ),
     );
+    if (!framed) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(rect.deflate(0.5), const Radius.circular(TierCard.radius - 0.5)),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = const Color(0x12000000),
+      );
+      return;
+    }
     canvas.drawRRect(
-      RRect.fromRectAndRadius(rect.deflate(0.5), const Radius.circular(TierCard.radius - 0.5)),
+      RRect.fromRectAndRadius(rect.deflate(1), const Radius.circular(TierCard.radius - 1)),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = const Color(0x12000000),
+        ..strokeWidth = 2
+        ..shader = ui.Gradient.linear(
+          Offset.zero,
+          Offset(size.width, size.height),
+          const [Color(0xFFDDE1E6), Color(0xFFAEB5BF), Color(0xFFD3D8DE)],
+          const [0, 0.55, 1],
+        ),
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect.deflate(5.5), const Radius.circular(TierCard.radius - 5)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8
+        ..color = const Color(0x73788290),
     );
   }
 
   @override
-  bool shouldRepaint(_CeramicPainter old) => false;
+  bool shouldRepaint(_CeramicPainter old) => old.framed != framed;
 }
 
 /// A faint Arabic eight-point star lattice in the tier's metal, pressed into the carbon.
