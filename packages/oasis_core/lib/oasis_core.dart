@@ -4,6 +4,7 @@ library;
 
 export 'src/config/app_config.dart';
 export 'src/domain/cart.dart';
+export 'src/domain/home_picks.dart';
 export 'src/domain/loyalty.dart';
 export 'src/domain/money.dart';
 export 'src/domain/order_timing.dart';

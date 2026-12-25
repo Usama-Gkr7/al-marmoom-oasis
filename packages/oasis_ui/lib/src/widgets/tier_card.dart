@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui show Gradient;
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
@@ -61,6 +62,7 @@ class TierCard extends StatefulWidget {
     required this.walletAed,
     required this.progress,
     required this.nextLabel,
+    this.flipIn = true,
   });
 
   final TierFinish finish;
@@ -76,6 +78,10 @@ class TierCard extends StatefulWidget {
 
   /// e.g. "740 to Platinum", or "Top tier".
   final String nextLabel;
+
+  /// Whether the card flips up into place when it first appears. Off where it arrives by gliding
+  /// in from another screen, so it does not turn over a second time.
+  final bool flipIn;
 
   static const height = 178.0;
   static const radius = 16.0;
@@ -113,6 +119,13 @@ class _TierCardState extends State<TierCard> with SingleTickerProviderStateMixin
         if (mounted) setState(() => _flipped = true);
       });
     });
+  }
+
+  @override
+  void didUpdateWidget(TierCard old) {
+    super.didUpdateWidget(old);
+    // A new tier is a moment: a firm tap as the card turns over to its new metal.
+    if (old.finish != widget.finish) HapticFeedback.heavyImpact();
   }
 
   _Trim get _trim => switch (widget.finish) {
@@ -237,7 +250,7 @@ class _TierCardState extends State<TierCard> with SingleTickerProviderStateMixin
       child: ExcludeSemantics(
         // It flips up into place when it first appears.
         child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: still ? 1 : 0, end: still || _flipped ? 1 : 0),
+          tween: Tween(begin: still || !widget.flipIn ? 1 : 0, end: still || !widget.flipIn || _flipped ? 1 : 0),
           duration: _flipDuration,
           curve: Curves.easeOutCubic,
           child: floating,

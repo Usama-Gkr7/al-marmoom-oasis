@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,6 +35,9 @@ class _NotificationBannersState extends ConsumerState<NotificationBanners> {
     // This widget wraps the guest tabs, which stay mounted under any screen pushed on top, so its
     // context reaches the app's top overlay wherever the guest is.
     if (!mounted) return;
+    // Food or a ride ready is the moment the guest is waiting for: a firm tap; anything else, a light one.
+    final callsGuest = n.kind == NotificationKind.order || n.kind == NotificationKind.ticket;
+    callsGuest ? HapticFeedback.heavyImpact() : HapticFeedback.lightImpact();
     final orderId = n.orderId;
     showOasisToast(
       context,

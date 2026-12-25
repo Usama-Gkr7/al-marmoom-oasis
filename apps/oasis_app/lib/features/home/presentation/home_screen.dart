@@ -17,6 +17,8 @@ import '../../../core/widgets/catalog_widgets.dart';
 import '../../../core/widgets/page.dart';
 import '../../../core/widgets/member_tier_card.dart';
 import '../../explore/presentation/promo_carousel.dart';
+import '../../../core/widgets/device_tilt.dart';
+import 'for_you.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -28,6 +30,7 @@ class HomeScreen extends ConsumerWidget {
     final orders = (ref.watch(ordersProvider).value ?? const <Order>[]).where((o) => o.status.isActive).toList();
     final tier = LoyaltyRules.tierFor(wallet.points);
     final promos = ref.watch(promosProvider).value ?? const <Promo>[];
+    final moment = DayMoment.at(DateTime.now().hour);
 
     void openTab(ExploreTab t) {
       ref.read(exploreFilterProvider.notifier).tab(t);
@@ -47,7 +50,7 @@ class HomeScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${tier.label} member', style: OasisText.caption.copyWith(height: 20 / 13)),
+                Text(moment.greeting, style: OasisText.caption.copyWith(height: 20 / 13)),
                 Text(profile?.firstName ?? 'Guest', style: OasisText.headingLarge),
               ],
             ),
@@ -65,15 +68,20 @@ class HomeScreen extends ConsumerWidget {
       const SizedBox(height: 20),
       Tilt(
         maxDegrees: 6,
+        motion: deviceTilt,
         glare: BorderRadius.circular(TierCard.radius),
         child: Pressable(
-          onTap: () => context.go('/profile'),
-          semanticLabel: 'Membership and wallet',
+          onTap: () => context.push('/my-qr'),
+          semanticLabel: 'Membership card. Opens My QR to pay at the counter',
           scale: 0.98,
-          child: MemberTierCard(
-            name: profile?.fullName ?? 'Guest',
-            points: wallet.points,
-            balanceFils: wallet.balanceFils,
+          child: Hero(
+            tag: MemberTierCard.heroTag,
+            flightShuttleBuilder: memberCardFlight,
+            child: MemberTierCard(
+              name: profile?.fullName ?? 'Guest',
+              points: wallet.points,
+              balanceFils: wallet.balanceFils,
+            ),
           ),
         ),
       ),
@@ -156,6 +164,7 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
       ],
+      ForYou(moment: moment),
       if (promos.isNotEmpty) ...[
         const SectionHeader(title: 'Today at the oasis'),
         PromoCarousel(promos: promos, onAction: (p) => openPromo(context, ref, p)),

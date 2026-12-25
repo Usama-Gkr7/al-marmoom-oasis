@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui show Gradient;
 
@@ -739,10 +740,15 @@ class _SpinState extends State<Spin> with SingleTickerProviderStateMixin, Ambien
 /// Card tilts toward the finger in 3D and springs back on release (prototype `tilt()`).
 /// With [glare], a soft light follows the finger across the surface, clipped to that shape.
 class Tilt extends StatefulWidget {
-  const Tilt({super.key, required this.child, this.maxDegrees = 5, this.glare});
+  const Tilt({super.key, required this.child, this.maxDegrees = 5, this.glare, this.motion});
   final Widget child;
   final double maxDegrees;
   final BorderRadius? glare;
+
+  /// How the phone is held, as gravity on its x and y axes in g (about -1 to 1). When given,
+  /// tipping the phone tilts the child and moves the light across it, like a metal card in the
+  /// hand; a touch still takes over. Read only while the screen is showing and motion is allowed.
+  final Stream<Offset>? motion;
 
   @override
   State<Tilt> createState() => _TiltState();
@@ -750,16 +756,63 @@ class Tilt extends StatefulWidget {
 
 class _TiltState extends State<Tilt> {
   Offset _t = Offset.zero;
+  bool _touching = false;
+  StreamSubscription<Offset>? _sub;
+  Offset? _rest;
+
+  // How far from the way the phone is usually held counts as a full tilt, in g.
+  static const _range = 0.35;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _listen();
+  }
+
+  @override
+  void didUpdateWidget(Tilt old) {
+    super.didUpdateWidget(old);
+    if (old.motion != widget.motion) _listen();
+  }
+
+  void _listen() {
+    // Off while another tab or screen covers this one, and when the phone asks for less motion.
+    final on = widget.motion != null && TickerMode.valuesOf(context).enabled && !_still(context);
+    if (on == (_sub != null)) return;
+    _sub?.cancel();
+    _sub = on ? widget.motion!.listen(_onMotion, onError: (Object _) => _sub = null) : null;
+    _rest = null;
+  }
+
+  void _onMotion(Offset g) {
+    if (_touching || !mounted) return;
+    // The resting angle follows slowly, so a card held still settles back to flat.
+    final rest = _rest == null ? g : Offset.lerp(_rest, g, 0.02)!;
+    _rest = rest;
+    final d = (g - rest) / _range / 2;
+    final t = Offset(-d.dx.clamp(-0.5, 0.5), d.dy.clamp(-0.5, 0.5));
+    if ((t - _t).distance > 0.01) setState(() => _t = t);
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
 
   void _move(PointerEvent e) {
     if (_still(context)) return;
     final box = context.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return;
     final p = e.localPosition;
+    _touching = true;
     setState(() => _t = Offset(p.dx / box.size.width - 0.5, p.dy / box.size.height - 0.5));
   }
 
-  void _reset([PointerEvent? _]) => setState(() => _t = Offset.zero);
+  void _reset([PointerEvent? _]) {
+    _touching = false;
+    setState(() => _t = Offset.zero);
+  }
 
   @override
   Widget build(BuildContext context) {

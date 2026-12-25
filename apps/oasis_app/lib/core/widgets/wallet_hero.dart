@@ -23,7 +23,6 @@ class WalletHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final amount = Money.format(balanceFils).replaceFirst('AED ', '');
     return GlassBox(
       style: GlassStyle.frosted,
       radius: 24,
@@ -45,7 +44,11 @@ class WalletHero extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: Text(amount, style: OasisText.display.copyWith(fontSize: 44, height: 1.1)),
+                    child: CountUpText(
+                      value: balanceFils,
+                      format: (v) => Money.format(v).replaceFirst('AED ', ''),
+                      style: OasisText.display.copyWith(fontSize: 44, height: 1.1),
+                    ),
                   ),
                 ),
               ],

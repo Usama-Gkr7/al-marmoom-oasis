@@ -4,11 +4,23 @@ import 'package:oasis_ui/oasis_ui.dart';
 
 /// The guest's black carbon membership card: Gold, Platinum or Diamond by points.
 class MemberTierCard extends StatelessWidget {
-  const MemberTierCard({super.key, required this.name, required this.points, required this.balanceFils});
+  const MemberTierCard({
+    super.key,
+    required this.name,
+    required this.points,
+    required this.balanceFils,
+    this.flipIn = true,
+  });
 
   final String name;
   final int points;
   final int balanceFils;
+
+  /// See [TierCard.flipIn].
+  final bool flipIn;
+
+  /// The card glides between Home and the My QR pass under this tag.
+  static const heroTag = 'member-card';
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +33,7 @@ class MemberTierCard extends StatelessWidget {
       points: points,
       walletAed: balanceFils ~/ 100,
       progress: LoyaltyRules.tierProgress(points),
+      flipIn: flipIn,
       nextLabel: next == null ? 'Top tier' : '${Money.group(next.minPoints - points)} to ${next.label}',
     );
   }
@@ -32,3 +45,13 @@ TierFinish finishFor(LoyaltyTier tier) => switch (tier) {
   LoyaltyTier.platinum => TierFinish.platinum,
   LoyaltyTier.diamond => TierFinish.diamond,
 };
+
+/// The card in flight between Home and the My QR pass. Carries the destination card on a
+/// transparent Material, so its text keeps its style mid-air.
+Widget memberCardFlight(
+  BuildContext context,
+  Animation<double> animation,
+  HeroFlightDirection direction,
+  BuildContext from,
+  BuildContext to,
+) => Material(type: MaterialType.transparency, child: (direction == HeroFlightDirection.push ? to : from).widget);
