@@ -35,7 +35,7 @@ class SupabaseBackend {
   String? _followed;
   StreamSubscription<AuthState>? _authSub;
 
-  /// Follows the signed-in user's profile, orders, wallet and notifications with Realtime, so every
+  /// Follows the signed-in user's profile, orders, wallet, points and notifications with Realtime, so every
   /// screen refreshes the moment the server changes them. Orders are not filtered: the database
   /// sends guests only their own and staff every order.
   void startRealtime() {
@@ -73,7 +73,7 @@ class SupabaseBackend {
         callback: (_) => _catalogChanged.add(null),
       );
     }
-    for (final table in ['wallet_entries', 'notifications']) {
+    for (final table in ['wallet_entries', 'points_entries', 'notifications']) {
       channel = channel.onPostgresChanges(
         event: PostgresChangeEvent.all,
         schema: 'public',
