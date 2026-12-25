@@ -41,12 +41,39 @@ class _Trim {
   );
 }
 
-const _ink = Color(0xFFF2F2F2);
-const _soft = Color(0xFF9A9A9A);
-const _track = Color(0x38FFFFFF);
+/// The printing on the card: carbon (night) or white ceramic (day).
+class _Ink {
+  const _Ink({required this.ink, required this.soft, required this.track, required this.etched});
+  final Color ink;
+  final Color soft;
+  final Color track;
 
-/// The guest's membership card: black carbon fibre for every tier, like a private members'
-/// card. The tier shows only in its metal trim: a thin edge, the chip, the bar and the name.
+  /// Laser-etched on carbon: a dark cut above, a faint lit lip below. Plain print on ceramic.
+  final List<Shadow> etched;
+
+  static const carbon = _Ink(
+    ink: Color(0xFFF2F2F2),
+    soft: Color(0xFF9A9A9A),
+    track: Color(0x38FFFFFF),
+    etched: [
+      Shadow(color: Color(0xCC000000), offset: Offset(0, -1)),
+      Shadow(color: Color(0x1FFFFFFF), offset: Offset(0, 1)),
+    ],
+  );
+  static const ceramic = _Ink(ink: Color(0xFF111111), soft: Color(0xFF86847F), track: Color(0x14000000), etched: []);
+}
+
+/// The tier name on white ceramic: deep enough to read on white, still the tier's metal.
+Color _ceramicName(TierFinish finish) => switch (finish) {
+  TierFinish.gold => const Color(0xFFA47629),
+  TierFinish.platinum => const Color(0xFF6B737E),
+  TierFinish.diamond => const Color(0xFF5E68C2),
+};
+
+/// The guest's membership card: black carbon fibre for every tier on the dark theme, like a
+/// private members' card, and white ceramic on the light theme, like a premium phone. On carbon
+/// the tier shows in its metal trim: a thin edge, the chip, the bar and the name. On ceramic
+/// only the name and the chip carry the metal, and a soft shadow lifts the white off the page.
 ///
 /// It is built like a real card: a darker edge shows its thickness and two shadows lift it off
 /// the page. It flips up into place, then floats a little; light travels slowly around the
@@ -137,6 +164,7 @@ class _TierCardState extends State<TierCard> with SingleTickerProviderStateMixin
   @override
   Widget build(BuildContext context) {
     final trim = _trim;
+    final ceramic = !OasisColors.isDark;
     final r = BorderRadius.circular(TierCard.radius);
     final still = MediaQuery.disableAnimationsOf(context);
 
@@ -146,23 +174,33 @@ class _TierCardState extends State<TierCard> with SingleTickerProviderStateMixin
         height: TierCard.height,
         child: Stack(
           children: [
-            const Positioned.fill(
-              child: RepaintBoundary(child: CustomPaint(painter: _CarbonPainter())),
-            ),
             Positioned.fill(
-              child: RepaintBoundary(child: CustomPaint(painter: _StarLatticePainter(trim.metal.first))),
+              child: RepaintBoundary(
+                child: CustomPaint(painter: ceramic ? const _CeramicPainter() : const _CarbonPainter()),
+              ),
             ),
-            Positioned.fill(
-              child: IgnorePointer(
-                child: RepaintBoundary(
-                  child: AnimatedBuilder(
-                    animation: loop,
-                    builder: (context, _) => CustomPaint(painter: _TrimPainter(loop.value, trim)),
+            if (!ceramic) ...[
+              Positioned.fill(
+                child: RepaintBoundary(child: CustomPaint(painter: _StarLatticePainter(trim.metal.first))),
+              ),
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: RepaintBoundary(
+                    child: AnimatedBuilder(
+                      animation: loop,
+                      builder: (context, _) => CustomPaint(painter: _TrimPainter(loop.value, trim)),
+                    ),
                   ),
                 ),
               ),
+            ],
+            _Face(
+              card: widget,
+              trim: trim,
+              ink: ceramic ? _Ink.ceramic : _Ink.carbon,
+              name: ceramic ? _ceramicName(widget.finish) : trim.name,
+              ceramic: ceramic,
             ),
-            _Face(card: widget, trim: trim),
           ],
         ),
       ),
@@ -210,12 +248,17 @@ class _TierCardState extends State<TierCard> with SingleTickerProviderStateMixin
             bottom: -TierCard.thickness,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: const Color(0xFF050505),
+                color: ceramic ? const Color(0xFFE2E1DD) : const Color(0xFF050505),
                 borderRadius: r,
-                boxShadow: const [
-                  BoxShadow(color: Color(0x40000000), offset: Offset(0, 3), blurRadius: 6),
-                  BoxShadow(color: Color(0xB3000000), offset: Offset(0, 20), blurRadius: 34, spreadRadius: -16),
-                ],
+                boxShadow: ceramic
+                    ? const [
+                        BoxShadow(color: Color(0x14000000), offset: Offset(0, 2), blurRadius: 5),
+                        BoxShadow(color: Color(0x29000000), offset: Offset(0, 22), blurRadius: 38, spreadRadius: -14),
+                      ]
+                    : const [
+                        BoxShadow(color: Color(0x40000000), offset: Offset(0, 3), blurRadius: 6),
+                        BoxShadow(color: Color(0xB3000000), offset: Offset(0, 20), blurRadius: 34, spreadRadius: -16),
+                      ],
               ),
             ),
           ),
@@ -275,19 +318,20 @@ String _group(int n) => n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\
 
 /// Everything printed on the card: brand line, tier, chip, logo, points, wallet, progress, name.
 class _Face extends StatelessWidget {
-  const _Face({required this.card, required this.trim});
+  const _Face({required this.card, required this.trim, required this.ink, required this.name, required this.ceramic});
   final TierCard card;
   final _Trim trim;
+  final _Ink ink;
+
+  /// The tier name's colour.
+  final Color name;
+  final bool ceramic;
 
   @override
   Widget build(BuildContext context) {
-    // Laser-etched: a dark cut above, a faint lit lip below.
-    const etched = [
-      Shadow(color: Color(0xCC000000), offset: Offset(0, -1)),
-      Shadow(color: Color(0x1FFFFFFF), offset: Offset(0, 1)),
-    ];
+    final etched = ink.etched;
     final small = OasisText.micro.copyWith(
-      color: _soft,
+      color: ink.soft,
       fontSize: 11,
       fontWeight: FontWeight.w600,
       letterSpacing: 0.2,
@@ -311,7 +355,12 @@ class _Face extends StatelessWidget {
                           const TextSpan(text: 'Al Marmoom Oasis  '),
                           TextSpan(
                             text: 'واحة المرموم',
-                            style: OasisText.arabic.copyWith(fontSize: 12, color: trim.name, shadows: etched),
+                            // Small print: grey on ceramic, where gold this small is hard to read.
+                            style: OasisText.arabic.copyWith(
+                              fontSize: 12,
+                              color: ceramic ? ink.soft : trim.name,
+                              shadows: etched,
+                            ),
                           ),
                         ],
                       ),
@@ -330,14 +379,14 @@ class _Face extends StatelessWidget {
                         height: 1,
                         fontWeight: FontWeight.w600,
                         letterSpacing: 4,
-                        color: trim.name,
+                        color: name,
                         shadows: etched,
                       ),
                     ),
                   ],
                 ),
               ),
-              const OasisLogoMark(size: 30, onDark: true),
+              OasisLogoMark(size: 30, onDark: !ceramic),
             ],
           ),
           const SizedBox(height: 8),
@@ -362,7 +411,7 @@ class _Face extends StatelessWidget {
                             fontSize: 32,
                             height: 1,
                             letterSpacing: -0.8,
-                            color: _ink,
+                            color: ink.ink,
                             shadows: etched,
                           ),
                         ),
@@ -371,7 +420,7 @@ class _Face extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       'points',
-                      style: OasisText.label.copyWith(fontSize: 12, color: _soft, shadows: etched),
+                      style: OasisText.label.copyWith(fontSize: 12, color: ink.soft, shadows: etched),
                     ),
                   ],
                 ),
@@ -383,14 +432,20 @@ class _Face extends StatelessWidget {
                   CountUpText(
                     value: card.walletAed,
                     format: (v) => 'AED ${_group(v)}',
-                    style: OasisText.number.copyWith(fontSize: 15, color: _ink, shadows: etched),
+                    style: OasisText.number.copyWith(fontSize: 15, color: ink.ink, shadows: etched),
                   ),
                 ],
               ),
             ],
           ),
           const SizedBox(height: 3),
-          HorizonLine(value: card.progress, colors: trim.metal.sublist(0, 3), track: _track, height: 10),
+          HorizonLine(
+            value: card.progress,
+            // Ceramic keeps gold to the name and chip: the bar is plain ink.
+            colors: ceramic ? [ink.ink, ink.ink, ink.ink] : trim.metal.sublist(0, 3),
+            track: ink.track,
+            height: 10,
+          ),
           const SizedBox(height: 2),
           Row(
             children: [
@@ -498,6 +553,37 @@ class _CarbonPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CarbonPainter old) => false;
+}
+
+/// White ceramic, painted once: a soft pool of light at the top left fading to a warm white,
+/// and a hairline edge so the card holds its shape on a light page.
+class _CeramicPainter extends CustomPainter {
+  const _CeramicPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          Offset(size.width * 0.15, 0),
+          size.width * 1.1,
+          const [Color(0xFFFFFFFF), Color(0xFFF1F0EC)],
+          const [0, 1],
+        ),
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect.deflate(0.5), const Radius.circular(TierCard.radius - 0.5)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = const Color(0x12000000),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CeramicPainter old) => false;
 }
 
 /// A faint Arabic eight-point star lattice in the tier's metal, pressed into the carbon.
