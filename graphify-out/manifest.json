@@ -1032,9 +1032,9 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/admin/presentation/admin_user_screen.dart": {
-    "mtime": 1798183436.9392378,
-    "seen": 1798183529.6575325,
-    "ast_hash": "2162875cf2da3f4dd2e8ade34b2794cc",
+    "mtime": 1798183689.2924464,
+    "seen": 1798183751.1766644,
+    "ast_hash": "e3a549012642116b2484a848afd12814",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/admin/presentation/admin_users_screen.dart": {
@@ -1050,9 +1050,9 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/test/admin_flow_test.dart": {
-    "mtime": 1798183462.4839325,
-    "seen": 1798183529.6585584,
-    "ast_hash": "129ab42fdd5220ed436001e83e848132",
+    "mtime": 1798183689.2929387,
+    "seen": 1798183751.1774867,
+    "ast_hash": "cf489805637e5976bda9ff1e54ac9eae",
     "semantic_hash": ""
   },
   "packages/oasis_core/lib/src/models/admin.dart": {

@@ -102,9 +102,18 @@ void main() {
     await _settle(t);
     expect((await t.runAsync(() => backend.admin.findUsers('khalid')))!.single.points, 500);
 
+    // Set a total directly: 1,500 for Platinum.
+    await t.tap(find.text('Set points'));
+    await _settle(t);
+    await t.enterText(find.byType(TextField).first, '1500');
+    await t.enterText(find.byType(TextField).last, 'Testing the Platinum card');
+    await t.tap(find.text('Set points').last);
+    await _settle(t);
+    expect((await t.runAsync(() => backend.admin.findUsers('khalid')))!.single.points, 1500);
+
     final tooMany = await t.runAsync(
       () => _error(
-        backend.admin.adjustPoints(userId: 'demo-khalid', points: -501, reason: 'Oops', idempotencyKey: 'k-501'),
+        backend.admin.adjustPoints(userId: 'demo-khalid', points: -1501, reason: 'Oops', idempotencyKey: 'k-1501'),
       ),
     );
     expect(tooMany, isA<ValidationFailure>());

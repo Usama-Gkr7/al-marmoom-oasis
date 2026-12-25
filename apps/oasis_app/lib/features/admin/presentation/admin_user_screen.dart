@@ -126,6 +126,34 @@ class AdminUserScreen extends ConsumerWidget {
       }
     }
 
+    // Type the total you want (for example 500 for Gold, 1,500 for Platinum); the app sends the difference.
+    Future<void> setPoints() async {
+      final a = await showAmountSheet(
+        context,
+        title: 'Set points',
+        message: '${u.displayName} has ${Money.group(u.points)} points. Enter the new total. Every change is recorded.',
+        confirmLabel: 'Set points',
+        plainNumber: true,
+        askReason: true,
+        valueLabel: 'New total',
+        reasonHint: 'For example: correcting a mistake',
+        maxFils: 100000000,
+      );
+      if (a == null || !context.mounted) return;
+      final target = a.fils ~/ 100;
+      final change = target - u.points;
+      if (change == 0) return;
+      final what = 'points:${u.id}:$change';
+      if (await runAdminAction(
+        context,
+        () => admin.adjustPoints(userId: u.id, points: change, reason: a.reason, idempotencyKey: adminKey(what)),
+        done: 'Now ${Money.group(target)} points',
+      )) {
+        adminKeyDone(what);
+        reload();
+      }
+    }
+
     return [
       GlassCard(
         child: Column(
@@ -200,6 +228,13 @@ class AdminUserScreen extends ConsumerWidget {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: OasisSpace.sm),
+              OasisButton(
+                label: 'Set points',
+                icon: Icons.edit_outlined,
+                style: OasisButtonStyle.ghost,
+                onPressed: setPoints,
               ),
             ],
           ),
