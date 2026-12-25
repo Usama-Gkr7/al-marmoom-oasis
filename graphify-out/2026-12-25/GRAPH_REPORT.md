@@ -1,7 +1,7 @@
 # Graph Report - al-marmoom-oasis  (2026-12-25)
 
 ## Corpus Check
-- 229 files · ~140,920 words
+- 229 files · ~141,082 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 18 file(s) not represented in the graph (top: (none) 8, .ttf 8, .lock 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `92c514cf`
+- Built from commit: `c57a67e8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -172,8 +172,8 @@
 3. `walletSummaryProvider` - 20 edges
 4. `build` - 20 edges
 5. `dependencies` - 18 edges
-6. `staffRepositoryProvider` - 17 edges
-7. `cartProvider` - 17 edges
+6. `cartProvider` - 17 edges
+7. `staffRepositoryProvider` - 17 edges
 8. `Paid services and costs` - 16 edges
 9. `Open decisions with starting points` - 15 edges
 10. `AppFailure` - 14 edges
@@ -787,24 +787,24 @@ Cohesion: 0.50
 Nodes (3): formatter, page_width, include
 
 ## Knowledge Gaps
-- **2035 isolated node(s):** `_db`, `_changed`, `_profileChanged`, `_catalogChanged`, `catalog` (+2030 more)
+- **2035 isolated node(s):** `userId`, `backend`, `c`, `t`, `_settle` (+2030 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2376 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Shift` connect `package:flutter_riverpod/flutter_riverpod.dart` to `models/staff.dart`, `staff_home_screen.dart`, `admin_money_screen.dart`, `staff_history_screen.dart`, `static_backend.dart`?**
-  _High betweenness centrality (0.008) - this node is a cross-community bridge._
-- **What connects `_db`, `_changed`, `_profileChanged` to the rest of the system?**
+- **Why does `_continue` connect `build` to `../../../core/providers/providers.dart`?**
+  _High betweenness centrality (0.009) - this node is a cross-community bridge._
+- **What connects `userId`, `backend`, `c` to the rest of the system?**
   _2035 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Paid Services and Tools` be split into smaller, more focused modules?**
   _Cohesion score 0.11904761904761904 - nodes in this community are weakly interconnected._
-- **Why does `AppFailure` connect `app_failure.dart` to `package:material_ui/material_ui.dart`?**
-  _High betweenness centrality (0.005) - this node is a cross-community bridge._
+- **Why does `OrderRepository` connect `OrderRepository` to `repositories.dart`, `supabase_backend.dart`, `providers.dart`, `static_backend.dart`?**
+  _High betweenness centrality (0.006) - this node is a cross-community bridge._
 - **Should `Open Business Decisions` be split into smaller, more focused modules?**
   _Cohesion score 0.11578947368421053 - nodes in this community are weakly interconnected._
-- **Why does `OrderRepository` connect `OrderRepository` to `repositories.dart`, `supabase_backend.dart`, `providers.dart`, `static_backend.dart`?**
-  _High betweenness centrality (0.004) - this node is a cross-community bridge._
+- **Why does `Shift` connect `package:flutter_riverpod/flutter_riverpod.dart` to `models/staff.dart`, `staff_home_screen.dart`, `admin_money_screen.dart`, `staff_history_screen.dart`, `static_backend.dart`?**
+  _High betweenness centrality (0.006) - this node is a cross-community bridge._
 - **Should `models/admin.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.024096385542168676 - nodes in this community are weakly interconnected._

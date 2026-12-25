@@ -72,8 +72,9 @@ Color _ceramicName(TierFinish finish) => switch (finish) {
 
 /// The guest's membership card: black carbon fibre for every tier on the dark theme, like a
 /// private members' card, and white ceramic on the light theme, like a premium phone. On carbon
-/// the tier shows in its metal trim: a thin edge, the chip, the bar and the name. On ceramic
-/// only the name and the chip carry the metal, and a soft shadow lifts the white off the page.
+/// the tier shows in its metal trim: a thin edge, the chip, the bar and the name. On ceramic the
+/// metal is in the edge, a thin inner frame, the name and the chip, and a soft shadow lifts the
+/// white off the page.
 ///
 /// It is built like a real card: a darker edge shows its thickness and two shadows lift it off
 /// the page. It flips up into place, then floats a little; light travels slowly around the
@@ -177,9 +178,7 @@ class _TierCardState extends State<TierCard> with SingleTickerProviderStateMixin
             Positioned.fill(
               child: RepaintBoundary(
                 child: CustomPaint(
-                  painter: ceramic
-                      ? _CeramicPainter(framed: widget.finish == TierFinish.platinum)
-                      : const _CarbonPainter(),
+                  painter: ceramic ? _CeramicPainter(_ceramicTrim(widget.finish)) : const _CarbonPainter(),
                 ),
               ),
             ),
@@ -559,12 +558,29 @@ class _CarbonPainter extends CustomPainter {
   bool shouldRepaint(_CarbonPainter old) => false;
 }
 
-/// White ceramic, painted once: a soft pool of light at the top left fading to a warm white,
-/// and a hairline edge so the card holds its shape on a light page. [framed] (Platinum) adds a
-/// silver edge and a thin inner frame, since silver alone barely shows on white.
+/// The metal edge and inner frame of a white ceramic card, one per tier.
+typedef _CeramicTrim = ({List<Color> edge, Color frame});
+
+_CeramicTrim _ceramicTrim(TierFinish finish) => switch (finish) {
+  TierFinish.gold => (
+    edge: const [Color(0xFFEDD7A0), Color(0xFFC39A4B), Color(0xFFE3C88A)],
+    frame: const Color(0x80B8862F),
+  ),
+  TierFinish.platinum => (
+    edge: const [Color(0xFFDDE1E6), Color(0xFFAEB5BF), Color(0xFFD3D8DE)],
+    frame: const Color(0x73788290),
+  ),
+  TierFinish.diamond => (
+    edge: const [Color(0xFFCCD8F6), Color(0xFF9AA2E6), Color(0xFFBDE5EA)],
+    frame: const Color(0x736A73C9),
+  ),
+};
+
+/// White ceramic, painted once: a soft pool of light at the top left fading to a warm white, a
+/// metal edge in the tier's colour and a thin inner frame, like an engraved members' card.
 class _CeramicPainter extends CustomPainter {
-  const _CeramicPainter({this.framed = false});
-  final bool framed;
+  const _CeramicPainter(this.trim);
+  final _CeramicTrim trim;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -579,39 +595,24 @@ class _CeramicPainter extends CustomPainter {
           const [0, 1],
         ),
     );
-    if (!framed) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(rect.deflate(0.5), const Radius.circular(TierCard.radius - 0.5)),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..color = const Color(0x12000000),
-      );
-      return;
-    }
     canvas.drawRRect(
       RRect.fromRectAndRadius(rect.deflate(1), const Radius.circular(TierCard.radius - 1)),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
-        ..shader = ui.Gradient.linear(
-          Offset.zero,
-          Offset(size.width, size.height),
-          const [Color(0xFFDDE1E6), Color(0xFFAEB5BF), Color(0xFFD3D8DE)],
-          const [0, 0.55, 1],
-        ),
+        ..shader = ui.Gradient.linear(Offset.zero, Offset(size.width, size.height), trim.edge, const [0, 0.55, 1]),
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(rect.deflate(5.5), const Radius.circular(TierCard.radius - 5)),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.8
-        ..color = const Color(0x73788290),
+        ..color = trim.frame,
     );
   }
 
   @override
-  bool shouldRepaint(_CeramicPainter old) => old.framed != framed;
+  bool shouldRepaint(_CeramicPainter old) => old.trim != trim;
 }
 
 /// A faint Arabic eight-point star lattice in the tier's metal, pressed into the carbon.
