@@ -50,7 +50,7 @@ void main() {
     expect(OasisColors.ink, isNot(OasisColors.black));
     // Still on Home, now with the sun to switch back.
     expect(find.bySemanticsLabel('Switch to light theme'), findsOneWidget);
-    expect(find.text('Your journey'), findsOneWidget);
+    expect(find.text('UNLOCK NEXT'), findsOneWidget);
 
     await t.tap(find.bySemanticsLabel('Switch to light theme'));
     await _settle(t);

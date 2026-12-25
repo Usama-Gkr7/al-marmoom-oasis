@@ -350,6 +350,8 @@ class _ThemeButton extends ConsumerWidget {
 }
 
 /// Where the guest stands on the tier journey: Gold, Platinum, Diamond.
+/// The next level, made something to want: the card the guest unlocks next, how far they are,
+/// and the levels already reached. At the top level it celebrates instead. Opens Rewards.
 class _JourneyCard extends StatelessWidget {
   const _JourneyCard({required this.points, required this.tier, required this.onTap});
 
@@ -360,27 +362,115 @@ class _JourneyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final next = tier.next;
+    final goal = next ?? tier;
+    final left = next == null ? 0 : next.minPoints - points;
     return GlassCard(
       onTap: onTap,
-      semanticLabel: 'Rewards and tiers',
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      semanticLabel: next == null
+          ? 'You reached ${tier.label}, the top level. Open Rewards'
+          : '${Money.group(left)} points to unlock ${next.label}. Open Rewards',
+      padding: EdgeInsets.zero,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Text('Your journey', style: OasisText.title.copyWith(fontSize: 15)),
-              const Spacer(),
-              Text('Rewards', style: OasisText.label),
-              const BrandIcon(Icons.chevron_right_rounded, size: 20),
-            ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 14, 4),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        next == null ? 'TOP LEVEL' : 'UNLOCK NEXT',
+                        style: OasisText.micro.copyWith(letterSpacing: 2, fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(goal.label, style: OasisText.display.copyWith(fontSize: 26, height: 1.15)),
+                      const SizedBox(height: 2),
+                      Text(
+                        next == null
+                            ? 'Thank you for being one of our best guests'
+                            : '${Money.group(left)} points to go',
+                        style: OasisText.caption.copyWith(fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 6, right: 4),
+                  // A new level turns the preview over to the next card.
+                  child: AnimatedSwitcher(
+                    duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : OasisMotion.pill,
+                    transitionBuilder: (child, a) => ScaleTransition(
+                      scale: Tween(begin: 0.8, end: 1.0).animate(CurvedAnimation(parent: a, curve: OasisMotion.spring)),
+                      child: FadeTransition(opacity: a, child: child),
+                    ),
+                    child: TierCardPreview(key: ValueKey(goal), finish: finishFor(goal), label: goal.label),
+                  ),
+                ),
+              ],
+            ),
           ),
-          Text(
-            next == null ? '${tier.label} · top tier reached' : '${next.minPoints - points} points to ${next.label}',
-            style: OasisText.caption.copyWith(fontSize: 12),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
+            child: UnlockBar(value: LoyaltyRules.tierProgress(points), colors: TierCard.metal(finishFor(goal))),
           ),
-          const SizedBox(height: 16),
-          MilestoneTrack(stops: [for (final t in LoyaltyTier.values) (t.label, t.minPoints)], value: points),
+          if (next != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 2, 18, 0),
+              child: Row(
+                children: [
+                  Text('${tier.label} · ${Money.group(tier.minPoints)}', style: OasisText.micro),
+                  const Spacer(),
+                  Text(Money.group(next.minPoints), style: OasisText.micro),
+                ],
+              ),
+            ),
+          const SizedBox(height: 12),
+          Container(
+            color: OasisColors.ink.withValues(alpha: 0.03),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+            child: Row(
+              children: [
+                Expanded(
+                  // Shrinks rather than overflows on a narrow phone or with large text.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final t in LoyaltyTier.values) ...[
+                          if (t != LoyaltyTier.values.first)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 6),
+                              child: Text('—', style: OasisText.caption.copyWith(color: OasisColors.line)),
+                            ),
+                          if (points >= t.minPoints)
+                            Icon(Icons.check_rounded, size: 15, color: OasisColors.ink)
+                          else if (t == next)
+                            Icon(Icons.diamond_outlined, size: 14, color: TierCard.metal(finishFor(t)).last),
+                          const SizedBox(width: 4),
+                          Text(
+                            t.label,
+                            style: OasisText.label.copyWith(
+                              fontSize: 12,
+                              fontWeight: t == next ? FontWeight.w700 : FontWeight.w500,
+                              color: points >= t.minPoints || t == next ? OasisColors.ink : OasisColors.muted,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(Icons.chevron_right_rounded, size: 18, color: OasisColors.muted),
+              ],
+            ),
+          ),
         ],
       ),
     );
