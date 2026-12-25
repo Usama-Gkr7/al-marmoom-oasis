@@ -11,6 +11,7 @@ class AppConfig {
     this.supabaseUrl = '',
     this.supabasePublishableKey = '',
     this.firebase = const FirebaseConfig(),
+    this.sentryDsn = '',
   });
 
   /// Reads the values passed with `--dart-define-from-file`.
@@ -30,6 +31,7 @@ class AppConfig {
         androidApiKey: String.fromEnvironment('FIREBASE_ANDROID_API_KEY'),
         androidAppId: String.fromEnvironment('FIREBASE_ANDROID_APP_ID'),
       ),
+      sentryDsn: const String.fromEnvironment('SENTRY_DSN'),
     );
   }
 
@@ -44,6 +46,10 @@ class AppConfig {
 
   /// Push notifications; empty in the static demo.
   final FirebaseConfig firebase;
+
+  /// Where crash and error reports go (Sentry). Empty means reporting is off: nothing is sent.
+  /// A DSN is safe in the app: it can only send reports, not read them.
+  final String sentryDsn;
 }
 
 /// The Firebase project used for push. These are public identifiers, not secrets: the private

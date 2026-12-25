@@ -25,6 +25,7 @@ dependencies:
   sensors_plus: ^7.1.1
   screen_brightness: ^2.1.12
   image: ^4.14.0
+  sentry_flutter: ^10.10.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
