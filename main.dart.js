@@ -114720,7 +114720,7 @@ s.Nf()
 B.b.A(s.b,q)
 p=q.V9(new A.aO8(m),B.IE,new A.NC(B.ry,"id",a),l,"profiles").ae0(new A.aO9(m),B.mQ,l,"orders")
 for(s=["menu_items","activities","activity_options","promos"],o=s.length,n=0;n<o;++n)p=p.ae0(new A.aOa(m),B.mQ,l,s[n])
-for(s=["wallet_entries","notifications"],o=s.length,n=0;n<o;++n)p=p.V9(new A.aOb(m),B.mQ,new A.NC(B.ry,"user_id",a),l,s[n])
+for(s=["wallet_entries","points_entries","notifications"],o=s.length,n=0;n<o;++n)p=p.V9(new A.aOb(m),B.mQ,new A.NC(B.ry,"user_id",a),l,s[n])
 p.aje()
 m.as=p}}
 A.aOc.prototype={
@@ -116531,7 +116531,7 @@ var $async$Es=A.q(function(a,b){if(a===1)return A.r(b,r)
 for(;;)switch(s){case 0:s=2
 return A.l(A.alO(),$async$Es)
 case 2:p=b
-if(q.c!=null&&p!=null&&p.length!==0&&p!=="2976d4b"&&!q.e)q.M(new A.bat(q))
+if(q.c!=null&&p!=null&&p.length!==0&&p!=="6f0778b"&&!q.e)q.M(new A.bat(q))
 return A.t(null,r)}})
 return A.u($async$Es,r)},
 l(){var s=this.d
