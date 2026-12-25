@@ -11,7 +11,7 @@ import '../../../core/widgets/page.dart';
 import '../../staff/presentation/staff_widgets.dart';
 import 'admin_widgets.dart';
 
-/// One user: their role, their wallet, cash above the staff limit, a refund, and recent activity.
+/// One user: their role, their wallet, cash above the staff limit, a refund, points, and recent activity.
 class AdminUserScreen extends ConsumerWidget {
   const AdminUserScreen({super.key, required this.userId});
   final String userId;
@@ -99,6 +99,33 @@ class AdminUserScreen extends ConsumerWidget {
       }
     }
 
+    Future<void> changePoints({required bool add}) async {
+      final a = await showAmountSheet(
+        context,
+        title: add ? 'Add points' : 'Remove points',
+        message: add
+            ? 'Points go to ${u.displayName} at once and count towards their tier. Every change is recorded.'
+            : 'Takes points back from ${u.displayName}, for example ones added by mistake. Every change is recorded.',
+        confirmLabel: add ? 'Add points' : 'Remove points',
+        plainNumber: true,
+        askReason: true,
+        valueLabel: 'Points',
+        reasonHint: add ? 'For example: welcome gift, sorry for the wait' : 'For example: added by mistake',
+        maxFils: add ? 100000000 : u.points * 100,
+      );
+      if (a == null || !context.mounted) return;
+      final points = (add ? 1 : -1) * (a.fils ~/ 100);
+      final what = 'points:${u.id}:$points';
+      if (await runAdminAction(
+        context,
+        () => admin.adjustPoints(userId: u.id, points: points, reason: a.reason, idempotencyKey: adminKey(what)),
+        done: add ? '${Money.group(points)} points added' : '${Money.group(-points)} points removed',
+      )) {
+        adminKeyDone(what);
+        reload();
+      }
+    }
+
     return [
       GlassCard(
         child: Column(
@@ -149,6 +176,27 @@ class AdminUserScreen extends ConsumerWidget {
                       label: 'Refund',
                       style: OasisButtonStyle.ghost,
                       onPressed: u.paidFils > 0 ? refund : null,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: OasisSpace.sm),
+              Row(
+                children: [
+                  Expanded(
+                    child: OasisButton(
+                      label: 'Add points',
+                      icon: Icons.star_outline_rounded,
+                      style: OasisButtonStyle.ghost,
+                      onPressed: () => changePoints(add: true),
+                    ),
+                  ),
+                  const SizedBox(width: OasisSpace.sm),
+                  Expanded(
+                    child: OasisButton(
+                      label: 'Remove points',
+                      style: OasisButtonStyle.ghost,
+                      onPressed: u.points > 0 ? () => changePoints(add: false) : null,
                     ),
                   ),
                 ],

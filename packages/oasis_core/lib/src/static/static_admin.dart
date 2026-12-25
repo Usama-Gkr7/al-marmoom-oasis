@@ -145,6 +145,42 @@ class _StaticAdmin implements AdminRepository {
   }
 
   @override
+  Future<int> adjustPoints({
+    required String userId,
+    required int points,
+    required String reason,
+    required String idempotencyKey,
+  }) async {
+    final why = reason.trim();
+    if (points == 0 || points.abs() > 1000000 || why.length < 2 || why.length > 150) {
+      throw const ValidationFailure('Enter the points and say why (up to 150 characters).');
+    }
+    final u =
+        _all.where((x) => x.id == userId && x.userType == UserType.guest).firstOrNull ??
+        (throw const ValidationFailure('This guest does not exist.'));
+    if (u.points + points < 0) throw ValidationFailure('This guest has only ${u.points} points to remove.');
+    if (!_keys.add(idempotencyKey)) return u.points;
+    await _b._wait();
+    final total = u.points + points;
+    if (userId == _b._signedIn?.id) {
+      final s = _b._summary;
+      _b._emitWallet(WalletSummary(balanceFils: s.balanceFils, points: total, ledger: s.ledger));
+    } else {
+      _users[userId] = AdminUser(
+        id: u.id,
+        email: u.email,
+        fullName: u.fullName,
+        userType: u.userType,
+        mobile: u.mobile,
+        paidFils: u.paidFils,
+        bonusFils: u.bonusFils,
+        points: total,
+      );
+    }
+    return total;
+  }
+
+  @override
   Future<void> refund({
     required String userId,
     required int amountFils,

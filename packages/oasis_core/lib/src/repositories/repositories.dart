@@ -156,6 +156,16 @@ abstract interface class AdminRepository {
   /// Cash a guest handed to an admin, above the staff limit. Whole dirhams. Returns the new balance.
   Future<int> cashTopUp({required String userId, required int amountFils, required String idempotencyKey});
 
+  /// Adds points to a guest ([points] above zero) or takes some back (below zero), with a reason
+  /// for the records. The total never goes below zero; a retry with the same key counts once.
+  /// Returns the guest's new points total.
+  Future<int> adjustPoints({
+    required String userId,
+    required int points,
+    required String reason,
+    required String idempotencyKey,
+  });
+
   /// Gives a guest's own money back out of the wallet (bonus credit is never refunded).
   Future<void> refund({
     required String userId,

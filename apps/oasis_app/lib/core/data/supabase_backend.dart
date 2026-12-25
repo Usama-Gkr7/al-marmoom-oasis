@@ -549,6 +549,23 @@ class SupabaseAdminRepository implements AdminRepository {
       });
 
   @override
+  Future<int> adjustPoints({
+    required String userId,
+    required int points,
+    required String reason,
+    required String idempotencyKey,
+  }) => _guard(() async {
+    final r = await _call('admin_adjust_points', {
+      'p_user': userId,
+      'p_points': points,
+      'p_reason': reason,
+      'p_idempotency_key': idempotencyKey,
+    }) as Map<String, dynamic>;
+    _changed.add(null);
+    return (r['points'] as num?)?.toInt() ?? 0;
+  });
+
+  @override
   Future<void> refund({
     required String userId,
     required int amountFils,

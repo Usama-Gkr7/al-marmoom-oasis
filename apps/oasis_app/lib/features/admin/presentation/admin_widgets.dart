@@ -98,6 +98,8 @@ Future<({int fils, String reason})?> showAmountSheet(
   bool wholeDirhams = false,
   int? maxFils,
   bool plainNumber = false,
+  String? valueLabel,
+  String? reasonHint,
 }) => showModalBottomSheet<({int fils, String reason})>(
   context: context,
   useRootNavigator: true,
@@ -112,6 +114,8 @@ Future<({int fils, String reason})?> showAmountSheet(
     wholeDirhams: wholeDirhams || plainNumber,
     maxFils: maxFils,
     plainNumber: plainNumber,
+    valueLabel: valueLabel,
+    reasonHint: reasonHint,
   ),
 );
 
@@ -124,6 +128,8 @@ class _AmountSheet extends StatefulWidget {
     required this.wholeDirhams,
     this.maxFils,
     this.plainNumber = false,
+    this.valueLabel,
+    this.reasonHint,
   });
   final String title;
   final String message;
@@ -134,6 +140,8 @@ class _AmountSheet extends StatefulWidget {
 
   /// Minutes, days or a count instead of AED: the answer's `fils` is then the number × 100.
   final bool plainNumber;
+  final String? valueLabel;
+  final String? reasonHint;
 
   @override
   State<_AmountSheet> createState() => _AmountSheetState();
@@ -161,7 +169,8 @@ class _AmountSheetState extends State<_AmountSheet> {
         null || 0 when !widget.plainNumber => 'Enter an amount in AED',
         final f? when widget.plainNumber && f % 100 != 0 => 'Enter a whole number',
         final f? when widget.wholeDirhams && f % 100 != 0 => 'Cash is in whole dirhams',
-        final f? when widget.maxFils != null && f > widget.maxFils! => 'At most ${Money.format(widget.maxFils!)}',
+        final f? when widget.maxFils != null && f > widget.maxFils! =>
+          'At most ${widget.plainNumber ? Money.group(widget.maxFils! ~/ 100) : Money.format(widget.maxFils!)}',
         _ => null,
       };
       _reasonError = widget.askReason && reason.isEmpty ? 'Say why, for the records' : null;
@@ -188,7 +197,7 @@ class _AmountSheetState extends State<_AmountSheet> {
         Text(widget.message, style: OasisText.caption),
         const SizedBox(height: OasisSpace.lg),
         OasisTextField(
-          label: widget.plainNumber ? 'Value' : 'Amount',
+          label: widget.valueLabel ?? (widget.plainNumber ? 'Value' : 'Amount'),
           controller: _amount,
           prefixText: widget.plainNumber ? null : 'AED ',
           autofocus: true,
@@ -201,7 +210,7 @@ class _AmountSheetState extends State<_AmountSheet> {
           OasisTextField(
             label: 'Reason',
             controller: _reason,
-            hint: 'For example: leaving, unused balance',
+            hint: widget.reasonHint ?? 'For example: leaving, unused balance',
             errorText: _reasonError,
             inputFormatters: [LengthLimitingTextInputFormatter(200)],
           ),

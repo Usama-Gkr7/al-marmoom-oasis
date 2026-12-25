@@ -90,6 +90,30 @@ void main() {
     expect(refused, isA<ValidationFailure>());
   });
 
+  testWidgets('an admin adds points to a guest with a reason, and cannot take more than they have', (t) async {
+    final (backend, c) = await _admin(t);
+    c.read(routerProvider).push('/admin/users/demo-khalid');
+    await _settle(t);
+    await t.tap(find.text('Add points'));
+    await _settle(t);
+    await t.enterText(find.byType(TextField).first, '80');
+    await t.enterText(find.byType(TextField).last, 'Welcome gift');
+    await t.tap(find.text('Add points').last);
+    await _settle(t);
+    expect((await t.runAsync(() => backend.admin.findUsers('khalid')))!.single.points, 500);
+
+    final tooMany = await t.runAsync(
+      () => _error(
+        backend.admin.adjustPoints(userId: 'demo-khalid', points: -501, reason: 'Oops', idempotencyKey: 'k-501'),
+      ),
+    );
+    expect(tooMany, isA<ValidationFailure>());
+    final noReason = await t.runAsync(
+      () => _error(backend.admin.adjustPoints(userId: 'demo-khalid', points: 5, reason: ' ', idempotencyKey: 'k-5')),
+    );
+    expect(noReason, isA<ValidationFailure>());
+  });
+
   testWidgets('a price change and a hidden dish reach the guest menu at once', (t) async {
     final (backend, c) = await _admin(t);
     c.read(routerProvider).go('/admin/menu');
