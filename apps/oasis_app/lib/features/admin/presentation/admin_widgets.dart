@@ -6,6 +6,7 @@ import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
 import '../../../core/providers/providers.dart';
+import '../data/photo_shrink.dart';
 import '../../staff/presentation/staff_widgets.dart';
 
 final _pendingKeys = <String, String>{};
@@ -64,7 +65,8 @@ Future<bool> runAdminAction(BuildContext context, Future<void> Function() action
   }
 }
 
-/// Lets the admin pick a photo (JPEG, PNG or WebP up to 2 MB) and uploads it; null when cancelled.
+/// Lets the admin pick a photo (JPEG, PNG or WebP, phone photos included), shrinks it for the menu
+/// and uploads it; null when cancelled.
 Future<String?> pickAndUploadPhoto(BuildContext context, WidgetRef ref) async {
   // Read before the picker opens: the screen may be gone by the time it closes.
   final admin = ref.read(adminRepositoryProvider);
@@ -75,8 +77,12 @@ Future<String?> pickAndUploadPhoto(BuildContext context, WidgetRef ref) async {
     );
     if (file == null) return null;
     // Checked before reading, so a huge file is never loaded.
-    checkAdminPhoto(file.name, await file.length() ?? 0);
-    return await admin.uploadPhoto(bytes: await file.readAsBytes(), fileName: file.name);
+    checkAdminPhoto(file.name, 0);
+    if ((await file.length() ?? 0) > photoPickMaxBytes) {
+      throw const ValidationFailure('This photo is over 25 MB. Pick a smaller one.');
+    }
+    final small = shrinkPhoto(await file.readAsBytes());
+    return await admin.uploadPhoto(bytes: small.bytes, fileName: small.fileName);
   } on AppFailure catch (e) {
     if (context.mounted) showFailure(context, e);
     return null;

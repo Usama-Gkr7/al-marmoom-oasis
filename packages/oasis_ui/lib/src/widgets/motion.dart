@@ -94,7 +94,7 @@ class _OasisBackdropState extends State<OasisBackdrop> with SingleTickerProvider
           // Charcoal stone with faint marble veins behind the night theme.
           if (OasisColors.isDark) ...[
             const Image(
-              image: AssetImage('assets/textures/charcoal_stone.jpg', package: 'oasis_ui'),
+              image: AssetImage('assets/textures/charcoal_stone.webp', package: 'oasis_ui'),
               fit: BoxFit.cover,
               excludeFromSemantics: true,
             ),

@@ -6,7 +6,7 @@ class OasisPhoto extends StatelessWidget {
   const OasisPhoto(this.path, {super.key, this.alignment = Alignment.center});
 
   /// The oasis at dusk: dunes, palms and a low sun, with calm sky at the top for text.
-  static const dusk = 'assets/images/placeholders/oasis_dusk.jpg';
+  static const dusk = 'assets/images/placeholders/oasis_dusk.webp';
 
   final String path;
   final Alignment alignment;

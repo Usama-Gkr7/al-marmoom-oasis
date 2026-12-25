@@ -229,7 +229,7 @@ class _OrderArt extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(14),
               child: Image.asset(
-                'assets/images/burger.jpg',
+                'assets/images/burger.webp',
                 height: 92,
                 width: double.infinity,
                 fit: BoxFit.cover,
