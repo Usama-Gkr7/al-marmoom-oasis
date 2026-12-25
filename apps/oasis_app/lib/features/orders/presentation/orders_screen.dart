@@ -51,7 +51,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
         SegmentedTabs(labels: const ['Active', 'History'], index: _tab, onChanged: (i) => setState(() => _tab = i)),
         const SizedBox(height: 16),
         if (async.isLoading && all.isEmpty)
-          const LoadingView()
+          const SkeletonRows()
         else if (async.hasError && all.isEmpty)
           ErrorView(message: friendlyMessage(async.error!), onRetry: () => ref.invalidate(ordersProvider))
         else if (list.isEmpty)

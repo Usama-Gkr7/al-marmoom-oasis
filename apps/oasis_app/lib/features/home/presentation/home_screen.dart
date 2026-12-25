@@ -222,7 +222,7 @@ class _PopularGrid extends ConsumerWidget {
     final menu = ref.watch(menuProvider);
     final sold = ref.watch(soldOutProvider).value ?? const <String>{};
     return menu.when(
-      loading: () => const LoadingView(),
+      loading: () => const SkeletonCarousel(),
       error: (e, _) => ErrorView(message: friendlyMessage(e), onRetry: () => ref.invalidate(menuProvider)),
       data: (items) => SpotlightCarousel(
         entries: [

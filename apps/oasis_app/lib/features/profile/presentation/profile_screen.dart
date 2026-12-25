@@ -176,7 +176,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           style: OasisText.caption.copyWith(fontSize: 12),
         ),
         const SectionHeader(title: 'Wallet history'),
-        if (wallet.ledger.isEmpty)
+        // Until the first read arrives the list is unknown, not empty: show its shape, not "No transactions".
+        if (!ref.watch(walletProvider).hasValue)
+          const SkeletonRows(count: 3)
+        else if (wallet.ledger.isEmpty)
           Text('No transactions yet.', style: OasisText.caption)
         else ...[
           for (final e in wallet.ledger.take(_allHistory ? 99 : 4)) LedgerRow(entry: e),

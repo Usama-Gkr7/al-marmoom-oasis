@@ -43,7 +43,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       showBack: true,
       children: [
         if (async.isLoading && list.isEmpty)
-          const LoadingView()
+          const SkeletonRows()
         else if (async.hasError && list.isEmpty)
           ErrorView(message: friendlyMessage(async.error!), onRetry: () => ref.invalidate(notificationsProvider))
         else if (list.isEmpty)

@@ -27,7 +27,7 @@ class OrderDetailScreen extends ConsumerWidget {
         showBack: true,
         children: [
           if (async.isLoading)
-            const LoadingView()
+            const SkeletonRows(count: 3)
           else if (async.hasError)
             ErrorView(message: friendlyMessage(async.error!), onRetry: () => ref.invalidate(ordersProvider))
           else

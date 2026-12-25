@@ -107,6 +107,169 @@ class LoadingView extends StatelessWidget {
   }
 }
 
+/// The shape of content while it loads: matte blocks where the photos and text will be, breathing
+/// softly so the screen feels alive, then replaced by the real thing without a jump. Still when the
+/// phone asks for less motion. Read by screen readers as "Loading".
+class _Skeleton extends StatefulWidget {
+  const _Skeleton({required this.child});
+  final Widget child;
+
+  @override
+  State<_Skeleton> createState() => _SkeletonState();
+}
+
+class _SkeletonState extends State<_Skeleton> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _c.value = 1;
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: 'Loading',
+    child: ExcludeSemantics(
+      child: FadeTransition(
+        opacity: Tween(begin: 0.55, end: 1.0).animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)),
+        child: widget.child,
+      ),
+    ),
+  );
+}
+
+/// One matte placeholder block.
+class SkeletonBox extends StatelessWidget {
+  const SkeletonBox({super.key, this.width, this.height = 12, this.radius = 6});
+  final double? width;
+  final double height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: width,
+    height: height,
+    decoration: BoxDecoration(
+      color: OasisColors.ink.withValues(alpha: OasisColors.isDark ? 0.08 : 0.06),
+      borderRadius: BorderRadius.circular(radius),
+    ),
+  );
+}
+
+/// Loading rows for lists of orders, notifications and wallet lines: a thumbnail and two lines.
+class SkeletonRows extends StatelessWidget {
+  const SkeletonRows({super.key, this.count = 4});
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => _Skeleton(
+    child: Column(
+      children: [
+        for (var i = 0; i < count; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(OasisRadius.row),
+                border: Border.all(color: OasisColors.line),
+              ),
+              child: Row(
+                children: [
+                  const SkeletonBox(width: 48, height: 48, radius: 12),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Lengths vary a little, so the rows do not read as a pattern.
+                        FractionallySizedBox(widthFactor: i.isEven ? 0.55 : 0.4, child: const SkeletonBox(height: 13)),
+                        const SizedBox(height: 8),
+                        FractionallySizedBox(widthFactor: i.isEven ? 0.35 : 0.5, child: const SkeletonBox(height: 10)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const SkeletonBox(width: 44, height: 12),
+                ],
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+/// Loading cards in a grid, like the menu: a photo and two lines each.
+class SkeletonGrid extends StatelessWidget {
+  const SkeletonGrid({super.key, this.count = 4, this.columns = 2, this.itemHeight = 252});
+  final int count;
+  final int columns;
+
+  /// The real card's height, so the grid does not move when the menu arrives.
+  final double itemHeight;
+
+  @override
+  Widget build(BuildContext context) => _Skeleton(
+    child: GridView(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: columns,
+        mainAxisExtent: itemHeight,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+      ),
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      children: [
+        for (var i = 0; i < count; i++)
+          const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: SkeletonBox(width: double.infinity, height: double.infinity, radius: 18),
+              ),
+              SizedBox(height: 10),
+              FractionallySizedBox(widthFactor: 0.7, child: SkeletonBox(height: 13)),
+              SizedBox(height: 6),
+              FractionallySizedBox(widthFactor: 0.35, child: SkeletonBox(height: 11)),
+            ],
+          ),
+      ],
+    ),
+  );
+}
+
+/// Loading cards side by side, like the dish carousel on Home.
+class SkeletonCarousel extends StatelessWidget {
+  const SkeletonCarousel({super.key, this.height = 136});
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => _Skeleton(
+    child: SizedBox(
+      height: height,
+      child: Row(
+        children: [
+          Expanded(flex: 5, child: SkeletonBox(height: height, radius: 24)),
+          const SizedBox(width: 12),
+          Expanded(flex: 2, child: SkeletonBox(height: height * 0.88, radius: 24)),
+        ],
+      ),
+    ),
+  );
+}
+
 /// Section title with an optional action on the right.
 class SectionHeader extends StatelessWidget {
   const SectionHeader({super.key, required this.title, this.action});

@@ -106,7 +106,7 @@ class _TabBody extends ConsumerWidget {
 
     if (filter.tab == ExploreTab.menu || filter.tab == ExploreTab.bites) {
       return menuAsync.when(
-        loading: () => const LoadingView(),
+        loading: () => const _GridSkeleton(),
         error: (e, _) => ErrorView(message: friendlyMessage(e), onRetry: () => ref.invalidate(menuProvider)),
         data: (menu) {
           final bites = filter.tab == ExploreTab.bites;
@@ -160,7 +160,7 @@ class _TabBody extends ConsumerWidget {
     }
 
     return actsAsync.when(
-      loading: () => const LoadingView(),
+      loading: () => const SkeletonRows(count: 3),
       error: (e, _) => ErrorView(message: friendlyMessage(e), onRetry: () => ref.invalidate(activitiesProvider)),
       data: (acts) {
         final henna = filter.tab == ExploreTab.henna;
@@ -256,4 +256,14 @@ class _HeritageHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The menu grid while it loads, with the same columns and card height as the real one.
+class _GridSkeleton extends StatelessWidget {
+  const _GridSkeleton();
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) => SkeletonGrid(columns: OasisLayout.gridColumns(c.maxWidth).clamp(2, 8), count: 4),
+  );
 }
