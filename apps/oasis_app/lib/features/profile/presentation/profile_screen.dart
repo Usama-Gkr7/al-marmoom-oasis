@@ -179,9 +179,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         // Until the first read arrives the list is unknown, not empty: show its shape, not "No transactions".
         if (!ref.watch(walletProvider).hasValue)
           const SkeletonRows(count: 3)
-        else if (wallet.ledger.isEmpty)
-          Text('No transactions yet.', style: OasisText.caption)
-        else ...[
+        else if (wallet.ledger.isEmpty) ...[
+          Text('No transactions yet. Top up to start paying with your wallet.', style: OasisText.caption),
+          OasisLink(label: 'Top up', onPressed: () => context.push('/top-up')),
+        ] else ...[
           for (final e in wallet.ledger.take(_allHistory ? 99 : 4)) LedgerRow(entry: e),
           if (wallet.ledger.length > 4 && !_allHistory)
             OasisLink(label: 'Show all', onPressed: () => setState(() => _allHistory = true)),

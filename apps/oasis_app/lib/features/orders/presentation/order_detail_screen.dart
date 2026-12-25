@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
@@ -31,10 +32,12 @@ class OrderDetailScreen extends ConsumerWidget {
           else if (async.hasError)
             ErrorView(message: friendlyMessage(async.error!), onRetry: () => ref.invalidate(ordersProvider))
           else
-            const EmptyState(
+            EmptyState(
               icon: Icons.receipt_long_outlined,
               title: 'Order not found',
               message: 'It may belong to another account.',
+              actionLabel: 'See my orders',
+              onAction: () => context.go('/orders'),
             ),
         ],
       );

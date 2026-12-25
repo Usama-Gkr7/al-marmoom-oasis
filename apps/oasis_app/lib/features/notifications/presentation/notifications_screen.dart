@@ -47,11 +47,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         else if (async.hasError && list.isEmpty)
           ErrorView(message: friendlyMessage(async.error!), onRetry: () => ref.invalidate(notificationsProvider))
         else if (list.isEmpty)
-          const EmptyState(
-            picture: OasisPhoto(OasisPhoto.dusk, alignment: Alignment(0, 0.1)),
+          EmptyState(
+            picture: const OasisPhoto(OasisPhoto.dusk, alignment: Alignment(0, 0.1)),
             icon: Icons.notifications_none_rounded,
             title: 'Nothing new for now',
             message: "We'll tell you here when your food or ride is ready",
+            actionLabel: 'Explore the oasis',
+            onAction: () => context.go('/explore'),
           )
         else
           GlassGroup(children: [for (final n in list) _NotificationRow(note: n)]),

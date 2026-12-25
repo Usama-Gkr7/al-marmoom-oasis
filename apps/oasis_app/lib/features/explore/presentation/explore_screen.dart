@@ -142,7 +142,14 @@ class _TabBody extends ConsumerWidget {
                 EmptyState(
                   icon: Icons.search_off_rounded,
                   title: 'No matches',
-                  message: bites ? 'No bites match your search.' : 'No dishes match your search.',
+                  message: q.isNotEmpty
+                      ? 'Try another word, like machboos or karak.'
+                      : 'Nothing in ${filter.category} right now.',
+                  // A category can hide the dish they want: one tap shows the whole menu.
+                  actionLabel: !bites && filter.category != 'All' ? 'Show all dishes' : null,
+                  onAction: !bites && filter.category != 'All'
+                      ? () => ref.read(exploreFilterProvider.notifier).category('All')
+                      : null,
                 )
               else
                 ItemGrid(items: items, soldOut: sold),
@@ -175,7 +182,7 @@ class _TabBody extends ConsumerWidget {
               const EmptyState(
                 icon: Icons.search_off_rounded,
                 title: 'No matches',
-                message: 'Nothing matches your search.',
+                message: 'Try another word, like camel or henna.',
               )
             else
               AdaptiveColumns(
