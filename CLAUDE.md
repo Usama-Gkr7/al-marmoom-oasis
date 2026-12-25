@@ -142,6 +142,15 @@ How to use them here:
 
 Priority when the add-ons disagree: (1) Project rules above, then the AI Blueprint feature loop, (2) Karpathy guidelines decide when to ask and how narrowly to change code, Ponytail decides how much code to write, (3) ECC decides the process: plan, test, review, verify, (4) unslop, Mobbin, UI UX Pro Max and Apple design decide how screens look and work within our brand. ECC's coverage targets apply to money, auth and data code; keep everything else small.
 
+## Security audit: Cloudflare security-audit skill
+
+Source: https://github.com/cloudflare/security-audit-skill (MIT). Skill in `.claude/skills/security-audit/` (copied and reviewed on 25 Dec 2026, see its `SOURCE.md`). Needs Node 18+ and git. Guidance by default: it does not start a full audit, launch agents or write files unless asked.
+- **Diff review** (one agent, minutes): use it on every change to money, points, wallet, payments, roles, Row Level Security or Edge Functions, as part of `/check` and `/audit`, next to security-reviewer and database-reviewer.
+- **Threat model draft**: write `THREAT-MODEL.md` once (guests, staff, kitchen, admin, the wallet ledger, My QR), so every review knows who can attack what.
+- **Full audit** (unit review): before Stripe top-ups go live and before launch. It is large (about 150 agents, about 3 hours for this repo by its own estimate): ask the user first, with the count and time.
+- The dependency check sends public package names and versions to OSV and the package registries: ask the user each time. Never point it at live services or production data; it reads source only.
+- Findings are leads, not proof: check each against the code before changing anything, and keep project rules (server-side money, append-only ledger, idempotency keys) as the fix direction.
+
 ## Token saving: Headroom (optional, on the developer's Mac)
 
 Source: https://github.com/headroomlabs-ai/headroom (Apache 2.0). Not files in this folder: a small proxy that runs on the developer's own Mac and shrinks what Claude Code reads (logs, test output, long JSON, tool results) before it goes to Anthropic. Nothing is sent to anyone else. Start Claude Code with `headroom wrap claude` instead of `claude`.
