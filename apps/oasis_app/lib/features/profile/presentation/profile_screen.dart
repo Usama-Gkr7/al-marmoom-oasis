@@ -10,9 +10,10 @@ import '../../../core/providers/theme_mode.dart';
 import '../../../core/widgets/device_tilt.dart';
 import '../../../core/widgets/member_tier_card.dart';
 import '../../../core/widgets/page.dart';
+import '../../../core/widgets/popular_dishes.dart';
 
 /// Profile, the guest's own space: the Oasis pass, Top up and My QR, and one short list for
-/// everything else (rewards, wallet history, sharing, settings).
+/// everything else (rewards, wallet history, sharing, settings), then the best sellers.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -91,6 +92,8 @@ class ProfileScreen extends ConsumerWidget {
             _LinkRow(icon: Icons.settings_outlined, title: 'Settings', route: '/settings'),
           ],
         ),
+        const SectionHeader(title: 'Popular dishes'),
+        const PopularDishes(),
       ],
     );
   }
