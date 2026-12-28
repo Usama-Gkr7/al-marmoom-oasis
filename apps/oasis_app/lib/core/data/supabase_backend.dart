@@ -150,11 +150,31 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<UserProfile?> verifyCode(String email, String code) => _guard(() async {
     if (!RegExp(r'^\d{6}$').hasMatch(code.trim())) throw const ValidationFailure('Enter the 6-digit code.');
-    await _db.auth.verifyOTP(email: email.trim().toLowerCase(), token: code.trim(), type: OtpType.email);
+    try {
+      await _db.auth.verifyOTP(email: email.trim().toLowerCase(), token: code.trim(), type: OtpType.email);
+    } on AuthException {
+      // The App Store / Play Store review account signs in with a fixed code the server checks;
+      // for everyone else this answers "wrong code" and the original error stands.
+      if (!await _reviewSignIn(email, code)) rethrow;
+    }
     final profile = await _profile();
     // A new guest has no name yet; the app then asks for their details.
     return (profile.fullName.trim().isEmpty) ? null : profile;
   });
+
+  /// Tries the store-review sign-in (review-sign-in Edge Function). True when it opened a session.
+  Future<bool> _reviewSignIn(String email, String code) async {
+    try {
+      final r = await _db.functions.invoke('review-sign-in', body: {'email': email.trim(), 'code': code.trim()});
+      final token = ((r.data as Map?)?['data'] as Map?)?['refresh_token'];
+      if (token is! String || token.isEmpty) return false;
+      await _db.auth.setSession(token);
+      return true;
+    } on FunctionException catch (e) {
+      if (e.status == 429) throw const ValidationFailure('Too many wrong codes. Wait 15 minutes and try again.');
+      return false;
+    }
+  }
 
   @override
   Future<UserProfile> createProfile({

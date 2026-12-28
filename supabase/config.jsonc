@@ -469,7 +469,8 @@
   // send-push is called by the database (private.dispatch_push) without a user login; it only ever
   // sends a recent, unsent push notification once, so it needs no JWT.
   "functions": {
-    "send-push": { "verify_jwt": false }
+    "send-push": { "verify_jwt": false },
+    "review-sign-in": { "verify_jwt": false }
   },
 
   "analytics": {
