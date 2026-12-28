@@ -94,6 +94,8 @@ class ProfileScreen extends ConsumerWidget {
         ),
         const SectionHeader(title: 'Popular dishes'),
         const PopularDishes(),
+        const SectionHeader(title: 'Popular rides'),
+        const PopularRides(),
       ],
     );
   }

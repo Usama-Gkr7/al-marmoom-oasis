@@ -55,3 +55,35 @@ class PopularDishes extends ConsumerWidget {
     );
   }
 }
+
+/// The rides (camel, horse, pony) as spotlight cards, from their lowest price. Tap to book.
+class PopularRides extends ConsumerWidget {
+  const PopularRides({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final acts = ref.watch(activitiesProvider);
+    return acts.when(
+      loading: () => const SkeletonCarousel(),
+      error: (e, _) => ErrorView(message: friendlyMessage(e), onRetry: () => ref.invalidate(activitiesProvider)),
+      data: (all) {
+        final rides = all.where((a) => a.kind != ActivityKind.henna).toList();
+        if (rides.isEmpty) return const SizedBox.shrink();
+        return SpotlightCarousel(
+          entries: [
+            for (final r in rides)
+              SpotlightEntry(
+                tag: r.station,
+                title: r.name,
+                meta: r.description,
+                price: 'from ${Money.format(r.fromPriceFils)}',
+                image: CatalogImage(art: r.art, photo: r.photo),
+                heroTag: 'spot/${r.id}',
+                onOpen: () => showActivitySheet(context, r, heroTag: 'spot/${r.id}'),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}

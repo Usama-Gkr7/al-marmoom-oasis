@@ -108,7 +108,7 @@ class _PromoCarouselState extends State<PromoCarousel> with SingleTickerProvider
               ],
             ),
             radius: 22,
-            height: 140,
+            height: 170,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(22),
               child: Stack(
@@ -215,7 +215,7 @@ class _Slide extends StatelessWidget {
             ),
             Positioned(
               left: 20,
-              top: 18,
+              top: 22,
               width: c.maxWidth * 0.58,
               child: Column(
                 key: ValueKey(active),
@@ -242,7 +242,7 @@ class _Slide extends StatelessWidget {
                       promo.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: OasisText.heading.copyWith(fontSize: 22, height: 1.05, color: _trim),
+                      style: OasisText.heading.copyWith(fontSize: 24, height: 1.05, color: _trim),
                     ),
                   ),
                   const SizedBox(height: 3),
