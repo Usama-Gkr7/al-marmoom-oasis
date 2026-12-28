@@ -127,7 +127,7 @@ class _CartBar extends StatelessWidget {
         child: GlassBox(
           style: GlassStyle.smoke,
           radius: OasisRadius.card + 4,
-          padding: const EdgeInsets.fromLTRB(18, 10, 10, 10),
+          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
           child: Row(
             children: [
               PopOnChange(
@@ -162,8 +162,8 @@ class _CartBar extends StatelessWidget {
                 child: GlassBox(
                   style: GlassStyle.gold,
                   radius: OasisRadius.button,
-                  height: 46,
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  height: 40,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   alignment: Alignment.center,
                   child: Text('Review order', style: OasisText.bodyStrong.copyWith(color: OasisColors.onCta)),
                 ),

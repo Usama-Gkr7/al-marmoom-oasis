@@ -23,8 +23,8 @@ class OasisBottomNav extends StatelessWidget {
   final int index;
   final ValueChanged<int> onTap;
 
-  static const _height = 64.0;
-  static const _radius = 32.0;
+  static const _height = OasisSize.nav;
+  static const _radius = OasisSize.nav / 2;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +35,7 @@ class OasisBottomNav extends StatelessWidget {
         style: GlassStyle.dock,
         radius: _radius,
         height: _height,
-        padding: const EdgeInsets.all(6),
+        padding: const EdgeInsets.all(5),
         child: Stack(
           children: [
             AnimatedAlign(
@@ -47,7 +47,7 @@ class OasisBottomNav extends StatelessWidget {
                 heightFactor: 1,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: GlassBox(style: GlassStyle.lens, radius: _radius - 6),
+                  child: GlassBox(style: GlassStyle.lens, radius: _radius - 5),
                 ),
               ),
             ),
@@ -101,7 +101,7 @@ class _DockButton extends StatelessWidget {
                   duration: const Duration(milliseconds: 500),
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 250),
-                    child: BrandIcon(item.icon, key: ValueKey(selected), size: 24, color: color),
+                    child: BrandIcon(item.icon, key: ValueKey(selected), size: OasisSize.navIcon, color: color),
                   ),
                 ),
                 if (item.badge > 0)

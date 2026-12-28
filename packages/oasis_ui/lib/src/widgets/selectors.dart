@@ -31,8 +31,8 @@ class OasisChip extends StatelessWidget {
               key: ValueKey(selected),
               style: selected ? GlassStyle.ink : GlassStyle.card,
               radius: OasisRadius.pill,
-              height: 40,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              height: OasisSize.chip,
+              padding: const EdgeInsets.symmetric(horizontal: 13),
               alignment: Alignment.center,
               child: Text(
                 label,
@@ -58,9 +58,9 @@ class SegmentedTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     return GlassBox(
       style: GlassStyle.track,
-      radius: 16,
-      height: 54,
-      padding: const EdgeInsets.all(4),
+      radius: 11,
+      height: OasisSize.tabs,
+      padding: const EdgeInsets.all(3),
       child: LayoutBuilder(
         builder: (context, c) {
           final w = c.maxWidth / labels.length;
@@ -73,7 +73,7 @@ class SegmentedTabs extends StatelessWidget {
                 top: 0,
                 bottom: 0,
                 width: w,
-                child: GlassBox(style: GlassStyle.tabPill, radius: 12),
+                child: GlassBox(style: GlassStyle.tabPill, radius: 8),
               ),
               Row(
                 children: [

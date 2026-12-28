@@ -42,9 +42,9 @@ class OasisButton extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (loading)
-          SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4, color: fg))
+          SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.2, color: fg))
         else ...[
-          if (icon != null) ...[BrandIcon(icon, size: 20, color: fg), const SizedBox(width: 8)],
+          if (icon != null) ...[BrandIcon(icon, size: OasisSize.icon - 2, color: fg), const SizedBox(width: 8)],
           Flexible(
             child: Text(
               label,
@@ -63,8 +63,8 @@ class OasisButton extends StatelessWidget {
     Widget box = GlassBox(
       style: glass,
       radius: OasisRadius.button,
-      height: 54,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      height: OasisSize.button,
+      padding: const EdgeInsets.symmetric(horizontal: 18),
       child: ExcludeSemantics(child: content),
     );
     // No moving shine on the night theme's matte button: calm, not glossy.
@@ -97,7 +97,7 @@ class OasisLink extends StatelessWidget {
       onTap: onPressed,
       semanticLabel: label,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+        constraints: const BoxConstraints(minHeight: OasisSize.tap, minWidth: OasisSize.tap),
         child: Center(
           widthFactor: 1,
           child: Text(
@@ -128,7 +128,7 @@ class OasisTextAction extends StatelessWidget {
       semanticLabel: label,
       scale: 0.95,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+        constraints: const BoxConstraints(minHeight: OasisSize.tap, minWidth: OasisSize.tap),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
           child: Center(widthFactor: 1, child: Text(label, style: OasisText.label)),
@@ -146,7 +146,7 @@ class OasisIconButton extends StatelessWidget {
     required this.onPressed,
     required this.semanticLabel,
     this.badge = false,
-    this.size = 44,
+    this.size = OasisSize.iconButton,
   });
 
   final double size;
@@ -161,26 +161,32 @@ class OasisIconButton extends StatelessWidget {
       onTap: onPressed,
       semanticLabel: semanticLabel,
       scale: 0.95,
-      child: GlassBox(
-        style: GlassStyle.frostedFlat,
-        radius: 14,
-        width: size,
-        height: size,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            BrandIcon(icon, size: 21),
-            if (badge)
-              Positioned(
-                top: 10,
-                right: 11,
-                child: Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(color: OasisColors.badge, shape: BoxShape.circle),
-                ),
-              ),
-          ],
+      // The glass is drawn at [size]; the tap area around it stays 44.
+      child: SizedBox.square(
+        dimension: size < OasisSize.tap ? OasisSize.tap : size,
+        child: Center(
+          child: GlassBox(
+            style: GlassStyle.frostedFlat,
+            radius: size * 0.32,
+            width: size,
+            height: size,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                BrandIcon(icon, size: size * 0.5),
+                if (badge)
+                  Positioned(
+                    top: size * 0.22,
+                    right: size * 0.24,
+                    child: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(color: OasisColors.badge, shape: BoxShape.circle),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -201,8 +207,8 @@ class AddButton extends StatelessWidget {
       semanticLabel: semanticLabel,
       scale: 0.85,
       child: SizedBox(
-        width: 44,
-        height: 44,
+        width: OasisSize.tap,
+        height: OasisSize.tap,
         child: Center(
           child: GlassBox(
             // A soft light rim at night, so it stands out on the dark cards.
@@ -212,10 +218,10 @@ class AddButton extends StatelessWidget {
                     border: Color(0x40FFFFFF),
                   )
                 : const GlassStyle(fill: CssLinear(135, [Color(0xFF3A3A3A), Color(0xFF111111)])),
-            radius: 11,
-            width: 32,
-            height: 32,
-            child: BrandIcon(Icons.add_rounded, color: OasisColors.onInk, size: 20),
+            radius: 10,
+            width: 28,
+            height: 28,
+            child: BrandIcon(Icons.add_rounded, color: OasisColors.onInk, size: 18),
           ),
         ),
       ),

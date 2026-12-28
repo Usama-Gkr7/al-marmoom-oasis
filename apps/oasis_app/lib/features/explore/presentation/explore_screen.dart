@@ -40,14 +40,14 @@ class ExploreScreen extends ConsumerWidget {
               child: GlassBox(
                 style: GlassStyle.frostedFlat,
                 radius: OasisRadius.pill,
-                height: 40,
+                height: OasisSize.chip,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    OasisIcon(OasisIcons.star, size: 18, color: OasisColors.accent),
+                    OasisIcon(OasisIcons.star, size: 16, color: OasisColors.accent),
                     const SizedBox(width: 6),
-                    Text('$points points', style: OasisText.number.copyWith(fontSize: 14)),
+                    Text('$points points', style: OasisText.number.copyWith(fontSize: 13)),
                   ],
                 ),
               ),

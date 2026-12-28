@@ -62,14 +62,14 @@ void main() {
     // Mid-flight the photo travels in the overlay between the grid and the sheet.
     expect(find.byWidgetPredicate((w) => w is Hero && w.tag == 'grid/visit'), findsNWidgets(2));
     await _settle(t);
-    final add = find.textContaining('Add to order');
+    final add = find.textContaining('Add to order ·');
     expect(add, findsOneWidget);
 
     // Mains suggest drinks and bites to complete the meal; drag the sheet down from there.
     expect(find.text('Complete the meal'), findsOneWidget);
     await t.drag(find.text('Complete the meal'), const Offset(0, 300));
     await _settle(t);
-    expect(find.textContaining('Add to order'), findsNothing);
+    expect(find.textContaining('Add to order ·'), findsNothing);
   });
 
   testWidgets('tablets get the side menu, split Home and a centred item card', (t) async {
@@ -89,7 +89,7 @@ void main() {
     await t.tap(find.text('Pizza Margherita').first);
     await _settle(t);
     // On big screens the detail opens as a card in the middle, not a bottom sheet.
-    final add = find.textContaining('Add to order');
+    final add = find.textContaining('Add to order ·');
     expect(add, findsOneWidget);
     final card = t.getRect(find.ancestor(of: add, matching: find.byType(GlassBox)).last);
     expect(card.width, lessThanOrEqualTo(OasisLayout.dialog));
@@ -102,6 +102,6 @@ void main() {
     await t.pump(const Duration(milliseconds: 100));
     expect(find.text('Added to order'), findsOneWidget);
     await _settle(t);
-    expect(find.textContaining('Add to order'), findsNothing);
+    expect(find.textContaining('Add to order ·'), findsNothing);
   });
 }

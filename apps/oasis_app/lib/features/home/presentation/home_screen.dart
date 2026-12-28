@@ -319,7 +319,7 @@ class _QuickAction extends StatelessWidget {
         scale: 0.94,
         child: Column(
           children: [
-            PorcelainTile(icon: icon, size: 54),
+            PorcelainTile(icon: icon, size: 48),
             const SizedBox(height: 6),
             ExcludeSemantics(
               child: Text(

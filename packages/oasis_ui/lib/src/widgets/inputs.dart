@@ -54,11 +54,15 @@ class OasisTextField extends StatelessWidget {
         GlassBox(
           style: errorText != null ? GlassStyle.card.copyWith(border: OasisColors.danger) : GlassStyle.card,
           radius: OasisRadius.input,
-          height: 56,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          // A field without a visible label is a search bar: shorter, as on iPhone.
+          height: showLabel ? OasisSize.field : OasisSize.search,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Row(
             children: [
-              if (icon != null) ...[BrandIcon(icon, size: 22, color: OasisColors.ink), const SizedBox(width: 12)],
+              if (icon != null) ...[
+                BrandIcon(icon, size: OasisSize.icon, color: OasisColors.ink),
+                const SizedBox(width: 10),
+              ],
               if (prefixText != null) ...[
                 Text(prefixText!, style: OasisText.bodyStrong.copyWith(color: OasisColors.muted)),
                 const SizedBox(width: 8),

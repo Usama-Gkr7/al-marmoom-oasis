@@ -196,7 +196,7 @@ class _DigitBox extends StatelessWidget {
               )
             : GlassStyle.card,
         radius: OasisRadius.input,
-        height: 60,
+        height: 52,
         alignment: Alignment.center,
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 300),

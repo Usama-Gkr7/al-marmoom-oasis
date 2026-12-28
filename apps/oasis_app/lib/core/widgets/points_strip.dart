@@ -18,8 +18,8 @@ class PointsStrip extends StatelessWidget {
         children: [
           CoinSpin(
             child: Container(
-              width: 42,
-              height: 42,
+              width: 36,
+              height: 36,
               // A quiet matte tile with an ivory star at night; the accent tile by day.
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),

@@ -153,7 +153,7 @@ class InviteScreen extends ConsumerWidget {
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.fromLTRB(14, 0, 4, 0),
-          height: 54,
+          height: OasisSize.field,
           decoration: BoxDecoration(
             color: OasisColors.glassFill,
             borderRadius: BorderRadius.circular(14),
