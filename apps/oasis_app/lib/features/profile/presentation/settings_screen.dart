@@ -170,7 +170,7 @@ class _Toggle extends StatelessWidget {
       onTap: () => onChanged(!value),
       scale: 0.99,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+        padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
         child: Row(
           children: [
             PorcelainTile(icon: icon),
@@ -204,7 +204,7 @@ class _InfoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = danger ? OasisColors.danger : OasisColors.ink;
     final row = Padding(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         children: [
           PorcelainTile(icon: icon, danger: danger),

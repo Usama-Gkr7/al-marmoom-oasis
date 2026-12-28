@@ -161,8 +161,8 @@ abstract final class OasisRadius {
   static const small = 10.0;
   static const input = 11.0;
   static const row = 12.0;
-  static const button = 13.0;
-  static const card = 14.0;
+  static const button = 12.0;
+  static const card = 13.0;
   static const nav = 22.0;
   static const hero = 18.0;
   static const pill = 999.0;
@@ -182,16 +182,16 @@ abstract final class OasisSpace {
 
 /// Control sizes, close to iPhone apps. Visible sizes; every tap area stays 44 or more.
 abstract final class OasisSize {
-  static const button = 50.0;
-  static const field = 48.0;
-  static const search = 40.0;
-  static const tabs = 36.0;
-  static const chip = 34.0;
-  static const iconButton = 38.0;
+  static const button = 44.0;
+  static const field = 42.0;
+  static const search = 36.0;
+  static const tabs = 32.0;
+  static const chip = 30.0;
+  static const iconButton = 34.0;
   static const tap = 44.0;
-  static const nav = 56.0;
-  static const navIcon = 22.0;
-  static const icon = 20.0;
+  static const nav = 50.0;
+  static const navIcon = 20.0;
+  static const icon = 18.0;
 }
 
 /// Screen sizes, from the prototype's phone, tablet and web modes.

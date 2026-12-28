@@ -118,57 +118,63 @@ class _CartBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A slim bar; the whole bar opens the order, so the small button is not the only target.
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
       child: PopOnChange(
         trigger: cart.itemCount,
         scale: 1.02,
         duration: const Duration(milliseconds: 500),
-        child: GlassBox(
-          style: GlassStyle.smoke,
-          radius: OasisRadius.card + 4,
-          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-          child: Row(
-            children: [
-              PopOnChange(
-                trigger: cart.itemCount,
-                scale: 1.15,
-                duration: const Duration(milliseconds: 400),
-                child: Container(
-                  key: CartBadgeKey.instance,
-                  constraints: const BoxConstraints(minWidth: 24),
-                  height: 24,
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  alignment: Alignment.center,
-                  // White on the black cart bar in both themes.
-                  decoration: BoxDecoration(color: OasisColors.onInk, borderRadius: BorderRadius.circular(12)),
-                  child: Text(
-                    '${cart.itemCount}',
-                    style: OasisText.micro.copyWith(color: OasisColors.black, fontSize: 12),
+        child: Pressable(
+          onTap: () => context.push('/review'),
+          semanticLabel: 'Review order, ${cart.itemCount} items, ${Money.format(cart.totalFils)}',
+          scale: 0.98,
+          child: GlassBox(
+            style: GlassStyle.smoke,
+            radius: OasisRadius.card + 2,
+            height: OasisSize.tap,
+            padding: const EdgeInsets.fromLTRB(12, 5, 5, 5),
+            child: Row(
+              children: [
+                PopOnChange(
+                  trigger: cart.itemCount,
+                  scale: 1.15,
+                  duration: const Duration(milliseconds: 400),
+                  child: Container(
+                    key: CartBadgeKey.instance,
+                    constraints: const BoxConstraints(minWidth: 20),
+                    height: 20,
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    alignment: Alignment.center,
+                    // White on the black cart bar in both themes.
+                    decoration: BoxDecoration(color: OasisColors.onInk, borderRadius: BorderRadius.circular(10)),
+                    child: Text(
+                      '${cart.itemCount}',
+                      style: OasisText.micro.copyWith(color: OasisColors.black, fontSize: 11),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  Money.format(cart.totalFils),
-                  style: OasisText.number.copyWith(color: OasisColors.onInk, fontSize: 16, fontWeight: FontWeight.w700),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    Money.format(cart.totalFils),
+                    style: OasisText.number.copyWith(
+                      color: OasisColors.onInk,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
-              ),
-              Pressable(
-                onTap: () => context.push('/review'),
-                semanticLabel: 'Review order',
-                scale: 0.95,
-                child: GlassBox(
+                GlassBox(
                   style: GlassStyle.gold,
-                  radius: OasisRadius.button,
-                  height: 40,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  radius: OasisRadius.button - 2,
+                  height: 34,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
                   alignment: Alignment.center,
-                  child: Text('Review order', style: OasisText.bodyStrong.copyWith(color: OasisColors.onCta)),
+                  child: Text('Review order', style: OasisText.label.copyWith(color: OasisColors.onCta, fontSize: 13)),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

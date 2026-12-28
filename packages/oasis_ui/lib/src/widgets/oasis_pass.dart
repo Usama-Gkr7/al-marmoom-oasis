@@ -34,9 +34,9 @@ class OasisPass extends StatelessWidget {
   /// e.g. "589 to Platinum", or "Top level".
   final String nextLabel;
 
-  static const height = 196.0;
+  static const height = 176.0;
   static const radius = 18.0;
-  static const stubWidth = 96.0;
+  static const stubWidth = 86.0;
   static const _notch = 10.0;
   static const _ink = Color(0xFFFFFFFF);
   static const _soft = Color(0xB8FFFFFF);
@@ -82,7 +82,7 @@ class OasisPass extends StatelessWidget {
                         ),
                         const RepaintBoundary(child: CustomPaint(painter: _LatticePainter())),
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(18, 16, 16, 14),
+                          padding: const EdgeInsets.fromLTRB(16, 14, 14, 12),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -108,7 +108,7 @@ class OasisPass extends StatelessWidget {
                                 child: Text(
                                   '$tierLabel Pass',
                                   maxLines: 1,
-                                  style: OasisText.heading.copyWith(fontSize: 29, color: _ink, height: 1.05),
+                                  style: OasisText.heading.copyWith(fontSize: 26, color: _ink, height: 1.05),
                                 ),
                               ),
                               const Spacer(),
@@ -145,8 +145,8 @@ class OasisPass extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Container(
-                              width: 58,
-                              height: 58,
+                              width: 50,
+                              height: 50,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: _ink,
@@ -155,7 +155,7 @@ class OasisPass extends StatelessWidget {
                                   BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 3)),
                                 ],
                               ),
-                              child: const Icon(Icons.qr_code_2_rounded, size: 46, color: Color(0xFF111111)),
+                              child: const Icon(Icons.qr_code_2_rounded, size: 40, color: Color(0xFF111111)),
                             ),
                             const SizedBox(height: 8),
                             Text(
@@ -188,7 +188,7 @@ class _Figure extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       Text(label, style: OasisText.caption.copyWith(color: OasisPass._soft, fontSize: 11.5, height: 1.2)),
-      Text(value, style: OasisText.number.copyWith(color: OasisPass._ink, fontSize: 18, height: 1.25)),
+      Text(value, style: OasisText.number.copyWith(color: OasisPass._ink, fontSize: 16, height: 1.25)),
     ],
   );
 }

@@ -106,7 +106,7 @@ class GlassGroup extends StatelessWidget {
 /// A raised porcelain tile with a graphite icon: white with a lit top edge and a soft drop shadow
 /// in light, a lifted charcoal tile with an ivory icon in dark. [danger] gives the icon the danger colour.
 class PorcelainTile extends StatelessWidget {
-  const PorcelainTile({super.key, required this.icon, this.size = 44, this.danger = false});
+  const PorcelainTile({super.key, required this.icon, this.size = 38, this.danger = false});
 
   final IconData icon;
   final double size;
