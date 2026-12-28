@@ -41,6 +41,12 @@ class _Trim {
   );
 }
 
+_Trim _trimFor(TierFinish finish) => switch (finish) {
+  TierFinish.gold => OasisColors.isDark ? _Trim.matteGold : _Trim.gold,
+  TierFinish.platinum => _Trim.platinum,
+  TierFinish.diamond => _Trim.diamond,
+};
+
 /// The printing on the card: carbon (night) or white ceramic (day).
 class _Ink {
   const _Ink({required this.ink, required this.soft, required this.track, required this.etched});
@@ -121,6 +127,10 @@ class TierCard extends StatefulWidget {
     TierFinish.diamond => _Trim.diamond.name,
   };
 
+  /// The tier's metal, light to deep, as the current theme shows it: for progress towards a tier.
+  static List<Color> metal(TierFinish finish) =>
+      OasisColors.isDark ? _trimFor(finish).metal.sublist(0, 3) : _ceramicTrim(finish).edge;
+
   /// How thick the card looks: the edge below its face.
   static const thickness = 4.0;
 
@@ -156,11 +166,7 @@ class _TierCardState extends State<TierCard> with SingleTickerProviderStateMixin
     if (old.finish != widget.finish) HapticFeedback.heavyImpact();
   }
 
-  _Trim get _trim => switch (widget.finish) {
-    TierFinish.gold => OasisColors.isDark ? _Trim.matteGold : _Trim.gold,
-    TierFinish.platinum => _Trim.platinum,
-    TierFinish.diamond => _Trim.diamond,
-  };
+  _Trim get _trim => _trimFor(widget.finish);
 
   @override
   Widget build(BuildContext context) {
@@ -700,4 +706,91 @@ class _TrimPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_TrimPainter old) => old.t != t || old.trim != trim;
+}
+
+/// A small, tilted preview of a tier's card (ceramic by day, carbon at night), for showing the
+/// card a guest is working towards. Only the chip and the tier name, no numbers. Decorative: the
+/// text beside it says which tier it is.
+class TierCardPreview extends StatelessWidget {
+  const TierCardPreview({super.key, required this.finish, required this.label, this.width = 104});
+
+  final TierFinish finish;
+  final String label;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final ceramic = !OasisColors.isDark;
+    final trim = _trimFor(finish);
+    final height = width * 0.64;
+    final r = BorderRadius.circular(width * 0.09);
+    return ExcludeSemantics(
+      child: Transform.rotate(
+        angle: -0.1,
+        child: Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            borderRadius: r,
+            boxShadow: [
+              BoxShadow(
+                color: ceramic ? const Color(0x24000000) : const Color(0x66000000),
+                offset: const Offset(0, 8),
+                blurRadius: 18,
+                spreadRadius: -4,
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: r,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: CustomPaint(painter: ceramic ? _CeramicPainter(_ceramicTrim(finish)) : const _CarbonPainter()),
+                ),
+                if (!ceramic) ...[
+                  Positioned.fill(child: CustomPaint(painter: _StarLatticePainter(trim.metal.first))),
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: r,
+                        border: Border.all(color: trim.metal[1], width: 1.2),
+                      ),
+                    ),
+                  ),
+                ],
+                Padding(
+                  padding: EdgeInsets.all(width * 0.1),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Transform.scale(
+                        alignment: Alignment.topLeft,
+                        scale: width / 190,
+                        child: _Chip(trim: trim),
+                      ),
+                      Text(
+                        label.toUpperCase(),
+                        maxLines: 1,
+                        style: OasisText.h2.copyWith(
+                          fontFamily: OasisText.serifFamily,
+                          package: 'oasis_ui',
+                          fontWeight: FontWeight.w600,
+                          height: 1,
+                          fontSize: width * 0.105,
+                          letterSpacing: width * 0.02,
+                          color: ceramic ? _ceramicName(finish) : trim.name,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

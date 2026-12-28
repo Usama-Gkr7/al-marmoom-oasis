@@ -1,0 +1,312 @@
+{
+ "communities": {
+  "0": [
+   "docs_paid_services_apple_developer_program",
+   "docs_paid_services_appsflyer",
+   "docs_paid_services_branch",
+   "docs_paid_services_codemagic",
+   "docs_paid_services_domain_name",
+   "docs_paid_services_figma",
+   "docs_paid_services_firebase_cloud_messaging",
+   "docs_paid_services_firebase_remote_config",
+   "docs_paid_services_github",
+   "docs_paid_services_google_play_console",
+   "docs_paid_services_google_workspace",
+   "docs_paid_services_paid_services_and_costs",
+   "docs_paid_services_sentry",
+   "docs_paid_services_shorebird",
+   "docs_paid_services_supabase",
+   "docs_project_brief_flutter_front_end",
+   "docs_project_brief_supabase_backend",
+   "docs_project_brief_supabase_realtime",
+   "docs_prototype_guide_orders_tab",
+   "docs_roadmap_automatic_invite_links_branch_or_appsflyer",
+   "docs_roadmap_over_the_air_fixes_and_crash_reports"
+  ],
+  "1": [
+   "docs_decisions_cash_top_up_limit_without_manager",
+   "docs_decisions_offline_staff_tablet_behaviour",
+   "docs_decisions_open_decisions_with_starting_points",
+   "docs_decisions_points_earn_rate",
+   "docs_decisions_referral_amounts",
+   "docs_decisions_refunds_of_unused_balance",
+   "docs_decisions_tier_levels",
+   "docs_decisions_wallet_credit_expiry",
+   "docs_decisions_wallet_pin_amount",
+   "docs_project_brief_closed_loop_wallet_and_vat_legal_check",
+   "docs_project_brief_end_of_shift_cash_reconciliation",
+   "docs_project_brief_open_questions",
+   "docs_project_brief_vat_5_included_in_prices",
+   "docs_prototype_guide_1_point_per_aed",
+   "docs_prototype_guide_cash_limit_aed_2_000_without_manager",
+   "docs_prototype_guide_member_tiers_sand_dune_falcon",
+   "docs_prototype_guide_review_order_screen",
+   "docs_prototype_guide_staff_app",
+   "docs_prototype_guide_wallet_pin_above_aed_200",
+   "docs_staged_plan_and_flows_decisions_needed_before_stage_1"
+  ],
+  "2": [
+   "docs_project_brief_groups_and_parties",
+   "docs_project_brief_suggested_build_order",
+   "docs_staged_flows_combined_flow_diagram",
+   "docs_staged_flows_counter_staff_flow_diagram",
+   "docs_staged_flows_guest_flow_diagram",
+   "docs_staged_flows_how_everything_flows_staged_flows",
+   "docs_staged_flows_kitchen_flow_diagram",
+   "docs_staged_flows_rides_flow_diagram",
+   "docs_staged_plan_and_flows_al_marmoom_oasis_staged_plan_and_flows",
+   "docs_staged_plan_and_flows_combined_flow",
+   "docs_staged_plan_and_flows_counter_staff_flow",
+   "docs_staged_plan_and_flows_guest_flow",
+   "docs_staged_plan_and_flows_held_kitchen_tickets",
+   "docs_staged_plan_and_flows_kitchen_flow",
+   "docs_staged_plan_and_flows_rides_flow",
+   "docs_staged_plan_and_flows_staff_counter_rules",
+   "docs_staged_plan_and_flows_stage_1_build_order",
+   "docs_staged_plan_and_flows_stage_1_launch",
+   "docs_staged_plan_and_flows_stage_2_queues",
+   "docs_staged_plan_and_flows_stage_3_growth"
+  ],
+  "3": [
+   "docs_paid_services_stripe",
+   "docs_project_brief_al_marmoom_oasis_app_project_brief",
+   "docs_project_brief_append_only_wallet_ledger",
+   "docs_project_brief_audit_log",
+   "docs_project_brief_cash_top_up_at_counter",
+   "docs_project_brief_database_tables",
+   "docs_project_brief_kitchen_display_and_runner_screen",
+   "docs_project_brief_loyalty_points_ledger",
+   "docs_project_brief_manual_order_for_guests_without_data",
+   "docs_project_brief_money_in_stripe_or_cash_only",
+   "docs_project_brief_money_out_wallet_only",
+   "docs_project_brief_on_site_connectivity_in_al_qudra",
+   "docs_project_brief_packages_adult_aed_100_child_aed_50",
+   "docs_project_brief_pay_and_place_order_function",
+   "docs_project_brief_prepaid_wallet",
+   "docs_project_brief_stripe_top_up_with_verified_webhook",
+   "docs_prototype_guide_my_qr_for_cash_top_up",
+   "docs_prototype_guide_top_up_screen"
+  ],
+  "4": [
+   "docs_project_brief_admin_web_dashboard",
+   "docs_prototype_guide_admin_analytics_overview",
+   "docs_prototype_guide_admin_panel",
+   "docs_prototype_guide_bites",
+   "docs_prototype_guide_clickable_html_prototype",
+   "docs_prototype_guide_explore_tab",
+   "docs_prototype_guide_guest_app",
+   "docs_prototype_guide_henna_painting",
+   "docs_prototype_guide_heritage_offers_carousel",
+   "docs_prototype_guide_home_screen",
+   "docs_prototype_guide_kitchen_web_app",
+   "docs_prototype_guide_menu_items",
+   "docs_prototype_guide_profile_tab",
+   "docs_prototype_guide_prototype_guide",
+   "docs_prototype_guide_referral_invite_friends",
+   "docs_prototype_guide_sold_out_switch"
+  ],
+  "5": [
+   "docs_paid_services_resend",
+   "docs_project_brief_counter_qr_signed_token",
+   "docs_project_brief_email_or_phone_otp_login",
+   "docs_project_brief_row_level_security",
+   "docs_prototype_guide_black_and_royal_gold_theme",
+   "docs_prototype_guide_decisions_changed_after_the_brief",
+   "docs_prototype_guide_design_system",
+   "docs_prototype_guide_email_plus_one_time_code_login",
+   "docs_prototype_guide_fully_manual_walk_in_order",
+   "docs_prototype_guide_liquid_glass_and_micro_animations",
+   "docs_prototype_guide_place_order_without_qr_scan",
+   "docs_prototype_guide_user_type_role_switch"
+  ],
+  "6": [
+   "docs_decisions_arabic_text_owner",
+   "docs_project_brief_server_side_pricing",
+   "docs_prototype_guide_dark_theme",
+   "docs_roadmap_arabic_language_right_to_left",
+   "docs_roadmap_dark_theme_in_stage_2",
+   "docs_roadmap_kept_out_of_stage_1_on_purpose",
+   "docs_roadmap_simple_referral_code_and_share_link",
+   "docs_roadmap_stage_1_2_3_roadmap",
+   "docs_roadmap_stage_1_launch_roadmap",
+   "docs_roadmap_stage_2_queues_and_polish_roadmap",
+   "docs_roadmap_wallet_ledger_and_safe_pricing"
+  ],
+  "7": [
+   "docs_decisions_activity_time_slots",
+   "docs_decisions_reward_values_and_points_expiry",
+   "docs_project_brief_al_marmoom_oasis_venue",
+   "docs_roadmap_al_badya_village_evening",
+   "docs_roadmap_al_khayma_menu_and_venue",
+   "docs_roadmap_spend_points_on_rewards",
+   "docs_roadmap_stage_3_growth_roadmap",
+   "docs_roadmap_time_slot_bookings"
+  ],
+  "8": [
+   "docs_decisions_ride_capacity_per_animal",
+   "docs_decisions_table_count_and_stay",
+   "docs_project_brief_35_tables_with_90_minute_stay",
+   "docs_project_brief_activity_lines_rides",
+   "docs_project_brief_allocation_engine",
+   "docs_project_brief_tables_and_waiting_list_flow",
+   "docs_prototype_guide_rides_and_tours"
+  ]
+ },
+ "cohesion": {
+  "0": 0.11904761904761904,
+  "1": 0.11578947368421053,
+  "2": 0.15263157894736842,
+  "3": 0.20261437908496732,
+  "4": 0.16666666666666666,
+  "5": 0.16666666666666666,
+  "6": 0.23636363636363636,
+  "7": 0.25,
+  "8": 0.3333333333333333
+ },
+ "gods": [
+  {
+   "id": "docs_project_brief_al_marmoom_oasis_app_project_brief",
+   "label": "Al Marmoom Oasis App Project Brief",
+   "degree": 23
+  },
+  {
+   "id": "docs_paid_services_paid_services_and_costs",
+   "label": "Paid services and costs",
+   "degree": 16
+  },
+  {
+   "id": "docs_decisions_open_decisions_with_starting_points",
+   "label": "Open decisions with starting points",
+   "degree": 15
+  },
+  {
+   "id": "docs_staged_plan_and_flows_al_marmoom_oasis_staged_plan_and_flows",
+   "label": "Al Marmoom Oasis Staged Plan and Flows",
+   "degree": 12
+  },
+  {
+   "id": "docs_project_brief_pay_and_place_order_function",
+   "label": "pay_and_place_order function",
+   "degree": 9
+  },
+  {
+   "id": "docs_project_brief_append_only_wallet_ledger",
+   "label": "Append-only wallet ledger",
+   "degree": 8
+  },
+  {
+   "id": "docs_prototype_guide_guest_app",
+   "label": "Guest app",
+   "degree": 8
+  },
+  {
+   "id": "docs_project_brief_stripe_top_up_with_verified_webhook",
+   "label": "Stripe top-up with verified webhook",
+   "degree": 7
+  },
+  {
+   "id": "docs_project_brief_supabase_backend",
+   "label": "Supabase backend",
+   "degree": 7
+  },
+  {
+   "id": "docs_prototype_guide_explore_tab",
+   "label": "Explore tab",
+   "degree": 7
+  }
+ ],
+ "surprises": [
+  {
+   "source": "Wallet ledger and safe pricing",
+   "target": "Append-only wallet ledger",
+   "source_files": [
+    "docs/roadmap.md",
+    "docs/project-brief.pdf"
+   ],
+   "confidence": "INFERRED",
+   "relation": "semantically_similar_to",
+   "why": "inferred connection - not explicitly stated in source; crosses file types (paper \u2194 doc); bridges separate communities; semantically similar concepts with no structural link"
+  },
+  {
+   "source": "Rides and tours",
+   "target": "Activity lines (rides)",
+   "source_files": [
+    "docs/prototype-guide.md",
+    "docs/project-brief.pdf"
+   ],
+   "confidence": "INFERRED",
+   "relation": "semantically_similar_to",
+   "why": "inferred connection - not explicitly stated in source; crosses file types (paper \u2194 doc); semantically similar concepts with no structural link; peripheral node `Rides and tours` unexpectedly reaches hub `Activity lines (rides)`"
+  },
+  {
+   "source": "Kitchen web app",
+   "target": "Kitchen display and runner screen",
+   "source_files": [
+    "docs/prototype-guide.md",
+    "docs/project-brief.pdf"
+   ],
+   "confidence": "INFERRED",
+   "relation": "semantically_similar_to",
+   "why": "inferred connection - not explicitly stated in source; crosses file types (paper \u2194 doc); bridges separate communities; semantically similar concepts with no structural link"
+  },
+  {
+   "source": "Admin panel",
+   "target": "Admin web dashboard",
+   "source_files": [
+    "docs/prototype-guide.md",
+    "docs/project-brief.pdf"
+   ],
+   "confidence": "INFERRED",
+   "relation": "semantically_similar_to",
+   "why": "inferred connection - not explicitly stated in source; crosses file types (paper \u2194 doc); semantically similar concepts with no structural link; peripheral node `Admin web dashboard` unexpectedly reaches hub `Admin panel`"
+  },
+  {
+   "source": "Stage 1 Launch roadmap",
+   "target": "Stage 1 Launch",
+   "source_files": [
+    "docs/roadmap.md",
+    "docs/staged-plan-and-flows.pdf"
+   ],
+   "confidence": "INFERRED",
+   "relation": "semantically_similar_to",
+   "why": "inferred connection - not explicitly stated in source; crosses file types (paper \u2194 doc); bridges separate communities; semantically similar concepts with no structural link"
+  }
+ ],
+ "questions": [
+  {
+   "type": "bridge_node",
+   "question": "Why does `Al Marmoom Oasis App Project Brief` connect `Community 3` to `Community 0`, `Community 1`, `Community 2`, `Community 4`, `Community 5`, `Community 7`, `Community 8`?",
+   "why": "High betweenness centrality (0.323) - this node is a cross-community bridge."
+  },
+  {
+   "type": "verify_inferred",
+   "question": "Are the 2 inferred relationships involving `Open decisions with starting points` (e.g. with `Open questions` and `Decisions needed before Stage 1`) actually correct?",
+   "why": "`Open decisions with starting points` has 2 INFERRED edges - model-reasoned connections that need verification."
+  },
+  {
+   "type": "isolated_nodes",
+   "question": "What connects `Menu items`, `Bites`, `Henna painting` to the rest of the system?",
+   "why": "13 weakly-connected nodes found - possible documentation gaps or missing edges."
+  },
+  {
+   "type": "low_cohesion",
+   "question": "Should `Community 0` be split into smaller, more focused modules?",
+   "why": "Cohesion score 0.11904761904761904 - nodes in this community are weakly interconnected."
+  },
+  {
+   "type": "bridge_node",
+   "question": "Why does `Paid services and costs` connect `Community 0` to `Community 3`, `Community 5`?",
+   "why": "High betweenness centrality (0.157) - this node is a cross-community bridge."
+  },
+  {
+   "type": "verify_inferred",
+   "question": "Are the 2 inferred relationships involving `pay_and_place_order function` (e.g. with `Review order screen` and `Combined flow`) actually correct?",
+   "why": "`pay_and_place_order function` has 2 INFERRED edges - model-reasoned connections that need verification."
+  },
+  {
+   "type": "low_cohesion",
+   "question": "Should `Community 1` be split into smaller, more focused modules?",
+   "why": "Cohesion score 0.11578947368421053 - nodes in this community are weakly interconnected."
+  }
+ ]
+}

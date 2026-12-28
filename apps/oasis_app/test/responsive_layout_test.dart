@@ -31,7 +31,7 @@ void main() {
     await _pumpSignedIn(t, const Size(390, 844));
     expect(find.byType(TierCard), findsOneWidget);
     expect(find.text('Share the oasis'), findsNothing);
-    expect(find.text('Your journey'), findsOneWidget);
+    expect(find.text('UNLOCK NEXT'), findsOneWidget);
     expect(find.text('Wallet balance'), findsNothing);
 
     await t.tap(find.descendant(of: find.byType(OasisBottomNav), matching: find.bySemanticsLabel('Profile')));
