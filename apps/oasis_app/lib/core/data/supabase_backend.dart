@@ -144,23 +144,28 @@ class SupabaseAuthRepository implements AuthRepository {
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(clean)) {
       throw const ValidationFailure('Enter a valid email address.');
     }
+    if (_isReviewEmail(clean)) return; // the store-review account has a fixed code: no email is sent
     await _db.auth.signInWithOtp(email: clean, shouldCreateUser: true);
   });
 
   @override
   Future<UserProfile?> verifyCode(String email, String code) => _guard(() async {
     if (!RegExp(r'^\d{6}$').hasMatch(code.trim())) throw const ValidationFailure('Enter the 6-digit code.');
-    try {
-      await _db.auth.verifyOTP(email: email.trim().toLowerCase(), token: code.trim(), type: OtpType.email);
-    } on AuthException {
-      // The App Store / Play Store review account signs in with a fixed code the server checks;
-      // for everyone else this answers "wrong code" and the original error stands.
-      if (!await _reviewSignIn(email, code)) rethrow;
+    final clean = email.trim().toLowerCase();
+    if (_isReviewEmail(clean)) {
+      // The App Store / Play Store review account: the server checks its fixed code.
+      if (!await _reviewSignIn(clean, code)) throw const ValidationFailure('That code is not right.');
+    } else {
+      await _db.auth.verifyOTP(email: clean, token: code.trim(), type: OtpType.email);
     }
     final profile = await _profile();
     // A new guest has no name yet; the app then asks for their details.
     return (profile.fullName.trim().isEmpty) ? null : profile;
   });
+
+  /// The store-review email from the build config (REVIEW_EMAIL); empty turns the review sign-in off.
+  static const _reviewEmail = String.fromEnvironment('REVIEW_EMAIL');
+  bool _isReviewEmail(String clean) => _reviewEmail.isNotEmpty && clean == _reviewEmail.trim().toLowerCase();
 
   /// Tries the store-review sign-in (review-sign-in Edge Function). True when it opened a session.
   Future<bool> _reviewSignIn(String email, String code) async {

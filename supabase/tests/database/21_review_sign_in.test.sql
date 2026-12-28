@@ -1,15 +1,16 @@
--- The store-review sign-in's attempt log: only the server (service role) can read or write it.
+-- The store-review sign-in's attempts: reserved atomically, at most five failures in the window,
+-- and only the server (service role) can use them.
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(5);
 
-select is(public.review_sign_in_failures(15), 0, 'no failures to start with');
-select lives_ok($$ select public.review_sign_in_record(false) from generate_series(1, 2) $$, 'failures are recorded');
-select is(public.review_sign_in_failures(15), 2, 'recent failures are counted');
-select lives_ok($$ select public.review_sign_in_record(true) $$, 'a success is recorded and does not count as a failure');
+select isnt((select public.review_sign_in_begin(15)), null, 'a first attempt is reserved');
+select lives_ok($$ select public.review_sign_in_begin(15) from generate_series(1, 4) $$, 'four more attempts are reserved');
+select is((select public.review_sign_in_begin(15)), null, 'the sixth attempt in the window is refused: pending attempts count');
+select lives_ok($$ select public.review_sign_in_succeeded(1) $$, 'an attempt can be marked a success');
 
 set local role authenticated;
-select throws_ok($$ select public.review_sign_in_failures(15) $$, '42501', null, 'signed-in users cannot read the log');
+select throws_ok($$ select public.review_sign_in_begin(15) $$, '42501', null, 'signed-in users cannot reserve attempts');
 
 select * from finish();
 rollback;

@@ -1,7 +1,7 @@
 // Runs with Deno (`deno test`) or Node (`node --test --experimental-strip-types`).
 import { test } from "node:test";
 import { deepStrictEqual as eq } from "node:assert";
-import { cleanCode, cleanEmail, decide, MAX_FAILURES, sameCode } from "./review.ts";
+import { cleanCode, cleanEmail, decide, sameCode } from "./review.ts";
 
 const config = { email: "Review@Example.com", code: "246810" };
 
@@ -25,16 +25,11 @@ test("codes compare equal only when identical", () => {
 });
 
 test("the review sign-in is off until both secrets are set", () => {
-  eq(decide({ email: "review@example.com", code: "246810" }, { email: "", code: "" }, 0), "off");
-  eq(decide({ email: "review@example.com", code: "246810" }, { email: "review@example.com", code: "12" }, 0), "off");
+  eq(decide({ email: "review@example.com", code: "246810" }, { email: "", code: "" }), "off");
+  eq(decide({ email: "review@example.com", code: "246810" }, { email: "review@example.com", code: "12" }), "off");
 });
 
 test("only the review email is checked", () => {
-  eq(decide({ email: "guest@example.com", code: "246810" }, config, 0), "not_review");
-  eq(decide({ email: "review@example.com", code: "246810" }, config, 0), "check");
-});
-
-test("five wrong codes lock the account", () => {
-  eq(decide({ email: "review@example.com", code: "246810" }, config, MAX_FAILURES - 1), "check");
-  eq(decide({ email: "review@example.com", code: "246810" }, config, MAX_FAILURES), "locked");
+  eq(decide({ email: "guest@example.com", code: "246810" }, config), "not_review");
+  eq(decide({ email: "review@example.com", code: "246810" }, config), "check");
 });

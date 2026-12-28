@@ -1,7 +1,6 @@
 // Pure checks for the store-review sign-in, kept apart from the server so they can be tested.
 
-/** Wrong codes allowed in the lock window before the review account locks. */
-export const MAX_FAILURES = 5;
+// Five wrong codes in the window lock it: counted in the database (review_sign_in_begin).
 
 /** How long the lock lasts, in minutes. */
 export const LOCK_MINUTES = 15;
@@ -27,14 +26,12 @@ export function sameCode(a: string, b: string): boolean {
   return diff === 0;
 }
 
-/** Whether a sign-in may be tried: off unless both secrets are set, and not while locked. */
+/** Whether a sign-in may be tried: off unless both secrets are set, and only for the review email. */
 export function decide(
   input: { email: string; code: string },
   config: { email: string; code: string },
-  recentFailures: number,
-): "off" | "not_review" | "locked" | "check" {
+): "off" | "not_review" | "check" {
   if (!cleanEmail(config.email) || !cleanCode(config.code)) return "off";
   if (!input.email || input.email !== cleanEmail(config.email)) return "not_review";
-  if (recentFailures >= MAX_FAILURES) return "locked";
   return "check";
 }

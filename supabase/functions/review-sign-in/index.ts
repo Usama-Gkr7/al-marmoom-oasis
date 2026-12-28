@@ -1,8 +1,8 @@
 // review-sign-in: lets the one App Store / Play Store review account sign in with a fixed code,
-// because reviewers cannot receive our email codes. The app calls it only after a normal code
-// check fails. The email and code live in Supabase secrets (REVIEW_EMAIL, REVIEW_CODE), never in
-// the app; with either unset the function refuses everything. Five wrong codes lock it for 15
-// minutes. It only ever signs in a guest account, never staff or admin, and no email is sent.
+// because reviewers cannot receive our email codes. The app calls it instead of the email code
+// for that one address (REVIEW_EMAIL in its build config) and sends that address no email. The
+// server checks against its own secrets (REVIEW_EMAIL, REVIEW_CODE); with either unset it refuses
+// everything. Five wrong codes lock it for 15 minutes. It only ever signs in a guest account.
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { fail, ok } from "../_shared/http.ts";
 import { cleanCode, cleanEmail, decide, LOCK_MINUTES, sameCode } from "./review.ts";
@@ -43,19 +43,18 @@ async function handle(req: Request): Promise<Response> {
   if (!email || !code) return wrongCode();
 
   const config = { email: Deno.env.get("REVIEW_EMAIL") ?? "", code: Deno.env.get("REVIEW_CODE") ?? "" };
-  const failures = await db.rpc("review_sign_in_failures", { p_minutes: LOCK_MINUTES });
-  if (failures.error) {
-    console.error("review-sign-in: attempt log unreadable:", failures.error.message);
+  const step = decide({ email, code }, config);
+  if (step === "off" || step === "not_review") return wrongCode();
+
+  // Reserve the attempt (counted as wrong until the code matches) in one locked step, so parallel
+  // requests cannot all slip under the limit; null means five wrong codes in the window.
+  const attempt = await db.rpc("review_sign_in_begin", { p_minutes: LOCK_MINUTES });
+  if (attempt.error) {
+    console.error("review-sign-in: attempt log unreadable:", attempt.error.message);
     return fail(500, "SERVER_ERROR", "Please try again.");
   }
-  const step = decide({ email, code }, config, failures.data as number);
-  if (step === "off" || step === "not_review") return wrongCode();
-  if (step === "locked") return fail(429, "RATE_LIMITED", "Too many wrong codes. Wait 15 minutes and try again.");
-
-  if (!sameCode(code, cleanCode(config.code))) {
-    await db.rpc("review_sign_in_record", { p_ok: false });
-    return wrongCode();
-  }
+  if (attempt.data === null) return fail(429, "RATE_LIMITED", "Too many wrong codes. Wait 15 minutes and try again.");
+  if (!sameCode(code, cleanCode(config.code))) return wrongCode();
 
   // The review account is created on first use, already confirmed.
   const created = await db.auth.admin.createUser({ email, email_confirm: true });
@@ -91,7 +90,8 @@ async function handle(req: Request): Promise<Response> {
     console.error("review-sign-in: could not open a session:", signed.error?.message);
     return fail(500, "SERVER_ERROR", "Please try again.");
   }
-  await db.rpc("review_sign_in_record", { p_ok: true });
+  const marked = await db.rpc("review_sign_in_succeeded", { p_id: attempt.data });
+  if (marked.error) console.error("review-sign-in: could not mark the attempt:", marked.error.message);
   return ok({ access_token: session.access_token, refresh_token: session.refresh_token, expires_in: session.expires_in });
 }
 
