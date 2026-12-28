@@ -40,7 +40,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         icon: Icons.account_balance_wallet_outlined,
       );
       // After the first top-up the guest goes straight to Explore, as in the prototype.
-      context.go(firstTopUp ? '/explore' : '/home');
+      context.go(firstTopUp ? '/explore' : '/profile');
     } catch (e) {
       setState(() => _error = friendlyMessage(e));
     } finally {

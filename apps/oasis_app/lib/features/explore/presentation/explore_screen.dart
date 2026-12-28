@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
@@ -21,39 +20,13 @@ class ExploreScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final filter = ref.watch(exploreFilterProvider);
-    final points = ref.watch(walletSummaryProvider).points;
     final promos = ref.watch(promosProvider).value ?? const <Promo>[];
     final notifier = ref.read(exploreFilterProvider.notifier);
 
     return OasisPage(
       maxWidth: OasisLayout.maxContent,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Semantics(header: true, child: Text('Explore', style: OasisText.h1)),
-            ),
-            Pressable(
-              onTap: () => context.go('/profile'),
-              semanticLabel: '$points points',
-              scale: 0.95,
-              child: GlassBox(
-                style: GlassStyle.frostedFlat,
-                radius: OasisRadius.pill,
-                height: OasisSize.chip,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    OasisIcon(OasisIcons.star, size: 16, color: OasisColors.accent),
-                    const SizedBox(width: 6),
-                    Text('$points points', style: OasisText.number.copyWith(fontSize: 13)),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
+        Semantics(header: true, child: Text('Explore', style: OasisText.h1)),
         const SizedBox(height: 14),
         if (promos.isNotEmpty) PromoCarousel(promos: promos, onAction: (p) => openPromo(context, ref, p)),
         const SizedBox(height: 16),

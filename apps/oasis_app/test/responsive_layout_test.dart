@@ -27,21 +27,26 @@ Future<void> _pumpSignedIn(WidgetTester t, Size size) async {
 }
 
 void main() {
-  testWidgets('home leads with the membership card; profile leads with the wallet', (t) async {
+  testWidgets('the app opens on Explore; Profile leads with the card, two actions and a short list', (t) async {
     await _pumpSignedIn(t, const Size(390, 844));
-    expect(find.byType(TierCard), findsOneWidget);
-    expect(find.text('Share the oasis'), findsNothing);
-    expect(find.text('UNLOCK NEXT'), findsOneWidget);
-    expect(find.text('Wallet balance'), findsNothing);
+    // Three tabs, Explore first.
+    expect(find.text('Search dishes and rides'), findsOneWidget);
+    expect(find.descendant(of: find.byType(OasisBottomNav), matching: find.bySemanticsLabel('Home')), findsNothing);
 
     await t.tap(find.descendant(of: find.byType(OasisBottomNav), matching: find.bySemanticsLabel('Profile')));
     await _settle(t);
-    expect(find.byType(TierCard), findsNothing);
-    expect(find.text('Wallet balance'), findsOneWidget);
+    expect(find.byType(TierCard), findsOneWidget);
+    expect(find.text('Top up'), findsOneWidget);
     expect(find.text('My QR'), findsOneWidget);
-    expect(find.text('Next reward'), findsOneWidget);
+    expect(find.text('UNLOCK NEXT'), findsOneWidget);
+
+    // Account and alerts live in Settings, not on Profile.
+    expect(find.text('Delete account'), findsNothing);
+    await t.scrollUntilVisible(find.text('Settings'), 300, scrollable: find.byType(Scrollable).first);
+    await t.tap(find.text('Settings'));
+    await _settle(t);
     await t.scrollUntilVisible(find.text('Delete account'), 300, scrollable: find.byType(Scrollable).first);
-    expect(find.byType(GlassGroup), findsNWidgets(3));
+    expect(find.text('Delete account'), findsOneWidget);
     await _settle(t);
   });
 
@@ -72,16 +77,10 @@ void main() {
     expect(find.textContaining('Add to order ·'), findsNothing);
   });
 
-  testWidgets('tablets get the side menu, split Home and a centred item card', (t) async {
+  testWidgets('tablets get the side menu, open on Explore and show a centred item card', (t) async {
     await _pumpSignedIn(t, const Size(1180, 820));
     expect(find.byType(OasisSideNav), findsOneWidget);
     expect(find.byType(OasisBottomNav), findsNothing);
-    // Home shows the dish preview beside the wallet, without scrolling.
-    expect(find.text('Popular dishes'), findsOneWidget);
-    expect(t.getTopLeft(find.text('Popular dishes')).dy, lessThan(200));
-
-    await t.tap(find.descendant(of: find.byType(OasisSideNav), matching: find.text('Explore')));
-    await _settle(t);
     expect(find.text('Search dishes and rides'), findsOneWidget);
 
     await t.ensureVisible(find.text('Pizza Margherita').first);

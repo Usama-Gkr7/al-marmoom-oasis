@@ -24,7 +24,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
       final session = ref.read(sessionProvider);
       context.go(
         session.signedIn
-            ? '/home'
+            ? '/explore'
             : session.onboarded
             ? '/sign-in'
             : '/onboarding',

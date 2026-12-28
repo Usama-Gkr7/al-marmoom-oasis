@@ -67,7 +67,6 @@ final promosProvider = FutureProvider<List<Promo>>((ref) {
   ref.watch(catalogVersionProvider);
   return ref.watch(catalogRepositoryProvider).promos();
 });
-final comingSoonProvider = FutureProvider<List<ComingSoon>>((ref) => ref.watch(catalogRepositoryProvider).comingSoon());
 final soldOutProvider = StreamProvider<Set<String>>((ref) => ref.watch(catalogRepositoryProvider).soldOut());
 
 /// Restarts when the signed-in guest changes, so a new sign-in shows its own wallet at once.

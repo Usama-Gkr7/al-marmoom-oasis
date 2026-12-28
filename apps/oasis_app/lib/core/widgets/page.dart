@@ -53,7 +53,7 @@ class OasisPage extends StatelessWidget {
                             OasisIconButton(
                               icon: Icons.chevron_left_rounded,
                               semanticLabel: 'Back',
-                              onPressed: onBack ?? () => context.canPop() ? context.pop() : context.go('/home'),
+                              onPressed: onBack ?? () => context.canPop() ? context.pop() : context.go('/explore'),
                             ),
                           if (showBack && title != null) const SizedBox(width: 14),
                           if (title != null)

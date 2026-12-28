@@ -8,7 +8,7 @@ import '../core/providers/cart.dart';
 import '../core/providers/providers.dart';
 import '../core/widgets/fly_to_cart.dart';
 
-/// Four-tab shell: Home, Explore, Orders, Profile, with the cart bar floating above the nav.
+/// Three-tab shell: Explore (first), Orders, Profile, with the cart bar floating above the nav on Explore.
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.shell});
   final StatefulNavigationShell shell;
@@ -17,9 +17,8 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cart = ref.watch(cartProvider);
     final active = ref.watch(activeOrderCountProvider);
-    final showCart = !cart.isEmpty && shell.currentIndex < 2;
+    final showCart = !cart.isEmpty && shell.currentIndex == 0;
     final items = [
-      const OasisNavItem(icon: Icons.home_outlined, label: 'Home'),
       const OasisNavItem(icon: Icons.explore_outlined, label: 'Explore'),
       OasisNavItem(icon: Icons.receipt_long_outlined, label: 'Orders', badge: active),
       const OasisNavItem(icon: Icons.person_outline_rounded, label: 'Profile'),

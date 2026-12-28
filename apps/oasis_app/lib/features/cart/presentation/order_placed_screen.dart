@@ -144,7 +144,7 @@ class _OrderPlacedScreenState extends ConsumerState<OrderPlacedScreen> with Sing
         const SizedBox(height: 22),
         OasisButton(label: 'Track my order', onPressed: () => context.go('/orders')),
         const SizedBox(height: 10),
-        OasisButton(label: 'Back to home', style: OasisButtonStyle.ghost, onPressed: () => context.go('/home')),
+        OasisButton(label: 'Back to menu', style: OasisButtonStyle.ghost, onPressed: () => context.go('/explore')),
       ],
     );
   }

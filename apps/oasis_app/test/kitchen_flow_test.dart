@@ -103,7 +103,7 @@ void main() {
     });
     await _settle(t, 3200);
 
-    final before = c.read(walletSummaryProvider).balanceFils;
+    final before = (await t.runAsync(() => backend.wallet.watch().first))!.balanceFils;
     backend.changeRole(UserType.kitchen);
     await _settle(t);
 

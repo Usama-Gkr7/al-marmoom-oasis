@@ -21,7 +21,6 @@ import '../features/admin/presentation/admin_users_screen.dart';
 import '../features/cart/presentation/order_placed_screen.dart';
 import '../features/cart/presentation/review_order_screen.dart';
 import '../features/explore/presentation/explore_screen.dart';
-import '../features/home/presentation/home_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/onboarding/presentation/splash_screen.dart';
 import '../features/orders/presentation/order_detail_screen.dart';
@@ -29,6 +28,8 @@ import '../features/orders/presentation/orders_screen.dart';
 import '../features/profile/presentation/rewards_screen.dart';
 import '../features/profile/presentation/invite_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
+import '../features/profile/presentation/settings_screen.dart';
+import '../features/profile/presentation/wallet_history_screen.dart';
 import '../features/wallet/presentation/my_qr_screen.dart';
 import '../features/wallet/presentation/payment_screen.dart';
 import '../features/wallet/presentation/top_up_screen.dart';
@@ -70,8 +71,9 @@ String? redirectFor(UserProfile? profile, String path) {
       if (under('/staff') ||
           under('/kitchen') ||
           under('/admin') ||
-          const {'/sign-in', '/verify', '/details'}.contains(path)) {
-        return '/home';
+          const {'/sign-in', '/verify', '/details', '/home'}.contains(path)) {
+        // Explore is the guest's first screen; '/home' is kept for old links and notifications.
+        return '/explore';
       }
       return null;
   }
@@ -118,6 +120,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/rewards', builder: (_, _) => const RewardsScreen()),
       GoRoute(path: '/invite', builder: (_, _) => const InviteScreen()),
+      GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(path: '/wallet-history', builder: (_, _) => const WalletHistoryScreen()),
       // Staff app: the same sign-up; the router sends staff here once an admin gives them the role.
       GoRoute(path: '/staff/scan', builder: (_, _) => const ScanGuestScreen()),
       GoRoute(
@@ -209,9 +213,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => NotificationBanners(child: AppShell(shell: shell)),
         branches: [
-          StatefulShellBranch(
-            routes: [GoRoute(path: '/home', builder: (_, _) => const HomeScreen())],
-          ),
           StatefulShellBranch(
             routes: [GoRoute(path: '/explore', builder: (_, _) => const ExploreScreen())],
           ),

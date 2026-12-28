@@ -13,9 +13,10 @@ void main() {
   });
 
   test('guests use the guest app and never see the admin panel', () {
-    expect(redirectFor(_as(UserType.guest), '/home'), isNull);
-    expect(redirectFor(_as(UserType.guest), '/verify'), '/home');
-    expect(redirectFor(_as(UserType.guest), '/admin/users'), '/home');
+    expect(redirectFor(_as(UserType.guest), '/explore'), isNull);
+    expect(redirectFor(_as(UserType.guest), '/home'), '/explore');
+    expect(redirectFor(_as(UserType.guest), '/verify'), '/explore');
+    expect(redirectFor(_as(UserType.guest), '/admin/users'), '/explore');
   });
 
   test('staff use the staff app only', () {
@@ -29,10 +30,10 @@ void main() {
   });
 
   test('guests never reach staff screens', () {
-    expect(redirectFor(_as(UserType.guest), '/staff'), '/home');
-    expect(redirectFor(_as(UserType.guest), '/staff/scan'), '/home');
+    expect(redirectFor(_as(UserType.guest), '/staff'), '/explore');
+    expect(redirectFor(_as(UserType.guest), '/staff/scan'), '/explore');
     expect(redirectFor(_as(UserType.guest), '/staffroom'), isNull);
-    expect(redirectFor(_as(UserType.guest), '/kitchen'), '/home');
+    expect(redirectFor(_as(UserType.guest), '/kitchen'), '/explore');
   });
 
   test('kitchen accounts use the kitchen board only', () {

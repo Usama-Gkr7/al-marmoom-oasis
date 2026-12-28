@@ -73,7 +73,7 @@ void main() {
     backend.changeRole(UserType.guest);
     await _settle(t);
     expect(find.text('Scan guest QR'), findsNothing);
-    expect(c.read(routerProvider).routerDelegate.currentConfiguration.uri.path, '/home');
+    expect(c.read(routerProvider).routerDelegate.currentConfiguration.uri.path, '/explore');
     expect(c.read(sessionProvider).profile?.userType, UserType.guest);
   });
 

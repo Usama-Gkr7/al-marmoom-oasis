@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oasis_app/app/app.dart';
 import 'package:oasis_app/app/demo_seed.dart';
+import 'package:oasis_app/app/router.dart';
 import 'package:oasis_app/core/providers/providers.dart';
 import 'package:oasis_app/core/providers/theme_mode.dart';
 import 'package:oasis_core/oasis_core.dart';
@@ -31,7 +32,7 @@ void main() {
     expect(next.read(themeModeProvider), ThemeMode.dark);
   });
 
-  testWidgets('the moon button on Home switches the whole app to dark and back', (t) async {
+  testWidgets('the moon button on Profile switches the whole app to dark and back', (t) async {
     t.view.physicalSize = const Size(390, 844) * 2;
     t.view.devicePixelRatio = 2;
     addTearDown(t.view.reset);
@@ -44,12 +45,13 @@ void main() {
     await _settle(t, 3500);
     expect(OasisColors.isDark, isFalse);
 
+    container.read(routerProvider).go('/profile');
+    await _settle(t);
     await t.tap(find.bySemanticsLabel('Switch to dark theme'));
     await _settle(t);
     expect(OasisColors.isDark, isTrue);
     expect(OasisColors.ink, isNot(OasisColors.black));
-    // Still on Home, now with the sun to switch back.
-    expect(find.bySemanticsLabel('Switch to light theme'), findsOneWidget);
+    // Still on Profile, now with the sun to switch back.
     expect(find.text('UNLOCK NEXT'), findsOneWidget);
 
     await t.tap(find.bySemanticsLabel('Switch to light theme'));

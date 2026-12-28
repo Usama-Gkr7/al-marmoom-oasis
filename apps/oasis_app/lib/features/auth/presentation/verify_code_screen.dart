@@ -70,7 +70,7 @@ class _VerifyCodeScreenState extends ConsumerState<VerifyCodeScreen> {
     });
     try {
       final existing = await ref.read(sessionProvider.notifier).verify(_code.text);
-      if (mounted) context.go(existing ? '/home' : '/details');
+      if (mounted) context.go(existing ? '/explore' : '/details');
     } catch (e) {
       setState(() => _error = friendlyMessage(e));
     } finally {
