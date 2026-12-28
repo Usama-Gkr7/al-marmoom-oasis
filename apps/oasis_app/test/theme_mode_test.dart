@@ -52,7 +52,7 @@ void main() {
     expect(OasisColors.isDark, isTrue);
     expect(OasisColors.ink, isNot(OasisColors.black));
     // Still on Profile, now with the sun to switch back.
-    expect(find.text('UNLOCK NEXT'), findsOneWidget);
+    expect(find.text('Rewards & levels'), findsOneWidget);
 
     await t.tap(find.bySemanticsLabel('Switch to light theme'));
     await _settle(t);

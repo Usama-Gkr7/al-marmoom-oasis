@@ -6,11 +6,13 @@ import 'member_tier_card.dart';
 
 /// "Unlock next": the next membership card, how far away it is, and the three levels. Opens Rewards.
 class JourneyCard extends StatelessWidget {
-  const JourneyCard({super.key, required this.points, required this.tier, required this.onTap});
+  const JourneyCard({super.key, required this.points, required this.tier, this.onTap});
 
   final int points;
   final LoyaltyTier tier;
-  final VoidCallback onTap;
+
+  /// Opens Rewards & levels; null where the card is already on that screen.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -20,8 +22,8 @@ class JourneyCard extends StatelessWidget {
     return GlassCard(
       onTap: onTap,
       semanticLabel: next == null
-          ? 'You reached ${tier.label}, the top level. Open Rewards'
-          : '${Money.group(left)} points to unlock ${next.label}. Open Rewards',
+          ? 'You reached ${tier.label}, the top level${onTap == null ? '' : '. Open Rewards'}'
+          : '${Money.group(left)} points to unlock ${next.label}${onTap == null ? '' : '. Open Rewards'}',
       padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -122,8 +124,10 @@ class JourneyCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Icon(Icons.chevron_right_rounded, size: 18, color: OasisColors.muted),
+                if (onTap != null) ...[
+                  const SizedBox(width: 8),
+                  Icon(Icons.chevron_right_rounded, size: 18, color: OasisColors.muted),
+                ],
               ],
             ),
           ),

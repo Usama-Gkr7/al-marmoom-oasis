@@ -60,23 +60,13 @@ class OasisButton extends StatelessWidget {
       OasisButtonStyle.ghost => GlassStyle.ghost,
       OasisButtonStyle.gold => GlassStyle.gold,
     };
-    Widget box = GlassBox(
+    final box = GlassBox(
       style: glass,
       radius: OasisRadius.button,
       height: OasisSize.button,
       padding: const EdgeInsets.symmetric(horizontal: 18),
       child: ExcludeSemantics(child: content),
     );
-    // No moving shine on the night theme's matte button: calm, not glossy.
-    if (style == OasisButtonStyle.primary && enabled && !OasisColors.isDark) {
-      box = Sheen(
-        period: const Duration(milliseconds: 3200),
-        travelFraction: 0.6,
-        opacity: 0.28,
-        borderRadius: BorderRadius.circular(OasisRadius.button),
-        child: box,
-      );
-    }
     return Opacity(
       opacity: enabled || loading ? 1 : 0.45,
       child: Pressable(onTap: enabled ? onPressed : null, semanticLabel: label, scale: 0.95, child: box),

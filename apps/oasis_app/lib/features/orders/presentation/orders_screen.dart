@@ -10,7 +10,6 @@ import '../../../core/format/dates.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/widgets/photo_stack.dart';
 import '../../../core/widgets/page.dart';
-import '../../../core/widgets/points_strip.dart';
 
 /// Active orders and history with live status from the kitchen and ride stations.
 class OrdersScreen extends ConsumerStatefulWidget {
@@ -28,25 +27,12 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     final async = ref.watch(ordersProvider);
     final all = async.value ?? const <Order>[];
     final list = all.where((o) => _tab == 0 ? o.status.isActive : !o.status.isActive).toList();
-    // Cancelled orders gave their points back, so they do not count here.
-    final kept = all.where((o) => o.status != OrderStatus.cancelled).toList();
-    final earned = kept.fold(0, (s, o) => s + o.points);
 
     return OasisPage(
       maxWidth: OasisLayout.maxContent,
       children: [
         // The owner prefers this screen's original sans title over the serif used elsewhere.
         Semantics(header: true, child: Text('Order history', style: OasisText.h1)),
-        const SizedBox(height: 4),
-        Text('Live updates from the kitchen and ride stations.', style: OasisText.caption.copyWith(fontSize: 14)),
-        if (all.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          PointsStrip(
-            title: Text('$earned pts earned'),
-            subtitle: 'from ${kept.length} order${kept.length == 1 ? '' : 's'} · every order earns points',
-            trailing: OasisLink(label: 'Rewards', onPressed: () => context.push('/rewards')),
-          ),
-        ],
         const SizedBox(height: 16),
         SegmentedTabs(labels: const ['Active', 'History'], index: _tab, onChanged: (i) => setState(() => _tab = i)),
         const SizedBox(height: 16),

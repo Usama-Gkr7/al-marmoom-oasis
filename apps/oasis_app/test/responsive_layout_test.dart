@@ -38,7 +38,7 @@ void main() {
     expect(find.byType(OasisPass), findsOneWidget);
     expect(find.text('Top up'), findsOneWidget);
     expect(find.text('My QR'), findsOneWidget);
-    expect(find.text('UNLOCK NEXT'), findsOneWidget);
+    expect(find.text('Rewards & levels'), findsOneWidget);
 
     // Account and alerts live in Settings, not on Profile.
     expect(find.text('Delete account'), findsNothing);

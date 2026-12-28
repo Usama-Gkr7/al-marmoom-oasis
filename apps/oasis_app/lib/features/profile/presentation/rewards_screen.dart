@@ -4,7 +4,7 @@ import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
 import '../../../core/providers/providers.dart';
-import '../../../core/providers/session.dart';
+import '../../../core/widgets/journey_card.dart';
 import '../../../core/widgets/member_tier_card.dart';
 import '../../../core/widgets/page.dart';
 
@@ -16,35 +16,17 @@ class RewardsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final wallet = ref.watch(walletSummaryProvider);
-    final profile = ref.watch(sessionProvider).profile;
     final points = wallet.points;
     final tier = LoyaltyRules.tierFor(points);
-    final next = tier.next;
     return OasisPage(
-      title: 'Rewards',
+      title: 'Rewards & levels',
       showBack: true,
       bottomPadding: 40,
       children: [
-        MemberTierCard(name: profile?.fullName ?? 'Guest', points: points, balanceFils: wallet.balanceFils),
-        const SizedBox(height: 16),
-        GlassCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                next == null
-                    ? 'You have reached ${tier.label}, our top tier'
-                    : '${Money.group(next.minPoints - points)} points to ${next.label}',
-                style: OasisText.title,
-              ),
-              const SizedBox(height: 12),
-              HorizonLine(value: LoyaltyRules.tierProgress(points), track: OasisColors.line),
-              const SizedBox(height: 8),
-              Text('Every order earns points from your wallet', style: OasisText.caption.copyWith(fontSize: 12)),
-            ],
-          ),
-        ),
-        const SectionHeader(title: 'Tiers'),
+        JourneyCard(points: points, tier: tier),
+        const SizedBox(height: 8),
+        Text('Every order earns points from your wallet.', style: OasisText.caption),
+        const SectionHeader(title: 'Levels'),
         for (final t in LoyaltyTier.values)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),

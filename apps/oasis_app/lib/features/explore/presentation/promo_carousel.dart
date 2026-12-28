@@ -107,10 +107,10 @@ class _PromoCarouselState extends State<PromoCarousel> with SingleTickerProvider
                 CssShadow(_trimA(0.15), spread: 1),
               ],
             ),
-            radius: 26,
-            height: 196,
+            radius: 22,
+            height: 140,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(26),
+              borderRadius: BorderRadius.circular(22),
               child: Stack(
                 children: [
                   Listener(
@@ -135,113 +135,19 @@ class _PromoCarouselState extends State<PromoCarousel> with SingleTickerProvider
                   Positioned.fill(
                     child: IgnorePointer(
                       child: Container(
-                        margin: const EdgeInsets.all(7),
+                        margin: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
                           border: Border.all(color: _trimA(0.25)),
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(17),
                         ),
                       ),
-                    ),
-                  ),
-                  Positioned(
-                    left: 22,
-                    bottom: 16,
-                    child: Row(
-                      children: [
-                        for (var i = 0; i < n; i++)
-                          GestureDetector(
-                            onTap: () => _go(i),
-                            behavior: HitTestBehavior.opaque,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
-                              child: _Dot(active: i == _index, progress: _progress),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  Positioned(
-                    right: 16,
-                    bottom: 16,
-                    child: Row(
-                      children: [
-                        _ArrowButton(left: true, onTap: () => _go(_index - 1)),
-                        const SizedBox(width: 6),
-                        _ArrowButton(left: false, onTap: () => _go(_index + 1)),
-                      ],
                     ),
                   ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 6),
-          Padding(
-            padding: const EdgeInsets.only(left: 2),
-            child: Text('Sample offers and events for the prototype.', style: OasisText.caption.copyWith(fontSize: 11)),
-          ),
         ],
-      ),
-    );
-  }
-}
-
-class _Dot extends StatelessWidget {
-  const _Dot({required this.active, required this.progress});
-  final bool active;
-  final Animation<double> progress;
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 400),
-      curve: OasisMotion.spring,
-      width: active ? 30 : 8,
-      height: 8,
-      decoration: BoxDecoration(color: _trimA(0.25), borderRadius: BorderRadius.circular(8)),
-      child: active
-          ? AnimatedBuilder(
-              animation: progress,
-              builder: (_, _) => Align(
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(
-                  widthFactor: progress.value.clamp(0.27, 1.0),
-                  heightFactor: 1,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(color: _trim, borderRadius: BorderRadius.circular(8)),
-                  ),
-                ),
-              ),
-            )
-          : null,
-    );
-  }
-}
-
-class _ArrowButton extends StatelessWidget {
-  const _ArrowButton({required this.left, required this.onTap});
-  final bool left;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Pressable(
-      onTap: onTap,
-      semanticLabel: left ? 'Previous offer' : 'Next offer',
-      scale: 0.9,
-      child: Container(
-        width: 32,
-        height: 32,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: _trimA(0.15),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: _trimA(0.25)),
-        ),
-        child: Transform.flip(
-          flipX: !left,
-          child: OasisIcon(OasisIcons.back, size: 18, color: _trim),
-        ),
       ),
     );
   }
@@ -257,10 +163,10 @@ class _Slide extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
-      builder: (context, c) => Sheen(
-        period: const Duration(milliseconds: 4500),
-        opacity: 0.22,
-        color: const Color(0xFFFFFFFF),
+      builder: (context, c) => Pressable(
+        onTap: onAction,
+        semanticLabel: '${promo.cta}: ${promo.title}',
+        scale: 0.98,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -308,8 +214,8 @@ class _Slide extends StatelessWidget {
               ),
             ),
             Positioned(
-              left: 22,
-              top: 20,
+              left: 20,
+              top: 18,
               width: c.maxWidth * 0.58,
               child: Column(
                 key: ValueKey(active),
@@ -328,7 +234,7 @@ class _Slide extends StatelessWidget {
                       child: Text(promo.tag, style: OasisText.micro.copyWith(color: _trim, letterSpacing: 0.22)),
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   _Rise(
                     active: active,
                     index: 1,
@@ -336,7 +242,7 @@ class _Slide extends StatelessWidget {
                       promo.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: OasisText.heading.copyWith(fontSize: 24, height: 1.05, color: _trim),
+                      style: OasisText.heading.copyWith(fontSize: 22, height: 1.05, color: _trim),
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -351,33 +257,6 @@ class _Slide extends StatelessWidget {
                         color: const Color(0xE6FFFFFF),
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 7),
-                  _Rise(
-                    active: active,
-                    index: 3,
-                    child: Pressable(
-                      onTap: onAction,
-                      semanticLabel: '${promo.cta}: ${promo.title}',
-                      scale: 0.95,
-                      child: GlassBox(
-                        // Carousels may carry gold: a matte gold button at night, black by day.
-                        style: OasisColors.isDark
-                            ? const GlassStyle(fill: CssLinear(180, [Color(0xFFD6BC85), Color(0xFFC5A86E)]))
-                            : GlassStyle.gold,
-                        radius: OasisRadius.small,
-                        height: 36,
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(promo.cta, style: OasisText.label.copyWith(color: OasisColors.onCta)),
-                            const SizedBox(width: 4),
-                            OasisIcon(OasisIcons.chevronRight, size: 16, color: OasisColors.onCta),
-                          ],
-                        ),
                       ),
                     ),
                   ),
