@@ -113,6 +113,14 @@ abstract final class OasisGradients {
   );
 
   /// Real brand gold, for cards and card details only (membership card, card chip, card figures).
+  /// The day theme's page: soft ivory at the top warming to champagne beige, so white cards lift off it.
+  /// Muted text keeps 4.5:1 or more on every stop.
+  static const dayPage = LinearGradient(
+    begin: Alignment(-0.6, -1),
+    end: Alignment(0.6, 1),
+    colors: [Color(0xFFFBF8F2), Color(0xFFF6EFE3), Color(0xFFF2E9DA)],
+    stops: [0, 0.55, 1],
+  );
   static const brandGold = _gold;
   static const _gold = LinearGradient(
     begin: Alignment.topLeft,

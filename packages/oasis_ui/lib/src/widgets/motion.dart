@@ -91,6 +91,7 @@ class _OasisBackdropState extends State<OasisBackdrop> with SingleTickerProvider
       child: Stack(
         fit: StackFit.expand,
         children: [
+          if (!OasisColors.isDark) const DecoratedBox(decoration: BoxDecoration(gradient: OasisGradients.dayPage)),
           // Charcoal stone with faint marble veins behind the night theme.
           if (OasisColors.isDark) ...[
             const Image(
@@ -147,11 +148,10 @@ class _GlowPainter extends CustomPainter {
   const _GlowPainter();
 
   // (rx%, ry%, cx%, cy%, colour) from the prototype's final `.app::before`.
-  // Day: soft white light with only a breath of warmth, so the glass has something to bend
-  // without tinting the page gold.
+  // Day: a warm champagne glow top right and soft white light, over the champagne page.
   static const _lights = [
-    (0.34, 0.26, 0.88, 0.04, Color(0xB3FFFFFF)),
-    (0.40, 0.30, 0.04, 0.28, Color(0x33F3E9DA)),
+    (0.34, 0.26, 0.88, 0.04, Color(0x8CF3DFB8)),
+    (0.40, 0.30, 0.04, 0.28, Color(0x66FFFFFF)),
     (0.36, 0.28, 0.96, 0.62, Color(0x80FFFFFF)),
     (0.50, 0.36, 0.30, 1.04, Color(0x26EFE6D8)),
   ];
