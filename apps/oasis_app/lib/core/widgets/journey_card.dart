@@ -60,7 +60,7 @@ class JourneyCard extends StatelessWidget {
                       scale: Tween(begin: 0.8, end: 1.0).animate(CurvedAnimation(parent: a, curve: OasisMotion.spring)),
                       child: FadeTransition(opacity: a, child: child),
                     ),
-                    child: TierCardPreview(key: ValueKey(goal), finish: finishFor(goal), label: goal.label),
+                    child: OasisPassPreview(key: ValueKey(goal), finish: finishFor(goal), label: goal.label),
                   ),
                 ),
               ],
@@ -68,7 +68,10 @@ class JourneyCard extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
-            child: UnlockBar(value: LoyaltyRules.tierProgress(points), colors: TierCard.metal(finishFor(goal))),
+            child: UnlockBar(
+              value: LoyaltyRules.tierProgress(points),
+              colors: OasisPass.metal(finishFor(goal)).take(3).toList(),
+            ),
           ),
           if (next != null)
             Padding(
@@ -104,7 +107,7 @@ class JourneyCard extends StatelessWidget {
                           if (points >= t.minPoints)
                             Icon(Icons.check_rounded, size: 15, color: OasisColors.ink)
                           else if (t == next)
-                            Icon(Icons.diamond_outlined, size: 14, color: TierCard.metal(finishFor(t)).last),
+                            Icon(Icons.diamond_outlined, size: 14, color: OasisPass.metal(finishFor(t))[2]),
                           const SizedBox(width: 4),
                           Text(
                             t.label,

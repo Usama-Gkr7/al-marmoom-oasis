@@ -35,7 +35,7 @@ void main() {
 
     await t.tap(find.descendant(of: find.byType(OasisBottomNav), matching: find.bySemanticsLabel('Profile')));
     await _settle(t);
-    expect(find.byType(TierCard), findsOneWidget);
+    expect(find.byType(OasisPass), findsOneWidget);
     expect(find.text('Top up'), findsOneWidget);
     expect(find.text('My QR'), findsOneWidget);
     expect(find.text('UNLOCK NEXT'), findsOneWidget);

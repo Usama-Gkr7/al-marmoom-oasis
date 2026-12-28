@@ -123,7 +123,6 @@ class _MyQrScreenState extends ConsumerState<MyQrScreen> {
             name: profile?.fullName ?? 'Guest',
             points: wallet.points,
             balanceFils: wallet.balanceFils,
-            flipIn: false,
           ),
         ),
         const SizedBox(height: 22),

@@ -2,22 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
-/// The guest's black carbon membership card: Gold, Platinum or Diamond by points.
+/// The guest's membership, shown as the Oasis pass: Gold, Platinum or Diamond by points.
 class MemberTierCard extends StatelessWidget {
-  const MemberTierCard({
-    super.key,
-    required this.name,
-    required this.points,
-    required this.balanceFils,
-    this.flipIn = true,
-  });
+  const MemberTierCard({super.key, required this.name, required this.points, required this.balanceFils});
 
   final String name;
   final int points;
   final int balanceFils;
-
-  /// See [TierCard.flipIn].
-  final bool flipIn;
 
   /// The card glides between Home and the My QR pass under this tag.
   static const heroTag = 'member-card';
@@ -26,15 +17,14 @@ class MemberTierCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tier = LoyaltyRules.tierFor(points);
     final next = tier.next;
-    return TierCard(
+    return OasisPass(
       finish: finishFor(tier),
       tierLabel: tier.label,
       name: name,
       points: points,
       walletAed: balanceFils ~/ 100,
       progress: LoyaltyRules.tierProgress(points),
-      flipIn: flipIn,
-      nextLabel: next == null ? 'Top tier' : '${Money.group(next.minPoints - points)} to ${next.label}',
+      nextLabel: next == null ? 'Top level' : '${Money.group(next.minPoints - points)} to ${next.label}',
     );
   }
 }

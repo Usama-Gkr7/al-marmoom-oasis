@@ -59,7 +59,7 @@ class ProfileScreen extends ConsumerWidget {
         Tilt(
           maxDegrees: 6,
           motion: deviceTilt,
-          glare: BorderRadius.circular(TierCard.radius),
+          glare: BorderRadius.circular(OasisPass.radius),
           child: Pressable(
             onTap: () => context.push('/my-qr'),
             semanticLabel: 'Membership card. Opens My QR to pay at the counter',
