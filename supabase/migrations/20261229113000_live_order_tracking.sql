@@ -106,6 +106,9 @@ $$;
 
 revoke execute on function public.claim_live_order_push(uuid) from public, anon, authenticated;
 grant execute on function public.claim_live_order_push(uuid) to service_role;
+-- What the claim reads and marks, as the service role (other tables are already granted to it).
+grant select, update (live_pushed_status) on public.orders to service_role;
+grant select on public.order_items to service_role;
 
 -- Asks send-push to send the live update for one order. Like dispatch_push, nothing happens where
 -- pg_net or the Vault URL is missing (local tests), and a failure never undoes the order.
