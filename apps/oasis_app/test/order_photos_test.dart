@@ -45,7 +45,7 @@ void main() {
     await _settle(t);
 
     // Four different dishes: two photos, then a +2 tile.
-    final card = find.ancestor(of: find.text('#${mine.number}'), matching: find.byType(GlassCard));
+    final card = find.ancestor(of: find.textContaining('#${mine.number} ·'), matching: find.byType(Pressable));
     expect(card, findsOneWidget);
     expect(find.descendant(of: card, matching: find.text('+2')), findsOneWidget);
     expect(find.descendant(of: card, matching: find.byType(CatalogImage)), findsNWidgets(2));

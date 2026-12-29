@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +8,7 @@ import 'package:oasis_ui/oasis_ui.dart';
 
 import '../../../core/format/dates.dart';
 import '../../../core/providers/providers.dart';
+import '../../../core/widgets/catalog_image.dart';
 import '../../../core/widgets/photo_stack.dart';
 import '../../../core/widgets/page.dart';
 
@@ -21,6 +22,23 @@ class OrdersScreen extends ConsumerStatefulWidget {
 
 class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   int _tab = 0;
+
+  // Keeps the "ready in about N min" estimates on live orders current.
+  late final Timer _tick = Timer.periodic(const Duration(seconds: 30), (_) {
+    if (mounted && _tab == 0) setState(() {});
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    _tick;
+  }
+
+  @override
+  void dispose() {
+    _tick.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +73,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
         else
           for (final o in list)
             Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: EdgeInsets.zero,
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 400),
                 child: o.type == OrderType.food
@@ -122,113 +140,114 @@ class _HistoryRow extends StatelessWidget {
   }
 }
 
-class _FoodOrderCard extends StatelessWidget {
+/// A live food order, status first: what is happening now in large type, what it means in plain
+/// words, the dishes and total, then Paid · Cooking · Ready with the current step pulsing.
+class _FoodOrderCard extends ConsumerWidget {
   const _FoodOrderCard({super.key, required this.order});
   final Order order;
 
   @override
-  Widget build(BuildContext context) {
-    final step = order.status.index;
-    return GlassCard(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ready = order.status == OrderStatus.ready;
+    final prep = ref.watch(foodPrepMinutesProvider).value ?? 15;
+    final left = OrderTiming.minutesLeft(order, now: DateTime.now(), prepMinutes: prep);
+    final eta = left == null ? '' : ' · ready in about $left min';
+    final hint = switch (order.status) {
+      OrderStatus.paid => 'Waiting for the kitchen$eta',
+      OrderStatus.cooking => 'Being cooked now$eta',
+      OrderStatus.ready => 'Collect it at the café counter',
+      final s => s.description,
+    };
+    final names = order.lines.map((l) => l.quantity > 1 ? '${l.name} ×${l.quantity}' : l.name).toList();
+    return Pressable(
       onTap: () => context.push('/order/${order.id}'),
-      semanticLabel: 'Order ${order.number} details',
-      borderColor: order.status == OrderStatus.ready
-          ? OasisColors.accent.withValues(alpha: OasisColors.isDark ? 0.45 : 1)
-          : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              PhotoStack(lines: order.lines),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '#${order.number}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: OasisText.h2.copyWith(fontSize: 20, fontWeight: FontWeight.w800),
-                    ),
-                    Text(
-                      '${clockTime(order.placedAt)} · ${Money.format(order.totalFils)}',
-                      style: OasisText.caption.copyWith(fontSize: 12),
-                    ),
-                  ],
+      semanticLabel: 'Order ${order.number}, ${order.status.label}. $hint',
+      scale: 0.98,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(0, 14, 0, 16),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: OasisColors.line)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                PulseDot(
+                  color: ready ? OasisColors.gold : OasisColors.ink,
+                  ring: OasisColors.ink.withValues(alpha: 0.5),
                 ),
-              ),
-              const SizedBox(width: 8),
-              // Points above status, so the photos keep their room on a phone.
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  // A cancelled order's points were taken back, so it shows none.
-                  if (order.status != OrderStatus.cancelled) ...[
-                    PointsBadge(points: order.points),
-                    const SizedBox(height: 6),
-                  ],
-                  if (order.status.isActive)
-                    const LiveBadge()
-                  else
-                    Text(
-                      order.status.label,
-                      style: OasisText.caption.copyWith(
-                        color: order.status == OrderStatus.cancelled ? OasisColors.danger : null,
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          if (order.status == OrderStatus.cancelled)
-            Text(
-              '${Money.format(order.totalFils)} back in your wallet · ${order.cancelReason ?? 'Cancelled'}',
-              style: OasisText.caption.copyWith(color: OasisColors.ink),
-            )
-          else
-            Semantics(
-              label: 'Status: ${order.status.label}',
-              child: ExcludeSemantics(
-                child: Row(
-                  children: [
-                    for (final s in OrderStatus.steps) ...[
-                      if (s.index > 0)
-                        Expanded(
-                          child: Container(
-                            height: 3,
-                            margin: const EdgeInsets.only(bottom: 22),
-                            decoration: BoxDecoration(
-                              gradient: s.index <= step ? OasisGradients.gold : null,
-                              color: s.index <= step ? null : OasisColors.line,
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                          ),
-                        ),
-                      _StepDot(
-                        label: s.label,
-                        done: s.index < step || order.status == OrderStatus.served,
-                        now: s.index == step && order.status.isActive,
-                      ),
-                    ],
-                  ],
+                const SizedBox(width: 10),
+                Expanded(child: Text(order.status.label, style: OasisText.heading.copyWith(fontSize: 22))),
+                Text(
+                  '#${order.number} · ${clockTime(order.placedAt)}',
+                  style: OasisText.label.copyWith(color: OasisColors.muted, letterSpacing: 0.3),
                 ),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Padding(
+              padding: const EdgeInsets.only(left: 17),
+              child: Text(
+                hint,
+                style: OasisText.caption.copyWith(color: OasisColors.ink, fontSize: 12.5),
               ),
             ),
-          const SizedBox(height: 10),
-          Text(order.lines.map((l) => '${l.quantity}× ${l.name}').join(' · '), style: OasisText.caption),
-          if (order.status == OrderStatus.ready) ...[
             const SizedBox(height: 12),
-            GoldTintCard(
-              padding: const EdgeInsets.all(12),
-              child: Row(
+            Row(
+              children: [
+                PhotoStack(lines: order.lines, size: 32),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    names.join(', '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: OasisText.title.copyWith(fontSize: 13),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(Money.format(order.totalFils), style: OasisText.number.copyWith(fontSize: 13.5)),
+              ],
+            ),
+            const SizedBox(height: 12),
+            _Steps(step: order.status.index),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Paid · Cooking · Ready as three bars with their names; done steps are ink, the current one
+/// breathes, Ready turns gold.
+class _Steps extends StatelessWidget {
+  const _Steps({required this.step});
+  final int step;
+
+  static const _names = ['Paid', 'Cooking', 'Ready'];
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Row(
+        children: [
+          for (var i = 0; i < _names.length; i++) ...[
+            if (i > 0) const SizedBox(width: 6),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  BrandIcon(Icons.notifications_active_outlined, color: OasisColors.goldTextOnTint),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text('Ready! Collect it at the counter.', style: OasisText.title.copyWith(fontSize: 14)),
+                  _Bar(done: i < step, now: i == step, gold: i == 2 && step >= 2),
+                  const SizedBox(height: 6),
+                  Text(
+                    _names[i],
+                    style: OasisText.micro.copyWith(
+                      color: i <= step ? OasisColors.ink : OasisColors.muted,
+                      fontWeight: i == step ? FontWeight.w800 : FontWeight.w600,
+                      letterSpacing: 0,
+                    ),
                   ),
                 ],
               ),
@@ -240,169 +259,225 @@ class _FoodOrderCard extends StatelessWidget {
   }
 }
 
-class _StepDot extends StatelessWidget {
-  const _StepDot({required this.label, required this.done, required this.now});
-  final String label;
+class _Bar extends StatefulWidget {
+  const _Bar({required this.done, required this.now, required this.gold});
   final bool done;
   final bool now;
+  final bool gold;
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        AnimatedContainer(
-          duration: OasisMotion.chip,
-          curve: OasisMotion.spring,
-          width: now ? 26 : 22,
-          height: now ? 26 : 22,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: done
-                ? OasisGradients.black
-                : now
-                ? OasisGradients.gold
-                : null,
-            color: done || now ? null : OasisColors.surfaceAlt,
-          ),
-          child: done ? const BrandIcon(Icons.check_rounded, size: 14, color: OasisColors.onInk) : null,
-        ),
-        const SizedBox(height: 6),
-        Text(label, style: OasisText.micro.copyWith(color: done || now ? OasisColors.ink : OasisColors.muted)),
-      ],
-    );
-  }
+  State<_Bar> createState() => _BarState();
 }
 
-class _RideTicketCard extends StatelessWidget {
-  const _RideTicketCard({super.key, required this.order});
-  final Order order;
+class _BarState extends State<_Bar> with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final still = MediaQuery.disableAnimationsOf(context);
+    if (widget.now && !widget.gold && !still) {
+      _pulse.repeat(reverse: true);
+    } else {
+      _pulse.value = 1;
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final line = order.lines.first;
-    final done = !order.status.isActive;
-    final yourTurn = order.queuePosition == 0 && !done;
-    final unit = line.unitName ?? 'rider';
-    return GlassCard(
-      onTap: () => context.push('/order/${order.id}'),
-      semanticLabel: 'Ticket ${order.number}',
-      borderColor: yourTurn ? OasisColors.accent : null,
-      child: Row(
-        children: [
-          SizedBox(
-            width: 104,
-            height: 104,
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(end: done || yourTurn ? 1 : math.max(0.08, 1 - order.queuePosition * 0.2)),
-              duration: const Duration(milliseconds: 900),
-              curve: OasisMotion.ease,
-              builder: (context, v, _) => CustomPaint(
-                painter: _QueueRing(v, yourTurn || done),
-                child: Center(
-                  child: done
-                      ? Text('Done', style: OasisText.h2)
-                      : yourTurn
-                      ? Text('Your\nturn', textAlign: TextAlign.center, style: OasisText.h2.copyWith(height: 1.1))
-                      : Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text('${order.queuePosition}', style: OasisText.display),
-                            Text('in line', style: OasisText.caption.copyWith(fontSize: 12)),
-                          ],
-                        ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    PhotoStack(lines: order.lines, size: 36),
-                    const SizedBox(width: 10),
-                    Expanded(child: Text(line.name, style: OasisText.title.copyWith(fontSize: 16))),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                if (order.status != OrderStatus.cancelled) ...[
-                  PointsBadge(points: order.points),
-                  const SizedBox(height: 6),
-                ],
-                Text(
-                  '#${order.number} · ${line.quantity} $unit${line.quantity > 1 ? 's' : ''}',
-                  style: OasisText.caption.copyWith(fontSize: 12),
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    const BrandIcon(Icons.place_outlined, size: 15),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(order.station ?? '', style: OasisText.caption.copyWith(color: OasisColors.ink)),
-                    ),
-                  ],
-                ),
-                Row(
-                  children: [
-                    const BrandIcon(Icons.schedule_rounded, size: 15),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        order.status == OrderStatus.cancelled
-                            ? 'Cancelled · refunded'
-                            : done
-                            ? 'Finished'
-                            : yourTurn
-                            ? 'Go to the station now'
-                            : '~${order.queuePosition * 4} min wait',
-                        style: OasisText.caption.copyWith(color: OasisColors.ink),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
+    final lit = widget.done || widget.now;
+    return AnimatedBuilder(
+      animation: _pulse,
+      builder: (_, _) => Container(
+        height: 3,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(2),
+          gradient: widget.gold ? OasisGradients.gold : null,
+          color: widget.gold
+              ? null
+              : lit
+              ? OasisColors.ink.withValues(alpha: widget.now ? 0.35 + 0.65 * _pulse.value : 1)
+              : OasisColors.line,
+        ),
       ),
     );
   }
 }
 
-class _QueueRing extends CustomPainter {
-  _QueueRing(this.v, this.complete);
-  final double v;
-  final bool complete;
+/// A live ride or henna ticket, drawn as a boarding pass: what was booked on the left; on the
+/// torn-off stub, the place in line or "Your turn".
+class _RideTicketCard extends StatelessWidget {
+  const _RideTicketCard({super.key, required this.order});
+  final Order order;
+
+  static const _stub = 96.0;
+  static const _goldText = Color(0xFFF3D892);
+  static const _soft = Color(0xFFB9B5AC);
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final r = (Offset.zero & size).deflate(6);
-    canvas.drawArc(
-      r,
-      0,
-      math.pi * 2,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 7
-        ..color = OasisColors.surfaceAlt,
+  Widget build(BuildContext context) {
+    final line = order.lines.first;
+    final yourTurn = order.queuePosition == 0;
+    final unit = line.unitName ?? 'rider';
+    final people = '${line.quantity} $unit${line.quantity > 1 ? 's' : ''}';
+    final fill = OasisColors.isDark ? const Color(0xFF24212B) : const Color(0xFF111111);
+    final status = yourTurn
+        ? 'Your turn. Go to ${order.station ?? 'the station'} now'
+        : '${order.queuePosition} in line, about ${order.queuePosition * 4} minutes';
+    return Pressable(
+      onTap: () => context.push('/order/${order.id}'),
+      semanticLabel: 'Ticket ${order.number}, ${line.name}. $status',
+      scale: 0.98,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 14),
+        child: ClipPath(
+          clipper: _TicketClipper(_stub),
+          child: ColoredBox(
+            color: fill,
+            child: SizedBox(
+              height: 96,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 50,
+                            height: 50,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: const Color(0x66E2B65C), width: 1.5),
+                            ),
+                            padding: const EdgeInsets.all(2),
+                            child: ClipOval(
+                              child: CatalogImage(art: line.art, photo: line.photo),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '#${order.number}',
+                                  style: OasisText.heading.copyWith(fontSize: 17, color: Colors.white, height: 1),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  line.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: OasisText.title.copyWith(color: Colors.white, fontSize: 13.5),
+                                ),
+                                Text(
+                                  '${order.station ?? ''} · $people · +${order.points} pts',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: OasisText.caption.copyWith(color: _soft),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  CustomPaint(painter: _Tear(), child: const SizedBox(width: 1, height: 96)),
+                  SizedBox(
+                    width: _stub - 1,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (yourTurn) ...[
+                          Text(
+                            'Your turn',
+                            style: OasisText.heading.copyWith(fontSize: 16, color: _goldText, height: 1.1),
+                          ),
+                          const SizedBox(height: 4),
+                          const _LiveLabel('Go now'),
+                        ] else ...[
+                          Text(
+                            '${order.queuePosition}',
+                            style: OasisText.heading.copyWith(fontSize: 26, color: _goldText, height: 1),
+                          ),
+                          const SizedBox(height: 2),
+                          const _LiveLabel('in line'),
+                          Text('~${order.queuePosition * 4} min', style: OasisText.caption.copyWith(color: _soft)),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
-    canvas.drawArc(
-      r,
-      -math.pi / 2,
-      math.pi * 2 * v,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 7
-        ..strokeCap = StrokeCap.round
-        ..shader = (complete ? OasisGradients.black : OasisGradients.gold).createShader(r),
-    );
+  }
+}
+
+/// A small pulsing gold dot and a word, the stub's sign that the ticket is live.
+class _LiveLabel extends StatelessWidget {
+  const _LiveLabel(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const PulseDot(color: _RideTicketCard._goldText, ring: Color(0x99F3D892), size: 6),
+      const SizedBox(width: 6),
+      Text(text, style: OasisText.caption.copyWith(color: Colors.white)),
+    ],
+  );
+}
+
+/// Rounded ticket with a half-circle bitten out of the top and bottom where the stub tears off.
+class _TicketClipper extends CustomClipper<Path> {
+  const _TicketClipper(this.stub);
+  final double stub;
+
+  @override
+  Path getClip(Size size) {
+    final x = size.width - stub;
+    const r = 8.0;
+    final ticket = Path()
+      ..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(OasisRadius.hero)));
+    final bites = Path()
+      ..addOval(Rect.fromCircle(center: Offset(x, 0), radius: r))
+      ..addOval(Rect.fromCircle(center: Offset(x, size.height), radius: r));
+    return Path.combine(PathOperation.difference, ticket, bites);
   }
 
   @override
-  bool shouldRepaint(_QueueRing old) => old.v != v || old.complete != complete;
+  bool shouldReclip(_TicketClipper old) => old.stub != stub;
+}
+
+/// The dashed gold tear line between ticket and stub.
+class _Tear extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0x80E2B65C)
+      ..strokeWidth = 1;
+    for (var y = 12.0; y < size.height - 12; y += 7) {
+      canvas.drawLine(Offset(0, y), Offset(0, y + 3.5), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Tear old) => false;
 }
