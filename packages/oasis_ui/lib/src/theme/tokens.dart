@@ -152,6 +152,7 @@ abstract final class OasisGradients {
     OasisSky.sunset => const Color(0x99FF9C5A),
     OasisSky.evening => const Color(0x73D9B88A),
   };
+
   /// Real brand gold, for cards and card details only (membership card, card chip, card figures),
   /// and the finished Ready step of a live order.
   static const brandGold = _gold;
