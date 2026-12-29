@@ -168,13 +168,14 @@ class _GlowPainter extends CustomPainter {
   /// The day's top-right glow, in the colour of the sky now.
   final Color sky;
 
-  // (rx%, ry%, cx%, cy%, colour) from the prototype's final `.app::before`.
-  // Day: a warm glow top right (its colour follows the sky) and soft white light.
+  // (rx%, ry%, cx%, cy%, colour) from the prototype's final `.app::before`: peach top right (its
+  // colour follows the sky), gold on the left, lavender on the right, coral low down, warm centre.
   List<(double, double, double, double, Color)> get _lights => [
     (0.34, 0.26, 0.88, 0.04, sky),
-    (0.40, 0.30, 0.04, 0.28, Color(0x66FFFFFF)),
-    (0.36, 0.28, 0.96, 0.62, Color(0x80FFFFFF)),
-    (0.50, 0.36, 0.30, 1.04, Color(0x26EFE6D8)),
+    (0.40, 0.30, 0.04, 0.28, const Color(0x73F2C25F)),
+    (0.36, 0.28, 0.96, 0.62, const Color(0x59BEAAFF)),
+    (0.50, 0.36, 0.30, 1.04, const Color(0x59FF8C6E)),
+    (0.30, 0.24, 0.50, 0.45, const Color(0x59FFE2AA)),
   ];
 
   // At night the same lights, dimmer and warmer, so the dark glass still has something to bend.
