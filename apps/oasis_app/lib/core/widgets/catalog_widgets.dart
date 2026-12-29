@@ -47,7 +47,7 @@ class ItemCard extends StatelessWidget {
                 children: [
                   PhotoHero(
                     tag: heroTag,
-                    radius: 14,
+                    radius: 12,
                     child: Parallax(
                       child: CatalogImage(art: item.art, photo: item.photo),
                     ),
@@ -62,21 +62,21 @@ class ItemCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(0, 8, 0, 0),
+              padding: const EdgeInsets.fromLTRB(0, 6, 0, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     item.name,
-                    maxLines: 2,
+                    maxLines: item.unitLabel == null ? 2 : 1,
                     overflow: TextOverflow.ellipsis,
-                    style: OasisText.title.copyWith(fontSize: 13, height: 1.2),
+                    style: OasisText.title.copyWith(fontSize: 12.5, height: 1.2),
                   ),
                   if (item.unitLabel != null) Text(item.unitLabel!, style: OasisText.caption.copyWith(fontSize: 11)),
                   Row(
                     children: [
                       Expanded(
-                        child: Text(Money.format(item.priceFils), style: OasisText.number.copyWith(fontSize: 14.5)),
+                        child: Text(Money.format(item.priceFils), style: OasisText.number.copyWith(fontSize: 13.5)),
                       ),
                       AddStepper(
                         quantity: quantity,

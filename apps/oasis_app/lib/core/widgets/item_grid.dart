@@ -34,7 +34,7 @@ class ItemGrid extends ConsumerWidget {
             crossAxisCount: columns,
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
-            mainAxisExtent: 214,
+            mainAxisExtent: 182,
           ),
           itemBuilder: (context, i) {
             final item = items[i];
