@@ -25,7 +25,7 @@ select is((select array_agg(token order by token) from public.push_tokens where 
 create temp table placed on commit drop as
   select public.place_order('[{"item_id":"burger","quantity":2},{"item_id":"horse","minutes":30,"quantity":1}]'::jsonb,
     'key-live-order') as r;
-grant select on placed to authenticated;
+grant select on placed to authenticated, service_role;
 
 select throws_ok($$ select public.claim_live_order_push((select (r -> 'orders' -> 0 ->> 'id')::uuid from placed)) $$,
   '42501', null, 'a guest cannot claim live updates');

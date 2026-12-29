@@ -59,11 +59,12 @@ grant execute on function public.register_push_token(text, text, boolean) to aut
 
 -- What the live notification for one order shows, handed out once per status. Null when there is
 -- nothing new to send: already sent for this status, a walk-in order with no account, an old order,
--- or the guest switched that kind of alert off. Only send-push (service role) may call it.
+-- or the guest switched that kind of alert off. Only send-push (service role) may call it; it runs
+-- with the caller's rights (service role), so it needs no special privileges of its own.
 create function public.claim_live_order_push(p_order uuid)
 returns jsonb
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $$
 declare
