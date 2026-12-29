@@ -212,10 +212,7 @@ class _FoodOrderCard extends ConsumerWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                PulseDot(
-                  color: ready ? OasisColors.gold : OasisColors.ink,
-                  ring: (ready ? OasisColors.gold : OasisColors.ink).withValues(alpha: 0.5),
-                ),
+                PulseDot(color: _Steps.matteGold, ring: _Steps.matteGold.withValues(alpha: 0.5)),
                 const SizedBox(width: 8),
                 Text(order.status.label, style: OasisText.bodyStrong.copyWith(fontSize: 13.5, height: 1.2)),
                 const SizedBox(width: 6),
@@ -238,13 +235,16 @@ class _FoodOrderCard extends ConsumerWidget {
   }
 }
 
-/// Paid · Cooking · Ready as three bars with their names; done steps are ink, the current one
-/// breathes, Ready turns gold.
+/// Paid · Cooking · Ready as three bars with their names; done steps are matte gold, the current one
+/// breathes, Ready is the full gold gradient.
 class _Steps extends StatelessWidget {
   const _Steps({required this.step});
   final int step;
 
   static const _names = ['Paid', 'Cooking', 'Ready'];
+
+  /// Flat matte gold for the steps done so far; a touch lighter at night.
+  static Color get matteGold => OasisColors.isDark ? const Color(0xFFD4B06A) : const Color(0xFFC9A25A);
 
   @override
   Widget build(BuildContext context) {
@@ -319,11 +319,11 @@ class _BarState extends State<_Bar> with SingleTickerProviderStateMixin {
         height: 3,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(2),
-          gradient: widget.gold ? OasisGradients.gold : null,
+          gradient: widget.gold ? OasisGradients.brandGold : null,
           color: widget.gold
               ? null
               : lit
-              ? OasisColors.ink.withValues(alpha: widget.now ? 0.35 + 0.65 * _pulse.value : 1)
+              ? _Steps.matteGold.withValues(alpha: widget.now ? 0.35 + 0.65 * _pulse.value : 1)
               : OasisColors.line,
         ),
       ),

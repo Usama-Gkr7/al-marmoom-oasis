@@ -130,7 +130,6 @@ abstract final class OasisGradients {
     colors: [Color(0xFFD6BC85), Color(0xFFC5A86E)],
   );
 
-  /// Real brand gold, for cards and card details only (membership card, card chip, card figures).
   /// The day theme's page: warm pearl, with the coloured glows of the prototype painted over it by
   /// the backdrop. A breath warmer at sunset and after dark. Muted text keeps 4.5:1 or more.
   static LinearGradient daySky(int hour) => LinearGradient(
@@ -153,6 +152,8 @@ abstract final class OasisGradients {
     OasisSky.sunset => const Color(0x99FF9C5A),
     OasisSky.evening => const Color(0x73D9B88A),
   };
+  /// Real brand gold, for cards and card details only (membership card, card chip, card figures),
+  /// and the finished Ready step of a live order.
   static const brandGold = _gold;
   static const _gold = LinearGradient(
     begin: Alignment.topLeft,
