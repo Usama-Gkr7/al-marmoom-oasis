@@ -1,7 +1,7 @@
 # Graph Report - al-marmoom-oasis  (2026-12-29)
 
 ## Corpus Check
-- 249 files · ~152,285 words
+- 249 files · ~152,336 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 24 file(s) not represented in the graph (top: .ttf 14, (none) 8, .lock 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0a75187f`
+- Built from commit: `3e711f38`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -774,24 +774,24 @@ Cohesion: 0.50
 Nodes (3): formatter, page_width, include
 
 ## Knowledge Gaps
-- **2182 isolated node(s):** `_db`, `_changed`, `_profileChanged`, `_catalogChanged`, `catalog` (+2177 more)
+- **2182 isolated node(s):** `watch`, `_ago`, `createState`, `_icon`, `initState` (+2177 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2580 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `_DesertSceneState` connect `_DesertSceneState` to `desert_scene.dart`, `State`?**
-  _High betweenness centrality (0.005) - this node is a cross-community bridge._
-- **What connects `_db`, `_changed`, `_profileChanged` to the rest of the system?**
+- **Why does `build` connect `ConsumerWidget` to `admin_menu_screen.dart`?**
+  _High betweenness centrality (0.009) - this node is a cross-community bridge._
+- **What connects `watch`, `_ago`, `createState` to the rest of the system?**
   _2182 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Paid Services and Tools` be split into smaller, more focused modules?**
   _Cohesion score 0.11904761904761904 - nodes in this community are weakly interconnected._
-- **Why does `_SceneClock` connect `_DesertSceneState` to `desert_scene.dart`, `State`?**
+- **Why does `Shift` connect `package:flutter_riverpod/flutter_riverpod.dart` to `models/staff.dart`, `staff_home_screen.dart`, `ConsumerStatefulWidget`, `staff_history_screen.dart`, `static_backend.dart`?**
   _High betweenness centrality (0.005) - this node is a cross-community bridge._
 - **Should `Open Business Decisions` be split into smaller, more focused modules?**
   _Cohesion score 0.11578947368421053 - nodes in this community are weakly interconnected._
+- **Why does `OrderRepository` connect `OrderRepository` to `repositories.dart`, `supabase_backend.dart`, `providers.dart`, `static_backend.dart`?**
+  _High betweenness centrality (0.005) - this node is a cross-community bridge._
 - **Should `models/admin.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.024096385542168676 - nodes in this community are weakly interconnected._
-- **Should `notifications_screen.dart` be split into smaller, more focused modules?**
-  _Cohesion score 0.09538461538461539 - nodes in this community are weakly interconnected._
