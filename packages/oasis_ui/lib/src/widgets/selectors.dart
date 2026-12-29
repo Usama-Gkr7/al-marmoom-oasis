@@ -54,53 +54,58 @@ class SegmentedTabs extends StatelessWidget {
   final int index;
   final ValueChanged<int> onChanged;
 
+  /// Heritage preview: plain text tabs on a hairline, the chosen one underlined in ink.
   @override
   Widget build(BuildContext context) {
-    return GlassBox(
-      style: GlassStyle.track,
-      radius: 11,
-      height: OasisSize.tabs,
-      padding: const EdgeInsets.all(3),
-      child: LayoutBuilder(
-        builder: (context, c) {
-          final w = c.maxWidth / labels.length;
-          return Stack(
-            children: [
-              AnimatedPositioned(
-                duration: OasisMotion.pill,
-                curve: OasisMotion.spring,
-                left: w * index,
-                top: 0,
-                bottom: 0,
-                width: w,
-                child: GlassBox(style: GlassStyle.tabPill, radius: 8),
-              ),
-              Row(
-                children: [
-                  for (var i = 0; i < labels.length; i++)
-                    Expanded(
-                      child: Semantics(
-                        selected: i == index,
-                        button: true,
-                        label: labels[i],
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () => onChanged(i),
-                          child: Center(
-                            child: AnimatedDefaultTextStyle(
-                              duration: OasisMotion.chip,
-                              style: OasisText.label.copyWith(color: i == index ? OasisColors.ink : OasisColors.muted),
-                              child: ExcludeSemantics(child: Text(labels[i])),
-                            ),
+    return Container(
+      height: OasisSize.tabs + 4,
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: OasisColors.line)),
+      ),
+      alignment: Alignment.bottomLeft,
+      // Many tabs on a narrow screen scroll sideways instead of squeezing.
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (var i = 0; i < labels.length; i++) ...[
+              if (i > 0) const SizedBox(width: 22),
+              Semantics(
+                selected: i == index,
+                button: true,
+                label: labels[i],
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onChanged(i),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minWidth: OasisSize.tap),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        AnimatedDefaultTextStyle(
+                          duration: OasisMotion.chip,
+                          style: OasisText.body.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: i == index ? OasisColors.ink : OasisColors.muted,
                           ),
+                          child: ExcludeSemantics(child: Text(labels[i])),
                         ),
-                      ),
+                        const SizedBox(height: 8),
+                        AnimatedContainer(
+                          duration: OasisMotion.pill,
+                          curve: OasisMotion.spring,
+                          height: 2,
+                          width: i == index ? 28 : 0,
+                          color: OasisColors.ink,
+                        ),
+                      ],
                     ),
-                ],
+                  ),
+                ),
               ),
             ],
-          );
-        },
+          ],
+        ),
       ),
     );
   }

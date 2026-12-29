@@ -136,7 +136,10 @@ class StaticBackend {
       (const Duration(seconds: 16), OrderStatus.ready),
       (const Duration(seconds: 40), OrderStatus.served),
     ]) {
-      _timers.add(Timer(delay, () => _update(orderId, (o) => o.copyWith(status: status))));
+      // Only ever moves an order forward: never back from served or cancelled.
+      _timers.add(
+        Timer(delay, () => _update(orderId, (o) => o.status.index < status.index ? o.copyWith(status: status) : o)),
+      );
     }
   }
 

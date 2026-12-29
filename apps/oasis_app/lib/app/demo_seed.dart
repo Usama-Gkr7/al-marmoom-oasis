@@ -14,10 +14,23 @@ Future<void> seedDemo(ProviderContainer c) async {
   await session.createProfile(fullName: 'Sara Al Mansoori', mobile: '50 123 4567');
   await c
       .read(walletRepositoryProvider)
-      .topUp(amountFils: Money.aed(600), method: PaymentMethod.card, idempotencyKey: 'demo-topup');
+      .topUp(amountFils: Money.aed(1300), method: PaymentMethod.card, idempotencyKey: 'demo-topup');
   final menu = await c.read(menuProvider.future);
   final acts = await c.read(activitiesProvider.future);
   final cart = c.read(cartProvider.notifier);
+  // Two finished orders first, so Order history has rows to show.
+  for (final ids in [
+    ['ouzi'],
+    ['burger', 'karak'],
+  ]) {
+    for (final id in ids) {
+      cart.addItem(menu.firstWhere((m) => m.id == id));
+    }
+    for (final o in await cart.placeOrder()) {
+      await c.read(kitchenRepositoryProvider).setStatus(o.id, OrderStatus.ready);
+      await c.read(staffRepositoryProvider).setStatus(o.id, OrderStatus.served);
+    }
+  }
   cart.addItem(menu.firstWhere((m) => m.id == 'visit'), quantity: 2);
   // A few dishes in one order, so the order card shows its photo stack.
   for (final id in ['machboos', 'karak', 'pizza']) {

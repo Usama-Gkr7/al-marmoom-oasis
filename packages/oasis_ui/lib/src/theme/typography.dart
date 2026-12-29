@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';
 
-/// Type scale from the brand guide. Plus Jakarta Sans for the interface; Cormorant Garamond for
-/// large titles only; Reem Kufi for the Arabic name.
+/// Type scale (Heritage preview). Manrope for the interface; Marcellus, a carved Roman letter, for
+/// screen and section titles; Reem Kufi for the Arabic name.
 abstract final class OasisText {
-  static const family = 'PlusJakartaSans';
+  static const family = 'Manrope';
   static const arabicFamily = 'ReemKufi';
-  static const serifFamily = 'CormorantGaramond';
+  static const serifFamily = 'Marcellus';
   static const _pkg = 'oasis_ui';
   static const _tabular = [FontFeature.tabularFigures()];
 
@@ -26,17 +26,17 @@ abstract final class OasisText {
   static TextStyle get heading => TextStyle(
     fontFamily: serifFamily,
     package: _pkg,
-    fontSize: 20,
-    height: 1.1,
-    fontWeight: FontWeight.w600,
+    fontSize: 19,
+    height: 1.15,
+    fontWeight: FontWeight.w400,
     color: OasisColors.ink,
   );
 
   /// The one big title on a screen, such as the guest's name on Home.
-  static TextStyle get headingLarge => heading.copyWith(fontSize: 24, height: 1.05);
+  static TextStyle get headingLarge => heading.copyWith(fontSize: 23, height: 1.1);
 
   /// Screen titles (Explore, Order history): the engraved serif at its largest.
-  static TextStyle get h1 => headingLarge.copyWith(fontSize: 25);
+  static TextStyle get h1 => headingLarge.copyWith(fontSize: 26);
   static TextStyle get h2 => TextStyle(
     fontFamily: family,
     package: _pkg,

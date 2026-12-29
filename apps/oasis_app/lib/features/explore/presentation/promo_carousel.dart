@@ -296,12 +296,7 @@ class _Slide extends StatelessWidget {
                           promo.title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: OasisText.title.copyWith(
-                            fontSize: 18,
-                            height: 1.18,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                          ),
+                          style: OasisText.heading.copyWith(fontSize: 20, height: 1.15, color: Colors.white),
                         ),
                       ),
                     ),

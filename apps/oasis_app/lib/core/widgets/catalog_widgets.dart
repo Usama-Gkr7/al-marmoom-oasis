@@ -33,10 +33,11 @@ class ItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Opacity(
       opacity: soldOut ? 0.55 : 1,
-      child: GlassCard(
+      // Heritage preview: no card, the photo sits straight on the page with the name below.
+      child: Pressable(
         onTap: onOpen,
         semanticLabel: '${item.name}, ${Money.format(item.priceFils)}${soldOut ? ', sold out' : ''}',
-        padding: const EdgeInsets.all(6),
+        scale: 0.97,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -46,7 +47,7 @@ class ItemCard extends StatelessWidget {
                 children: [
                   PhotoHero(
                     tag: heroTag,
-                    radius: 12,
+                    radius: 14,
                     child: Parallax(
                       child: CatalogImage(art: item.art, photo: item.photo),
                     ),
@@ -61,7 +62,7 @@ class ItemCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(4, 7, 0, 0),
+              padding: const EdgeInsets.fromLTRB(0, 8, 0, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

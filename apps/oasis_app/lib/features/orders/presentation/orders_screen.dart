@@ -50,6 +50,8 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
             actionLabel: 'Order something',
             onAction: () => context.go('/explore'),
           )
+        else if (_tab == 1)
+          for (var i = 0; i < list.length; i++) _HistoryRow(order: list[i], last: i == list.length - 1)
         else
           for (final o in list)
             Padding(
@@ -62,6 +64,60 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
               ),
             ),
       ],
+    );
+  }
+}
+
+/// A past order as one flat row: photos, what it was and when, then the total and the points.
+class _HistoryRow extends StatelessWidget {
+  const _HistoryRow({required this.order, required this.last});
+  final Order order;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    final names = order.lines.map((l) => l.quantity > 1 ? '${l.name} ×${l.quantity}' : l.name).toList();
+    final title = names.length > 1 ? '${names.first} +${names.length - 1} more' : names.first;
+    final cancelled = order.status == OrderStatus.cancelled;
+    return Pressable(
+      onTap: () => context.push('/order/${order.id}'),
+      semanticLabel: '$title, ${order.status.label}, ${Money.format(order.totalFils)}',
+      scale: 0.98,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          border: last ? null : Border(bottom: BorderSide(color: OasisColors.line)),
+        ),
+        child: Row(
+          children: [
+            PhotoStack(lines: order.lines, size: 44),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: OasisText.title),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${order.status.label} · ${dayAndTime(order.placedAt)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: OasisText.caption.copyWith(color: cancelled ? OasisColors.danger : null),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(Money.format(order.totalFils), style: OasisText.number.copyWith(fontSize: 14)),
+                if (!cancelled) Text('+${order.points} pts', style: OasisText.caption),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

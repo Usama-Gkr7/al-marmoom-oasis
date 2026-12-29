@@ -105,21 +105,13 @@ class GlassStyle {
     CssShadow(_white35, dy: -1, blur: 1, inset: true),
   ];
 
-  /// Cards, rows, chips and quick actions (`.glass`, `.card`, `.chip`).
+  /// Cards, rows, chips and quick actions. Heritage preview: flat by day, a faint white fill and a
+  /// hairline, no shadow.
   static GlassStyle get card => OasisColors.isDark ? _cardDark : _cardLight;
   // Cards sit lifted off the page: a lit top edge, a soft bevel at the foot, a tight contact
   // shadow and a long key shadow below.
   static const _cardDark = GlassStyle(fill: _nightPanel, glows: _nightGlows, border: _darkEdge, shadows: [_darkSoft]);
-  static const _cardLight = GlassStyle(
-    fill: CssLinear(160, [Color(0xF7FFFFFF), Color(0xE6FFFBF3)]),
-    border: _edge,
-    shadows: [
-      CssShadow(_white90, dy: 1, blur: 1, inset: true),
-      CssShadow(Color(0x146B4A12), dy: -2, blur: 3, inset: true),
-      CssShadow(Color(0x1A281E0A), dy: 2, blur: 4),
-      CssShadow(Color(0x4D3C2A0E), dy: 18, blur: 34, spread: -16),
-    ],
-  );
+  static const _cardLight = GlassStyle(color: Color(0x99FFFFFF), border: Color(0x12111111));
 
   /// Floating frosted layers: nav, tabs, bell, points pill (`blur(24px)`).
   static GlassStyle get frosted => OasisColors.isDark ? _frostedDark : _frostedLight;
@@ -143,11 +135,7 @@ class GlassStyle {
     border: _darkEdge,
     shadows: [..._darkInsets, _darkSoft],
   );
-  static const _frostedFlatLight = GlassStyle(
-    fill: CssLinear(135, [Color(0xB8FFFFFF), Color(0x61FFFFFF)]),
-    border: _edge,
-    shadows: [..._glassInsets, _soft],
-  );
+  static const _frostedFlatLight = GlassStyle(color: Color(0x99FFFFFF), border: Color(0x12111111));
 
   /// Selected chip and other small black controls; a soft light rim at night.
   static GlassStyle get ink => OasisColors.isDark ? _inkDark : _inkLight;
@@ -156,14 +144,7 @@ class GlassStyle {
     border: _selectedRim,
     shadows: [CssShadow(Color(0x8C000000), dy: 10, blur: 22, spread: -12)],
   );
-  static const _inkLight = GlassStyle(
-    fill: CssLinear(145, [Color(0xFF2B2B2B), Color(0xFF0D0D0D)]),
-    border: Color(0x29FFFFFF),
-    shadows: [
-      CssShadow(Color(0x38FFFFFF), dy: 1, inset: true),
-      CssShadow(Color(0x8C000000), dy: 12, blur: 26, spread: -12),
-    ],
-  );
+  static const _inkLight = GlassStyle(color: Color(0xFF111111));
 
   /// Primary black button (`.btn.pri`); at night a call to action in matte ivory with dark text.
   static GlassStyle get primary => OasisColors.isDark ? _ctaDark : _primaryLight;
@@ -171,25 +152,12 @@ class GlassStyle {
     fill: CssLinear(180, [Color(0xFFF1EBDF), Color(0xFFDDD5C6)]),
     shadows: [CssShadow(Color(0x99000000), dy: 12, blur: 26, spread: -12)],
   );
-  static const _primaryLight = GlassStyle(
-    fill: CssLinear(135, [Color(0xFF3A3A3A), Color(0xFF111111), Color(0xFF0A0A0A)], [0, 0.55, 1]),
-    shadows: [
-      CssShadow(Color(0xA6000000), dy: 14, blur: 30, spread: -12),
-      CssShadow(Color(0x59FFFFFF), dy: 1, inset: true),
-    ],
-  );
+  static const _primaryLight = GlassStyle(color: Color(0xFF111111));
 
   /// Call to action on a black bar (the cart bar's "Review order"): black with a fine light edge by
   /// day, matte ivory with dark text at night.
   static GlassStyle get gold => OasisColors.isDark ? _ctaDark : _goldLight;
-  static const _goldLight = GlassStyle(
-    fill: CssLinear(135, [Color(0xFF2A2A2A), Color(0xFF0C0C0C)]),
-    border: Color(0x40FFFFFF),
-    shadows: [
-      CssShadow(Color(0x26FFFFFF), dy: 1, inset: true),
-      CssShadow(Color(0x8C000000), dy: 10, blur: 22, spread: -10),
-    ],
-  );
+  static const _goldLight = GlassStyle(color: Color(0xFF111111), border: Color(0x40FFFFFF));
 
   /// Black wallet card.
   static const wallet = GlassStyle(
@@ -205,10 +173,7 @@ class GlassStyle {
   /// and a darker matte well at night.
   static GlassStyle get track => OasisColors.isDark ? _trackDark : _trackLight;
   static const _trackDark = GlassStyle(color: Color(0xFF16141B), border: Color(0x14FFFFFF));
-  static const _trackLight = GlassStyle(
-    color: Color(0xFFE8E7E3),
-    shadows: [CssShadow(Color(0x14000000), dy: 1, blur: 2, inset: true)],
-  );
+  static const _trackLight = GlassStyle(color: Color(0x0D111111));
 
   /// White pill that slides inside segmented tabs.
   static GlassStyle get tabPill => OasisColors.isDark ? _tabPillDark : _tabPillLight;
@@ -218,23 +183,11 @@ class GlassStyle {
     border: Color(0x1FFFFFFF),
     shadows: [CssShadow(Color(0x66000000), dy: 4, blur: 10, spread: -4)],
   );
-  static const _tabPillLight = GlassStyle(
-    color: Color(0xEBFFFFFF),
-    shadows: [
-      CssShadow(Color(0xFFFFFFFF), dy: 1, inset: true),
-      CssShadow(Color(0x4D281E0A), dy: 6, blur: 14, spread: -6),
-    ],
-  );
+  static const _tabPillLight = GlassStyle(color: Color(0xFFFFFFFF), border: Color(0x14111111));
 
   /// Black pill under the active side-menu item; a soft light rim at night.
   static GlassStyle get navPill => OasisColors.isDark ? _inkDark : _navPillLight;
-  static const _navPillLight = GlassStyle(
-    fill: CssLinear(135, [Color(0xFF2E2E2E), Color(0xFF0C0C0C)]),
-    shadows: [
-      CssShadow(Color(0x40FFFFFF), dy: 1, inset: true),
-      CssShadow(Color(0xB3000000), dy: 10, blur: 22, spread: -10),
-    ],
-  );
+  static const _navPillLight = GlassStyle(color: Color(0xFF111111));
 
   /// The cart bar: solid black, so the page underneath never shows through its text.
   /// No backdrop blur: the bar is opaque, and blur is the costliest effect on the web.
@@ -244,14 +197,7 @@ class GlassStyle {
     border: Color(0x1FFFFFFF),
     shadows: [CssShadow(Color(0xB3000000), dy: 20, blur: 40, spread: -14)],
   );
-  static const _smokeLight = GlassStyle(
-    fill: CssLinear(135, [Color(0xFF1C1B19), Color(0xFF0B0A09)]),
-    border: Color(0x2EFFFFFF),
-    shadows: [
-      CssShadow(Color(0x2EFFFFFF), dy: 1, inset: true),
-      CssShadow(Color(0x8C000000), dy: 20, blur: 40, spread: -14),
-    ],
-  );
+  static const _smokeLight = GlassStyle(color: Color(0xFF111111));
 
   /// The phone nav dock: frosted liquid glass, see-through enough to show the page moving behind.
   static GlassStyle get dock => OasisColors.isDark ? _dockDark : _dockLight;
@@ -308,15 +254,7 @@ class GlassStyle {
     border: _darkEdge,
     shadows: [..._darkInsets, _darkSoft],
   );
-  static const _goldTintLight = GlassStyle(
-    fill: CssLinear(160, [Color(0xFFFFFFFF), Color(0xFFFFFCF6)]),
-    border: Color(0x14000000),
-    shadows: [
-      CssShadow(_white90, dy: 1, blur: 1, inset: true),
-      CssShadow(Color(0x1A281E0A), dy: 2, blur: 4),
-      CssShadow(Color(0x4D3C2A0E), dy: 18, blur: 34, spread: -16),
-    ],
-  );
+  static const _goldTintLight = GlassStyle(color: Color(0xB3FFFFFF), border: Color(0x14111111));
 
   /// Coral-tinted info banner (`.banner`).
   static GlassStyle get banner => OasisColors.isDark ? _bannerDark : _bannerLight;
