@@ -214,16 +214,16 @@ abstract final class OasisSpace {
 
 /// Control sizes, close to iPhone apps. Visible sizes; every tap area stays 44 or more.
 abstract final class OasisSize {
-  static const button = 44.0;
-  static const field = 42.0;
-  static const search = 36.0;
-  static const tabs = 32.0;
-  static const chip = 30.0;
-  static const iconButton = 34.0;
+  static const button = 42.0;
+  static const field = 40.0;
+  static const search = 34.0;
+  static const tabs = 30.0;
+  static const chip = 28.0;
+  static const iconButton = 32.0;
   static const tap = 44.0;
-  static const nav = 50.0;
-  static const navIcon = 20.0;
-  static const icon = 18.0;
+  static const nav = 48.0;
+  static const navIcon = 19.0;
+  static const icon = 17.0;
 }
 
 /// Screen sizes, from the prototype's phone, tablet and web modes.
@@ -244,7 +244,7 @@ abstract final class OasisLayout {
   static const maxContent = 1180.0;
 
   /// Item grids fit as many columns of at least this width as there is room for.
-  static const gridMinTile = 160.0;
+  static const gridMinTile = 150.0;
 
   /// Bottom sheets become centred cards this wide on big screens.
   static const dialog = 480.0;

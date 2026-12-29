@@ -209,9 +209,9 @@ class AddButton extends StatelessWidget {
                   )
                 : const GlassStyle(fill: CssLinear(135, [Color(0xFF3A3A3A), Color(0xFF111111)])),
             radius: 10,
-            width: 28,
-            height: 28,
-            child: BrandIcon(Icons.add_rounded, color: OasisColors.onInk, size: 18),
+            width: 26,
+            height: 26,
+            child: BrandIcon(Icons.add_rounded, color: OasisColors.onInk, size: 16),
           ),
         ),
       ),
@@ -263,7 +263,7 @@ class AddStepper extends StatelessWidget {
                   child: GlassBox(
                     style: fill,
                     radius: 10,
-                    height: 28,
+                    height: 26,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -277,7 +277,7 @@ class AddStepper extends StatelessWidget {
                               child: Text(
                                 '$quantity',
                                 textAlign: TextAlign.center,
-                                style: OasisText.number.copyWith(color: OasisColors.onInk, fontSize: 13),
+                                style: OasisText.number.copyWith(color: OasisColors.onInk, fontSize: 12.5),
                               ),
                             ),
                           ),

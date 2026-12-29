@@ -36,7 +36,7 @@ class ItemCard extends StatelessWidget {
       child: GlassCard(
         onTap: onOpen,
         semanticLabel: '${item.name}, ${Money.format(item.priceFils)}${soldOut ? ', sold out' : ''}',
-        padding: const EdgeInsets.all(7),
+        padding: const EdgeInsets.all(6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -46,7 +46,7 @@ class ItemCard extends StatelessWidget {
                 children: [
                   PhotoHero(
                     tag: heroTag,
-                    radius: 16,
+                    radius: 12,
                     child: Parallax(
                       child: CatalogImage(art: item.art, photo: item.photo),
                     ),
@@ -61,7 +61,7 @@ class ItemCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(5, 10, 0, 0),
+              padding: const EdgeInsets.fromLTRB(4, 7, 0, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -69,13 +69,13 @@ class ItemCard extends StatelessWidget {
                     item.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: OasisText.title.copyWith(fontSize: 14, height: 1.25),
+                    style: OasisText.title.copyWith(fontSize: 13, height: 1.2),
                   ),
                   if (item.unitLabel != null) Text(item.unitLabel!, style: OasisText.caption.copyWith(fontSize: 11)),
                   Row(
                     children: [
                       Expanded(
-                        child: Text(Money.format(item.priceFils), style: OasisText.number.copyWith(fontSize: 16)),
+                        child: Text(Money.format(item.priceFils), style: OasisText.number.copyWith(fontSize: 14.5)),
                       ),
                       AddStepper(
                         quantity: quantity,
@@ -118,8 +118,8 @@ class ActivityTile extends StatelessWidget {
         child: Row(
           children: [
             SizedBox(
-              width: 108,
-              height: 92,
+              width: 96,
+              height: 82,
               child: PhotoHero(
                 tag: heroTag,
                 radius: 16,

@@ -73,7 +73,7 @@ class PromoCarousel extends StatefulWidget {
 
 class _PromoCarouselState extends State<PromoCarousel> with SingleTickerProviderStateMixin {
   static const _dwell = Duration(milliseconds: 4500);
-  static const height = 196.0;
+  static const height = 186.0;
 
   final _pages = PageController();
 
@@ -153,7 +153,7 @@ class _PromoCarouselState extends State<PromoCarousel> with SingleTickerProvider
               ),
               Positioned(
                 left: 22,
-                bottom: 16,
+                bottom: 14,
                 child: ExcludeSemantics(
                   child: Row(
                     children: [
@@ -265,8 +265,8 @@ class _Slide extends StatelessWidget {
             ),
             Positioned(
               left: 22,
-              top: 20,
-              bottom: 34,
+              top: 16,
+              bottom: 72,
               width: c.maxWidth * 0.58,
               child: Column(
                 key: ValueKey(active),
@@ -285,7 +285,7 @@ class _Slide extends StatelessWidget {
                       child: Text(promo.tag, style: OasisText.micro.copyWith(color: _goldLight, letterSpacing: 0.2)),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Flexible(
                     child: _Rise(
                       active: active,
@@ -297,7 +297,7 @@ class _Slide extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: OasisText.title.copyWith(
-                            fontSize: 19,
+                            fontSize: 18,
                             height: 1.18,
                             fontWeight: FontWeight.w800,
                             color: Colors.white,
@@ -317,38 +317,41 @@ class _Slide extends StatelessWidget {
                       style: OasisText.caption.copyWith(color: _goldSoft, fontSize: 12, fontWeight: FontWeight.w600),
                     ),
                   ),
-                  const Spacer(),
-                  _Rise(
-                    active: active,
-                    index: 3,
-                    child: Container(
-                      height: 34,
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      decoration: BoxDecoration(
-                        gradient: _goldButton,
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: const [
-                          BoxShadow(color: Color(0xCCE2B05A), blurRadius: 16, offset: Offset(0, 6), spreadRadius: -6),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            promo.cta,
-                            style: OasisText.label.copyWith(
-                              color: const Color(0xFF2A1A05),
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          const Icon(Icons.chevron_right_rounded, size: 16, color: Color(0xFF2A1A05)),
-                        ],
-                      ),
-                    ),
-                  ),
                 ],
+              ),
+            ),
+            Positioned(
+              left: 22,
+              bottom: 30,
+              child: _Rise(
+                active: active,
+                index: 3,
+                child: Container(
+                  height: 34,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: BoxDecoration(
+                    gradient: _goldButton,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0xCCE2B05A), blurRadius: 16, offset: Offset(0, 6), spreadRadius: -6),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        promo.cta,
+                        style: OasisText.label.copyWith(
+                          color: const Color(0xFF2A1A05),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.chevron_right_rounded, size: 16, color: Color(0xFF2A1A05)),
+                    ],
+                  ),
+                ),
               ),
             ),
           ],

@@ -1,7 +1,7 @@
 # Graph Report - al-marmoom-oasis  (2026-12-29)
 
 ## Corpus Check
-- 247 files · ~149,349 words
+- 247 files · ~149,354 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 18 file(s) not represented in the graph (top: (none) 8, .ttf 8, .lock 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `50fb4b84`
+- Built from commit: `0c544901`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -178,8 +178,8 @@
 6. `Paid services and costs` - 16 edges
 7. `cartProvider` - 15 edges
 8. `Open decisions with starting points` - 15 edges
-9. `menuProvider` - 14 edges
-10. `soldOutProvider` - 14 edges
+9. `AppFailure` - 14 edges
+10. `menuProvider` - 14 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Counter staff flow diagram` --semantically_similar_to--> `Counter staff flow`  [INFERRED] [semantically similar]
@@ -790,24 +790,24 @@ Cohesion: 0.50
 Nodes (3): formatter, page_width, include
 
 ## Knowledge Gaps
-- **2167 isolated node(s):** `brightness`, `child`, `_fade`, `_from`, `createState` (+2162 more)
+- **2167 isolated node(s):** `heroTag`, `item`, `soldOut`, `onOpen`, `onAdd` (+2162 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2568 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `_continue` connect `_continue` to `ConsumerState`?**
-  _High betweenness centrality (0.011) - this node is a cross-community bridge._
-- **What connects `brightness`, `child`, `_fade` to the rest of the system?**
+- **Why does `OrderRepository` connect `OrderRepository` to `repositories.dart`, `supabase_backend.dart`, `providers.dart`, `static_backend.dart`?**
+  _High betweenness centrality (0.004) - this node is a cross-community bridge._
+- **What connects `heroTag`, `item`, `soldOut` to the rest of the system?**
   _2167 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Paid Services and Tools` be split into smaller, more focused modules?**
   _Cohesion score 0.11904761904761904 - nodes in this community are weakly interconnected._
-- **Why does `build` connect `cash_screen.dart` to `sessionProvider`, `rides_screen.dart`, `end_shift_screen.dart`, `staff_home_screen.dart`?**
-  _High betweenness centrality (0.010) - this node is a cross-community bridge._
+- **Why does `Shift` connect `end_shift_screen.dart` to `models/staff.dart`, `staff_home_screen.dart`, `ConsumerStatefulWidget`, `staff_history_screen.dart`, `static_backend.dart`?**
+  _High betweenness centrality (0.004) - this node is a cross-community bridge._
 - **Should `Open Business Decisions` be split into smaller, more focused modules?**
   _Cohesion score 0.11578947368421053 - nodes in this community are weakly interconnected._
-- **Why does `build` connect `ConsumerWidget` to `adminRepositoryProvider`, `admin_menu_screen.dart`?**
-  _High betweenness centrality (0.010) - this node is a cross-community bridge._
+- **Why does `AdminRepository` connect `AdminRepository` to `repositories.dart`, `supabase_backend.dart`, `providers.dart`, `static_backend.dart`?**
+  _High betweenness centrality (0.003) - this node is a cross-community bridge._
 - **Should `models/admin.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.024096385542168676 - nodes in this community are weakly interconnected._

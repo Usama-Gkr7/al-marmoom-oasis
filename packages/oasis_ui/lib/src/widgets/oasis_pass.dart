@@ -40,9 +40,9 @@ class OasisPass extends StatelessWidget {
   /// How far the stub is torn off, 0 (attached) to 1 (pulled away and tipped), for tap to pay.
   final double tear;
 
-  static const height = 176.0;
+  static const height = 164.0;
   static const radius = 18.0;
-  static const stubWidth = 86.0;
+  static const stubWidth = 80.0;
   static const _notch = 10.0;
   static const _ink = Color(0xFFFFFFFF);
   static const _soft = Color(0xB8FFFFFF);

@@ -14,7 +14,7 @@ abstract final class OasisText {
   static TextStyle get display => TextStyle(
     fontFamily: family,
     package: _pkg,
-    fontSize: 27,
+    fontSize: 25,
     height: 31 / 27,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.8,
@@ -26,21 +26,21 @@ abstract final class OasisText {
   static TextStyle get heading => TextStyle(
     fontFamily: serifFamily,
     package: _pkg,
-    fontSize: 21,
+    fontSize: 20,
     height: 1.1,
     fontWeight: FontWeight.w600,
     color: OasisColors.ink,
   );
 
   /// The one big title on a screen, such as the guest's name on Home.
-  static TextStyle get headingLarge => heading.copyWith(fontSize: 26, height: 1.05);
+  static TextStyle get headingLarge => heading.copyWith(fontSize: 24, height: 1.05);
 
   /// Screen titles (Explore, Order history): the engraved serif at its largest.
-  static TextStyle get h1 => headingLarge.copyWith(fontSize: 27);
+  static TextStyle get h1 => headingLarge.copyWith(fontSize: 25);
   static TextStyle get h2 => TextStyle(
     fontFamily: family,
     package: _pkg,
-    fontSize: 16,
+    fontSize: 15,
     height: 20 / 16,
     fontWeight: FontWeight.w600,
     letterSpacing: -0.2,
@@ -49,7 +49,7 @@ abstract final class OasisText {
   static TextStyle get title => TextStyle(
     fontFamily: family,
     package: _pkg,
-    fontSize: 14,
+    fontSize: 13.5,
     height: 19 / 14,
     fontWeight: FontWeight.w600,
     color: OasisColors.ink,
@@ -57,7 +57,7 @@ abstract final class OasisText {
   static TextStyle get body => TextStyle(
     fontFamily: family,
     package: _pkg,
-    fontSize: 14,
+    fontSize: 13.5,
     height: 1.5,
     fontWeight: FontWeight.w400,
     color: OasisColors.ink,
@@ -65,7 +65,7 @@ abstract final class OasisText {
   static TextStyle get bodyStrong => TextStyle(
     fontFamily: family,
     package: _pkg,
-    fontSize: 14,
+    fontSize: 13.5,
     height: 1.5,
     fontWeight: FontWeight.w700,
     color: OasisColors.ink,
