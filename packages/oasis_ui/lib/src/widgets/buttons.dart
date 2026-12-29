@@ -1,10 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
 import '../theme/typography.dart';
 import 'glass.dart';
 import 'icons.dart';
-import 'motion.dart';
 import 'pressable.dart';
 
 enum OasisButtonStyle { primary, ghost, gold }
@@ -217,4 +217,103 @@ class AddButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The dish card's "+": once something is added it opens, in place, into a small − count +
+/// stepper, so a second portion (or one less) is a tap away. Every target stays 44 by 44.
+class AddStepper extends StatelessWidget {
+  const AddStepper({
+    super.key,
+    required this.quantity,
+    required this.onAdd,
+    required this.onRemove,
+    required this.name,
+  });
+
+  final int quantity;
+
+  /// Null when the dish cannot be added (sold out).
+  final VoidCallback? onAdd;
+  final VoidCallback onRemove;
+
+  /// The dish, for screen readers ("Add The Visit Meal").
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final fill = OasisColors.isDark
+        ? const GlassStyle(fill: CssLinear(135, [Color(0xFF151515), Color(0xFF0A0A0A)]), border: Color(0x40FFFFFF))
+        : const GlassStyle(fill: CssLinear(135, [Color(0xFF3A3A3A), Color(0xFF111111)]));
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 320),
+      curve: OasisMotion.spring,
+      alignment: Alignment.centerRight,
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 220),
+        transitionBuilder: (child, a) => FadeTransition(
+          opacity: a,
+          child: ScaleTransition(scale: Tween(begin: 0.8, end: 1.0).animate(a), child: child),
+        ),
+        child: quantity == 0
+            ? AddButton(key: const ValueKey('add'), onPressed: onAdd, semanticLabel: 'Add $name')
+            : SizedBox(
+                key: const ValueKey('stepper'),
+                height: OasisSize.tap,
+                child: Center(
+                  child: GlassBox(
+                    style: fill,
+                    radius: 10,
+                    height: 28,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _StepTap(icon: Icons.remove_rounded, label: 'One less $name', onTap: onRemove),
+                        Semantics(
+                          liveRegion: true,
+                          label: '$quantity in your order',
+                          child: ExcludeSemantics(
+                            child: SizedBox(
+                              width: 20,
+                              child: Text(
+                                '$quantity',
+                                textAlign: TextAlign.center,
+                                style: OasisText.number.copyWith(color: OasisColors.onInk, fontSize: 13),
+                              ),
+                            ),
+                          ),
+                        ),
+                        _StepTap(icon: Icons.add_rounded, label: 'One more $name', onTap: onAdd),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+class _StepTap extends StatelessWidget {
+  const _StepTap({required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+    onTap: onTap == null
+        ? null
+        : () {
+            HapticFeedback.selectionClick();
+            onTap!();
+          },
+    semanticLabel: label,
+    scale: 0.85,
+    // The glyph is small; the tap area reaches out to 44 tall over the pill's edge.
+    child: SizedBox(
+      width: 30,
+      height: OasisSize.tap,
+      child: Center(child: BrandIcon(icon, color: OasisColors.onInk, size: 16)),
+    ),
+  );
 }

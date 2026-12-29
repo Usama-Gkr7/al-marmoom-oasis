@@ -958,3 +958,143 @@ class _FlipInState extends State<FlipIn> with SingleTickerProviderStateMixin {
     },
   );
 }
+
+/// The nearest scroll view that really scrolls, skipping fixed ones (a shrink-wrapped grid inside a
+/// page), so reveal and parallax follow the page.
+ScrollableState? _scroller(BuildContext context) {
+  var s = Scrollable.maybeOf(context);
+  while (s != null && s.position.hasPixels && !s.position.physics.shouldAcceptUserOffset(s.position)) {
+    s = Scrollable.maybeOf(s.context);
+  }
+  return s;
+}
+
+/// Fades and rises its child the first time it scrolls into view. Shown at once when the phone
+/// asks for less motion, or outside a scroll view.
+class RevealOnScroll extends StatefulWidget {
+  const RevealOnScroll({super.key, required this.child, this.delay = Duration.zero});
+  final Widget child;
+
+  /// A small stagger, e.g. by column, so a row does not arrive as one block.
+  final Duration delay;
+
+  @override
+  State<RevealOnScroll> createState() => _RevealOnScrollState();
+}
+
+class _RevealOnScrollState extends State<RevealOnScroll> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 460));
+  ScrollPosition? _position;
+  Timer? _wait;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_c.value > 0 || _wait != null) return;
+    final position = _scroller(context)?.position;
+    if (_still(context) || position == null) {
+      _c.value = 1;
+      return;
+    }
+    if (position != _position) {
+      _position?.removeListener(_check);
+      _position = position..addListener(_check);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+  }
+
+  void _check() {
+    if (!mounted || _wait != null) return;
+    final box = context.findRenderObject() as RenderBox?;
+    final viewport = _scroller(context)?.context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize || viewport == null || !viewport.hasSize) return;
+    final top = box.localToGlobal(Offset.zero, ancestor: viewport).dy;
+    if (top < viewport.size.height - 24) {
+      _position?.removeListener(_check);
+      _position = null;
+      _wait = Timer(widget.delay, () => mounted ? _c.forward() : null);
+    }
+  }
+
+  @override
+  void dispose() {
+    _position?.removeListener(_check);
+    _wait?.cancel();
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _c,
+    child: widget.child,
+    builder: (_, child) {
+      final v = OasisMotion.spring.transform(_c.value);
+      return Opacity(
+        opacity: _c.value,
+        child: Transform.translate(offset: Offset(0, 18 * (1 - v)), child: child),
+      );
+    },
+  );
+}
+
+/// Lets a photo drift a little against the scroll, so it seems to sit behind its frame. The photo
+/// is drawn slightly larger so no edge shows. Still when the phone asks for less motion.
+class Parallax extends StatefulWidget {
+  const Parallax({super.key, required this.child, this.shift = 10});
+  final Widget child;
+
+  /// How far the photo moves at most, in logical pixels.
+  final double shift;
+
+  @override
+  State<Parallax> createState() => _ParallaxState();
+}
+
+class _ParallaxState extends State<Parallax> {
+  final _offset = ValueNotifier<double>(0);
+  ScrollPosition? _position;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final position = _still(context) ? null : _scroller(context)?.position;
+    if (position == _position) return;
+    _position?.removeListener(_update);
+    _position = position?..addListener(_update);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _update());
+  }
+
+  void _update() {
+    if (!mounted) return;
+    final box = context.findRenderObject() as RenderBox?;
+    final viewport = _scroller(context)?.context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize || viewport == null || !viewport.hasSize) return;
+    final centre = box.localToGlobal(box.size.center(Offset.zero), ancestor: viewport).dy;
+    final f = ((centre - viewport.size.height / 2) / viewport.size.height).clamp(-1.0, 1.0);
+    final next = -f * widget.shift;
+    if ((next - _offset.value).abs() > 0.3) _offset.value = next;
+  }
+
+  @override
+  void dispose() {
+    _position?.removeListener(_update);
+    _offset.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ClipRect(
+    child: ValueListenableBuilder<double>(
+      valueListenable: _offset,
+      child: widget.child,
+      builder: (_, dy, child) => Transform(
+        alignment: Alignment.center,
+        transform: Matrix4.identity()
+          ..translateByDouble(0, dy, 0, 1)
+          ..scaleByDouble(1.12, 1.12, 1, 1),
+        child: child,
+      ),
+    ),
+  );
+}

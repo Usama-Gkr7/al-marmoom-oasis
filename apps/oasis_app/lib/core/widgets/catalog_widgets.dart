@@ -14,6 +14,8 @@ class ItemCard extends StatelessWidget {
     required this.onOpen,
     required this.onAdd,
     this.heroTag,
+    this.quantity = 0,
+    this.onRemove,
   });
 
   /// Lets the photo fly into the detail sheet.
@@ -22,6 +24,10 @@ class ItemCard extends StatelessWidget {
   final bool soldOut;
   final VoidCallback onOpen;
   final VoidCallback onAdd;
+
+  /// How many are in the order already; above zero the + opens into a − count + stepper.
+  final int quantity;
+  final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +47,9 @@ class ItemCard extends StatelessWidget {
                   PhotoHero(
                     tag: heroTag,
                     radius: 16,
-                    child: CatalogImage(art: item.art, photo: item.photo),
+                    child: Parallax(
+                      child: CatalogImage(art: item.art, photo: item.photo),
+                    ),
                   ),
                   if (soldOut)
                     const Positioned(
@@ -69,7 +77,12 @@ class ItemCard extends StatelessWidget {
                       Expanded(
                         child: Text(Money.format(item.priceFils), style: OasisText.number.copyWith(fontSize: 16)),
                       ),
-                      AddButton(onPressed: soldOut ? null : onAdd, semanticLabel: 'Add ${item.name}'),
+                      AddStepper(
+                        quantity: quantity,
+                        onAdd: soldOut ? null : onAdd,
+                        onRemove: onRemove ?? () {},
+                        name: item.name,
+                      ),
                     ],
                   ),
                 ],

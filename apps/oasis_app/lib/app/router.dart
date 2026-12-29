@@ -21,6 +21,7 @@ import '../features/admin/presentation/admin_users_screen.dart';
 import '../features/cart/presentation/order_placed_screen.dart';
 import '../features/cart/presentation/review_order_screen.dart';
 import '../features/explore/presentation/explore_screen.dart';
+import '../features/explore/presentation/search_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/onboarding/presentation/splash_screen.dart';
 import '../features/orders/presentation/order_detail_screen.dart';
@@ -120,6 +121,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/rewards', builder: (_, _) => const RewardsScreen()),
       GoRoute(path: '/invite', builder: (_, _) => const InviteScreen()),
+      // Search fades in while its bar flies up from Explore.
+      GoRoute(
+        path: '/search',
+        pageBuilder: (_, state) => CustomTransitionPage(
+          key: state.pageKey,
+          transitionDuration: const Duration(milliseconds: 280),
+          reverseTransitionDuration: const Duration(milliseconds: 220),
+          child: const SearchScreen(),
+          transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
+        ),
+      ),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       GoRoute(path: '/wallet-history', builder: (_, _) => const WalletHistoryScreen()),
       // Staff app: the same sign-up; the router sends staff here once an admin gives them the role.

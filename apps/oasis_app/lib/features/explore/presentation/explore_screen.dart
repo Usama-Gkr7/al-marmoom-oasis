@@ -1,4 +1,9 @@
+import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
+
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
@@ -8,62 +13,269 @@ import '../../../core/providers/providers.dart';
 import '../../../core/widgets/catalog_sheets.dart';
 import '../../../core/widgets/catalog_widgets.dart';
 import '../../../core/widgets/item_grid.dart';
-import '../../../core/widgets/page.dart';
 import 'promo_carousel.dart';
+import 'search_screen.dart';
 
-/// Explore: offers carousel, then Menu, Bites, Henna and Rides.
-class ExploreScreen extends ConsumerWidget {
+/// Explore: a big title that shrinks into a frosted bar with the section tabs pinned under it, the
+/// living offer banner, search, then Menu, Bites, Henna and Rides (swipe sideways to change).
+class ExploreScreen extends ConsumerStatefulWidget {
   const ExploreScreen({super.key});
 
+  @override
+  ConsumerState<ExploreScreen> createState() => _ExploreScreenState();
+}
+
+class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   static const _categories = ['All', 'Mains', 'Sides', 'Drinks'];
+  final _scroll = ScrollController();
+  int _lastTab = 0;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _search() => context.push('/search');
+
+  void _swipe(DragEndDetails d) {
+    final v = d.primaryVelocity ?? 0;
+    if (v.abs() < 300) return;
+    final next = ref.read(exploreFilterProvider).tab.index + (v < 0 ? 1 : -1);
+    if (next < 0 || next >= ExploreTab.values.length) return;
+    HapticFeedback.selectionClick();
+    ref.read(exploreFilterProvider.notifier).tab(ExploreTab.values[next]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final filter = ref.watch(exploreFilterProvider);
     final promos = ref.watch(promosProvider).value ?? const <Promo>[];
     final notifier = ref.read(exploreFilterProvider.notifier);
+    final wide = OasisLayout.isWide(context);
+    final padH = wide ? OasisLayout.widePadH : OasisSpace.screen;
+    final bottom = math.max(120.0, MediaQuery.paddingOf(context).bottom + 24);
+    // New sections slide in from the side they were swiped from.
+    final dir = filter.tab.index >= _lastTab ? 1.0 : -1.0;
+    _lastTab = filter.tab.index;
 
-    return OasisPage(
-      barTitle: 'Explore',
-      maxWidth: OasisLayout.maxContent,
+    return Scaffold(
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: OasisLayout.maxContent + padH * 2),
+          child: CustomScrollView(
+            controller: _scroll,
+            physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+            slivers: [
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _ExploreHeader(
+                  top: MediaQuery.paddingOf(context).top,
+                  padH: padH,
+                  tab: filter.tab.index,
+                  onTab: (i) => notifier.tab(ExploreTab.values[i]),
+                  onSearch: _search,
+                ),
+              ),
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(padH, 6, padH, 0),
+                sliver: SliverList.list(
+                  children: [
+                    if (promos.isNotEmpty)
+                      _LivingBanner(
+                        scroll: _scroll,
+                        child: PromoCarousel(promos: promos, onAction: (p) => openPromo(context, ref, p)),
+                      ),
+                    const SizedBox(height: 14),
+                    _SearchBar(onTap: _search),
+                    const SizedBox(height: 14),
+                    GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onHorizontalDragEnd: _swipe,
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 320),
+                        switchInCurve: OasisMotion.ease,
+                        switchOutCurve: Curves.easeIn,
+                        layoutBuilder: (current, previous) =>
+                            Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
+                        transitionBuilder: (child, a) => FadeTransition(
+                          opacity: a,
+                          child: SlideTransition(
+                            position: Tween(begin: Offset(0.12 * dir, 0), end: Offset.zero).animate(a),
+                            child: child,
+                          ),
+                        ),
+                        child: KeyedSubtree(
+                          key: ValueKey(filter.tab),
+                          child: _TabBody(filter: filter, categories: _categories),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SliverToBoxAdapter(child: SizedBox(height: wide ? 100 : bottom)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The pinned top: "Explore" large, shrinking into a small centred title on frosted glass as the
+/// page scrolls (with a search button), and the section tabs always in reach underneath.
+class _ExploreHeader extends SliverPersistentHeaderDelegate {
+  _ExploreHeader({
+    required this.top,
+    required this.padH,
+    required this.tab,
+    required this.onTab,
+    required this.onSearch,
+  });
+
+  final double top;
+  final double padH;
+  final int tab;
+  final ValueChanged<int> onTab;
+  final VoidCallback onSearch;
+
+  static const _big = 56.0;
+  static const _small = 44.0;
+  static const _tabs = 46.0;
+
+  @override
+  double get maxExtent => top + _big + _tabs;
+  @override
+  double get minExtent => top + _small + _tabs;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    final t = (shrinkOffset / (maxExtent - minExtent)).clamp(0.0, 1.0);
+    final frost = overlapsContent ? 1.0 : t;
+    return Stack(
+      fit: StackFit.expand,
       children: [
-        Semantics(header: true, child: Text('Explore', style: OasisText.h1)),
-        const SizedBox(height: 14),
-        if (promos.isNotEmpty) PromoCarousel(promos: promos, onAction: (p) => openPromo(context, ref, p)),
-        const SizedBox(height: 16),
-        SegmentedTabs(
-          labels: const ['Menu', 'Bites', 'Henna', 'Rides'],
-          index: filter.tab.index,
-          onChanged: (i) => notifier.tab(ExploreTab.values[i]),
-        ),
-        const SizedBox(height: 16),
-        OasisTextField(
-          label: 'Search dishes and rides',
-          showLabel: false,
-          hint: 'Search dishes and rides',
-          icon: Icons.search_rounded,
-          onChanged: notifier.search,
-          textInputAction: TextInputAction.search,
-        ),
-        const SizedBox(height: 14),
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 350),
-          switchInCurve: OasisMotion.ease,
-          transitionBuilder: (child, a) => FadeTransition(
-            opacity: a,
-            child: SlideTransition(
-              position: Tween(begin: const Offset(0, 0.04), end: Offset.zero).animate(a),
-              child: child,
+        if (frost > 0)
+          Opacity(
+            opacity: frost,
+            child: ClipRect(
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: OasisColors.background.withValues(alpha: 0.72),
+                    border: Border(bottom: BorderSide(color: OasisColors.line)),
+                  ),
+                ),
+              ),
             ),
           ),
-          child: KeyedSubtree(
-            key: ValueKey(filter.tab),
-            child: _TabBody(filter: filter, categories: _categories),
+        Positioned(
+          top: top,
+          left: padH,
+          right: padH,
+          height: _big + (_small - _big) * t,
+          child: Stack(
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Opacity(
+                  opacity: 1 - t,
+                  child: Semantics(header: true, child: Text('Explore', style: OasisText.h1)),
+                ),
+              ),
+              Align(
+                alignment: Alignment.center,
+                child: Opacity(
+                  opacity: t,
+                  child: ExcludeSemantics(child: Text('Explore', style: OasisText.title)),
+                ),
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: IgnorePointer(
+                  ignoring: t < 0.6,
+                  child: Opacity(
+                    opacity: t,
+                    child: OasisIconButton(icon: Icons.search_rounded, semanticLabel: 'Search', onPressed: onSearch),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Positioned(
+          left: padH,
+          right: padH,
+          bottom: 0,
+          height: _tabs,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 7),
+            child: SegmentedTabs(labels: const ['Menu', 'Bites', 'Henna', 'Rides'], index: tab, onChanged: onTab),
           ),
         ),
       ],
     );
   }
+
+  @override
+  bool shouldRebuild(_ExploreHeader old) => old.top != top || old.padH != padH || old.tab != tab;
+}
+
+/// The offer banner, tied to the scroll: it eases back and fades as the page moves up, and
+/// stretches when pulled down at the top.
+class _LivingBanner extends StatelessWidget {
+  const _LivingBanner({required this.scroll, required this.child});
+  final ScrollController scroll;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: scroll,
+    child: RepaintBoundary(child: child),
+    builder: (context, child) {
+      final offset = scroll.hasClients ? scroll.offset : 0.0;
+      if (offset < 0) {
+        return Transform.scale(scale: 1 + (-offset / 520), alignment: Alignment.topCenter, child: child);
+      }
+      final p = (offset / 190).clamp(0.0, 1.0);
+      return Opacity(
+        opacity: 1 - 0.85 * p,
+        child: Transform.scale(scale: 1 - 0.06 * p, alignment: Alignment.topCenter, child: child),
+      );
+    },
+  );
+}
+
+/// Looks like the search field; a tap opens the search screen, the bar flying up to its top.
+class _SearchBar extends StatelessWidget {
+  const _SearchBar({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Hero(
+    tag: searchHeroTag,
+    child: Material(
+      type: MaterialType.transparency,
+      child: Pressable(
+        onTap: onTap,
+        semanticLabel: 'Search dishes and rides',
+        scale: 0.99,
+        child: const AbsorbPointer(
+          child: ExcludeSemantics(
+            child: OasisTextField(
+              label: 'Search dishes and rides',
+              showLabel: false,
+              hint: 'Search dishes and rides',
+              icon: Icons.search_rounded,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _TabBody extends ConsumerWidget {
@@ -73,7 +285,6 @@ class _TabBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final q = filter.query.trim().toLowerCase();
     final sold = ref.watch(soldOutProvider).value ?? const <String>{};
     final menuAsync = ref.watch(menuProvider);
     final actsAsync = ref.watch(activitiesProvider);
@@ -87,7 +298,7 @@ class _TabBody extends ConsumerWidget {
           final items = menu.where((m) {
             if (bites != (m.category == MenuCategory.bites)) return false;
             if (!bites && filter.category != 'All' && m.category.label != filter.category) return false;
-            return m.name.toLowerCase().contains(q);
+            return true;
           }).toList();
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -116,9 +327,7 @@ class _TabBody extends ConsumerWidget {
                 EmptyState(
                   icon: Icons.search_off_rounded,
                   title: 'No matches',
-                  message: q.isNotEmpty
-                      ? 'Try another word, like machboos or karak.'
-                      : 'Nothing in ${filter.category} right now.',
+                  message: 'Nothing in ${filter.category} right now.',
                   // A category can hide the dish they want: one tap shows the whole menu.
                   actionLabel: !bites && filter.category != 'All' ? 'Show all dishes' : null,
                   onAction: !bites && filter.category != 'All'
@@ -145,18 +354,16 @@ class _TabBody extends ConsumerWidget {
       error: (e, _) => ErrorView(message: friendlyMessage(e), onRetry: () => ref.invalidate(activitiesProvider)),
       data: (acts) {
         final henna = filter.tab == ExploreTab.henna;
-        final list = acts
-            .where((a) => (a.kind == ActivityKind.henna) == henna && a.name.toLowerCase().contains(q))
-            .toList();
+        final list = acts.where((a) => (a.kind == ActivityKind.henna) == henna).toList();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (henna) const _HeritageHeader(a: 'Henna', b: 'Painting', c: 'Traditional henna, painted by hand'),
             if (list.isEmpty)
               const EmptyState(
-                icon: Icons.search_off_rounded,
-                title: 'No matches',
-                message: 'Try another word, like camel or henna.',
+                icon: Icons.event_busy_outlined,
+                title: 'Nothing here right now',
+                message: 'Check back soon, or ask at the counter.',
               )
             else
               AdaptiveColumns(
