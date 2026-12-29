@@ -28,7 +28,7 @@ object LiveOrderNotifier {
     private const val TAG = "LiveOrder"
     private const val CHANNEL_LIVE = "live_orders"
     private const val CHANNEL_READY = "live_orders_ready"
-    private const val GOLD = 0xFFE8C77E.toInt()
+    private const val GOLD = 0xFFB8862F.toInt()
 
     @SuppressLint("MissingPermission") // checked with areNotificationsEnabled before posting
     fun show(context: Context, order: LiveOrder) {
@@ -112,34 +112,38 @@ object LiveOrderNotifier {
     }
 
     /**
-     * The story track as one picture: a faint gold path from the start (kitchen or stables) to the
-     * end (counter or your station), the gold-leaf part already travelled, and the traveller in a
-     * glowing gold disc where the order is now.
+     * The story track as one picture on a transparent background, so it sits on the phone's own
+     * panel (light or dark): a faint gold path from the start (kitchen or stables) to the end
+     * (counter or your station), the gold part already travelled, and the traveller in a glowing
+     * gold disc where the order is now. The ends are padded so the traveller is never cut off.
      */
     private fun drawTrack(context: Context, order: LiveOrder, progress: Float): Bitmap {
         val w = 960
-        val h = 150
+        val h = 132
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val cy = h / 2f + 4f
-        val endR = 30f
-        val left = endR + 4f
-        val right = w - endR - 4f
+        val cy = h / 2f
+        val r = 46f // traveller
+        val endR = 24f // start and end stops
+        val left = r + 18f
+        val right = w - r - 18f
         val x = left + (right - left) * progress.coerceIn(0f, 1f)
 
         val foil = LinearGradient(
             left, 0f, right, 0f,
-            intArrayOf(0xFF9C7228.toInt(), 0xFFD9A94E.toInt(), 0xFFF6DC98.toInt(), 0xFFC89640.toInt(), 0xFFF3D48A.toInt()),
+            intArrayOf(0xFFB9852E.toInt(), 0xFFD9A94E.toInt(), 0xFFE8C77E.toInt(), 0xFFC89640.toInt(), 0xFFD9A94E.toInt()),
             null, Shader.TileMode.CLAMP,
         )
-        val faint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x55E2B65C; strokeWidth = 3f }
-        canvas.drawLine(left, cy, right, cy, faint)
-        val leaf = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = foil
-            strokeWidth = 7f
+        canvas.drawLine(left, cy, right, cy, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0x66C9A25A
+            strokeWidth = 4f
             strokeCap = Paint.Cap.ROUND
-        }
-        canvas.drawLine(left, cy, x, cy, leaf)
+        })
+        canvas.drawLine(left, cy, x, cy, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = foil
+            strokeWidth = 8f
+            strokeCap = Paint.Cap.ROUND
+        })
 
         val (startIcon, endIcon) = if (order.isFood) {
             R.drawable.ic_live_chef to (if (order.isArrived) R.drawable.ic_live_counter else R.drawable.ic_live_cloche)
@@ -149,11 +153,10 @@ object LiveOrderNotifier {
         drawStop(context, canvas, left, cy, endR, startIcon, lit = true, foil = foil)
         if (!order.isArrived) drawStop(context, canvas, right, cy, endR, endIcon, lit = false, foil = foil)
 
-        // The traveller: a soft gold glow, the gold disc and the icon in velvet black.
-        val r = 54f
-        canvas.drawCircle(x, cy, r + 14f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0x66F6DC98
-            maskFilter = BlurMaskFilter(18f, BlurMaskFilter.Blur.NORMAL)
+        // The traveller: a soft gold glow, the gold disc and the icon in deep brown.
+        canvas.drawCircle(x, cy, r + 8f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0x55E8C77E
+            maskFilter = BlurMaskFilter(12f, BlurMaskFilter.Blur.NORMAL)
         })
         canvas.drawCircle(x, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = LinearGradient(
@@ -162,7 +165,7 @@ object LiveOrderNotifier {
                 null, Shader.TileMode.CLAMP,
             )
         })
-        drawIcon(context, canvas, travellerIcon(order.traveller), x, cy, 64, 0xFF0B0A09.toInt())
+        drawIcon(context, canvas, travellerIcon(order.traveller), x, cy, 52, 0xFF2A1A08.toInt())
         return bitmap
     }
 
@@ -172,14 +175,13 @@ object LiveOrderNotifier {
         if (lit) {
             canvas.drawCircle(cx, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = foil })
         } else {
-            canvas.drawCircle(cx, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF0B0A09.toInt() })
             canvas.drawCircle(cx, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 style = Paint.Style.STROKE
-                strokeWidth = 2f
-                color = 0x80E2B65C.toInt()
+                strokeWidth = 3f
+                color = 0xFFC9A25A.toInt()
             })
         }
-        drawIcon(context, canvas, icon, cx, cy, 34, if (lit) 0xFF0B0A09.toInt() else 0xFF8A7F69.toInt())
+        drawIcon(context, canvas, icon, cx, cy, 28, if (lit) 0xFF2A1A08.toInt() else 0xFFB8862F.toInt())
     }
 
     private fun drawIcon(context: Context, canvas: Canvas, res: Int, cx: Float, cy: Float, size: Int, tint: Int) {

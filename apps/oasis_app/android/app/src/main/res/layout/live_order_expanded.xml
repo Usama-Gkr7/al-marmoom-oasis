@@ -1,15 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live order card, expanded: the step, the detail and the story track (kitchen to counter, or
-     stables to your station), drawn as one picture by LiveOrderNotifier. -->
+<!-- Live order card, expanded, on the phone's own panel: the step, the detail and the story track
+     (kitchen to counter, or stables to your station), drawn as one picture by LiveOrderNotifier. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/live_order_card"
-    android:orientation="vertical"
-    android:paddingStart="14dp"
-    android:paddingTop="10dp"
-    android:paddingEnd="14dp"
-    android:paddingBottom="10dp">
+    android:orientation="vertical">
 
     <TextView
         android:id="@+id/live_title"
@@ -18,8 +13,8 @@
         android:ellipsize="end"
         android:fontFamily="@font/marcellus"
         android:maxLines="1"
-        android:textColor="#FFEBCB82"
-        android:textSize="21sp" />
+        android:textColor="@color/live_title"
+        android:textSize="20sp" />
 
     <TextView
         android:id="@+id/live_detail"
@@ -28,15 +23,15 @@
         android:layout_marginTop="2dp"
         android:ellipsize="end"
         android:maxLines="2"
-        android:textColor="#FFD3C6A8"
+        android:textColor="@color/live_detail"
         android:textSize="13sp" />
 
     <ImageView
         android:id="@+id/live_track"
         android:layout_width="match_parent"
-        android:layout_height="74dp"
-        android:layout_marginTop="6dp"
-        android:adjustViewBounds="false"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:adjustViewBounds="true"
         android:contentDescription="@null"
         android:scaleType="fitCenter" />
 </LinearLayout>

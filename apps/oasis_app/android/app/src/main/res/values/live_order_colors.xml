@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live order card text on the phone's own light notification panel. -->
+<resources>
+    <!-- Royal gold, deep enough to read on white (about 4.8:1). -->
+    <color name="live_title">#FF94681E</color>
+    <color name="live_detail">#FF5C564C</color>
+</resources>
