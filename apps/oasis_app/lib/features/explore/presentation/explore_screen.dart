@@ -74,6 +74,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   top: MediaQuery.paddingOf(context).top,
                   padH: padH,
                   tab: filter.tab.index,
+                  dark: Theme.of(context).brightness == Brightness.dark,
                   onTab: (i) => notifier.tab(ExploreTab.values[i]),
                   onSearch: _search,
                 ),
@@ -131,6 +132,7 @@ class _ExploreHeader extends SliverPersistentHeaderDelegate {
     required this.top,
     required this.padH,
     required this.tab,
+    required this.dark,
     required this.onTab,
     required this.onSearch,
   });
@@ -138,6 +140,9 @@ class _ExploreHeader extends SliverPersistentHeaderDelegate {
   final double top;
   final double padH;
   final int tab;
+
+  /// The theme it was drawn in, so it redraws when the theme changes.
+  final bool dark;
   final ValueChanged<int> onTab;
   final VoidCallback onSearch;
 
@@ -221,7 +226,7 @@ class _ExploreHeader extends SliverPersistentHeaderDelegate {
   }
 
   @override
-  bool shouldRebuild(_ExploreHeader old) => old.top != top || old.padH != padH || old.tab != tab;
+  bool shouldRebuild(_ExploreHeader old) => old.top != top || old.padH != padH || old.tab != tab || old.dark != dark;
 }
 
 /// The offer banner, tied to the scroll: it eases back and fades as the page moves up, and

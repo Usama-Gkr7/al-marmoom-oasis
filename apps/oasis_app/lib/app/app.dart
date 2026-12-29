@@ -67,6 +67,21 @@ class _ThemeFadeState extends State<_ThemeFade> with SingleTickerProviderStateMi
   @override
   void didUpdateWidget(_ThemeFade old) {
     super.didUpdateWidget(old);
+    if (old.brightness != widget.brightness) {
+      // The pages keep their state across the change (the router reuses them), so widgets that never
+      // rebuild on their own, such as const ones and pinned headers, would keep the old palette.
+      // Redraw everything once, after this frame.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        void redraw(Element e) {
+          e.markNeedsBuild();
+          e.renderObject?.markNeedsLayout();
+          e.visitChildren(redraw);
+        }
+
+        (context as Element).visitChildren(redraw);
+      });
+    }
     if (old.brightness != widget.brightness && !MediaQuery.disableAnimationsOf(context)) {
       _from = old.brightness == Brightness.dark ? OasisColors.backgroundDark : OasisColors.backgroundLight;
       _fade.forward(from: 0);
