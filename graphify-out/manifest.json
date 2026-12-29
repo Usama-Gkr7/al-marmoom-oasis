@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/app/demo_seed.dart": {
-    "mtime": 1798527635.866955,
-    "seen": 1798529010.6556263,
-    "ast_hash": "8fdbbae38162cd27837cd445c5a37cda",
+    "mtime": 1798534873.4598098,
+    "seen": 1798535081.524343,
+    "ast_hash": "35854c7ad62ddbb49c315ca20210e7e6",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/app/router.dart": {
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/orders/presentation/orders_screen.dart": {
-    "mtime": 1798532979.6975505,
-    "seen": 1798533208.7166882,
-    "ast_hash": "9eb1e4e8e2d1b171a227a5b40a8ab1e5",
+    "mtime": 1798534854.3880305,
+    "seen": 1798535081.5259356,
+    "ast_hash": "848e8c3f7ce0cf0ad767e05e675ad918",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/profile/presentation/invite_screen.dart": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "packages/oasis_core/test/core_test.dart": {
-    "mtime": 1798031644.1246712,
-    "seen": 1798092790.7089021,
-    "ast_hash": "14006eb3200d027fbd54e4034759783b",
+    "mtime": 1798534804.671287,
+    "seen": 1798535081.5272942,
+    "ast_hash": "5d5b99be780955656613b76e5548d865",
     "semantic_hash": ""
   },
   "packages/oasis_ui/analysis_options.yaml": {
@@ -732,9 +732,9 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/orders/presentation/order_detail_screen.dart": {
-    "mtime": 1798193481.628485,
-    "seen": 1798439635.8801122,
-    "ast_hash": "2c4d17c658e5d0d7907321248fc880b4",
+    "mtime": 1798534804.6716967,
+    "seen": 1798535081.5259337,
+    "ast_hash": "34d152cddca87c35ba5e91bd06a68bfd",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/profile/presentation/rewards_screen.dart": {
@@ -744,9 +744,9 @@
     "semantic_hash": ""
   },
   "packages/oasis_core/lib/src/domain/order_timing.dart": {
-    "mtime": 1798031644.1206713,
-    "seen": 1798092790.708849,
-    "ast_hash": "6e6b1338e24823738d4099cd5bada2d0",
+    "mtime": 1798534804.6711435,
+    "seen": 1798535081.5269926,
+    "ast_hash": "440416fb3c9de3c1afad08ef6ee2cbbc",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/core/providers/staff.dart": {

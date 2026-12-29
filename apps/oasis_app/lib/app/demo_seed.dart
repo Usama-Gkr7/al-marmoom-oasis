@@ -39,6 +39,11 @@ Future<void> seedDemo(ProviderContainer c) async {
   final camel = acts.firstWhere((a) => a.id == 'camel');
   cart.addActivity(camel, camel.options.first);
   await cart.placeOrder();
+  // Two more small live orders, so the Orders screen shows a busy day.
+  for (final id in ['karak', 'coffee']) {
+    cart.addItem(menu.firstWhere((m) => m.id == id));
+    await cart.placeOrder();
+  }
   cart.addItem(menu.firstWhere((m) => m.id == 'burger'));
   // `--dart-define=DEMO_ROLE=kitchen` shows the kitchen board.
   if (const String.fromEnvironment('DEMO_ROLE') == 'kitchen') {

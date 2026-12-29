@@ -12,6 +12,13 @@ abstract final class OrderTiming {
     return left < 1 ? 1 : left;
   }
 
+  /// True when a food order still being prepared is past its usual ready time, so the app says it
+  /// is taking longer instead of promising "1 min".
+  static bool isLate(Order order, {required DateTime now, required int prepMinutes}) =>
+      order.type == OrderType.food &&
+      (order.status == OrderStatus.paid || order.status == OrderStatus.cooking) &&
+      now.isAfter(order.placedAt.add(Duration(minutes: prepMinutes)));
+
   /// How far along the steps paid, cooking, ready, served the order is, from 0 to 1.
   static double progress(OrderStatus status) => switch (status) {
     OrderStatus.paid => 0.12,

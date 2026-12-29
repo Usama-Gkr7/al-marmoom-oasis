@@ -70,17 +70,30 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
           )
         else if (_tab == 1)
           for (var i = 0; i < list.length; i++) _HistoryRow(order: list[i], last: i == list.length - 1)
-        else
-          for (final o in list)
-            Padding(
-              padding: EdgeInsets.zero,
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 400),
-                child: o.type == OrderType.food
-                    ? _FoodOrderCard(key: ValueKey('${o.id}${o.status}'), order: o)
-                    : _RideTicketCard(key: ValueKey('${o.id}${o.status}${o.queuePosition}'), order: o),
+        else ...[
+          // Rides first (a turn can come any second), then the kitchen; each order its own card.
+          for (final (title, group) in [
+            ('Rides & tours', list.where((o) => o.type != OrderType.food).toList()),
+            ('Kitchen', list.where((o) => o.type == OrderType.food).toList()),
+          ])
+            if (group.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 6, bottom: 10),
+                child: Text('$title · ${group.length}', style: OasisText.label.copyWith(color: OasisColors.muted)),
               ),
-            ),
+              for (final o in group)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 400),
+                    child: o.type == OrderType.food
+                        ? _FoodOrderCard(key: ValueKey('${o.id}${o.status}'), order: o)
+                        : _RideTicketCard(key: ValueKey('${o.id}${o.status}${o.queuePosition}'), order: o),
+                  ),
+                ),
+              const SizedBox(height: 8),
+            ],
+        ],
       ],
     );
   }
@@ -140,8 +153,8 @@ class _HistoryRow extends StatelessWidget {
   }
 }
 
-/// A live food order, status first: what is happening now in large type, what it means in plain
-/// words, the dishes and total, then Paid · Cooking · Ready with the current step pulsing.
+/// A live food order as its own card: what was ordered and its number on top, then the live status
+/// in plain words and Paid · Cooking · Ready with the current step pulsing.
 class _FoodOrderCard extends ConsumerWidget {
   const _FoodOrderCard({super.key, required this.order});
   final Order order;
@@ -150,68 +163,73 @@ class _FoodOrderCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ready = order.status == OrderStatus.ready;
     final prep = ref.watch(foodPrepMinutesProvider).value ?? 15;
-    final left = OrderTiming.minutesLeft(order, now: DateTime.now(), prepMinutes: prep);
-    final eta = left == null ? '' : ' · ready in about $left min';
+    final now = DateTime.now();
+    final left = OrderTiming.minutesLeft(order, now: now, prepMinutes: prep);
+    final late = OrderTiming.isLate(order, now: now, prepMinutes: prep);
     final hint = switch (order.status) {
-      OrderStatus.paid => 'Waiting for the kitchen$eta',
-      OrderStatus.cooking => 'Being cooked now$eta',
       OrderStatus.ready => 'Collect it at the café counter',
+      _ when late => 'Taking a little longer than usual',
+      OrderStatus.paid => 'Waiting for the kitchen · about $left min',
+      OrderStatus.cooking => 'Being cooked · about $left min',
       final s => s.description,
     };
     final names = order.lines.map((l) => l.quantity > 1 ? '${l.name} ×${l.quantity}' : l.name).toList();
     return Pressable(
       onTap: () => context.push('/order/${order.id}'),
-      semanticLabel: 'Order ${order.number}, ${order.status.label}. $hint',
+      semanticLabel: 'Order ${order.number}, ${names.join(', ')}. ${order.status.label}: $hint',
       scale: 0.98,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(0, 14, 0, 16),
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: OasisColors.line)),
-        ),
+      child: GlassCard(
+        padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
+        radius: OasisRadius.hero,
+        borderColor: ready ? OasisColors.gold : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                PulseDot(
-                  color: ready ? OasisColors.gold : OasisColors.ink,
-                  ring: OasisColors.ink.withValues(alpha: 0.5),
-                ),
-                const SizedBox(width: 10),
-                Expanded(child: Text(order.status.label, style: OasisText.heading.copyWith(fontSize: 22))),
-                Text(
-                  '#${order.number} · ${clockTime(order.placedAt)}',
-                  style: OasisText.label.copyWith(color: OasisColors.muted, letterSpacing: 0.3),
+                PhotoStack(lines: order.lines, size: 42),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        names.join(', '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: OasisText.title.copyWith(fontSize: 14),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '#${order.number} · ${clockTime(order.placedAt)} · ${Money.format(order.totalFils)}',
+                        style: OasisText.caption,
+                      ),
+                    ],
+                  ),
                 ),
               ],
-            ),
-            const SizedBox(height: 2),
-            Padding(
-              padding: const EdgeInsets.only(left: 17),
-              child: Text(
-                hint,
-                style: OasisText.caption.copyWith(color: OasisColors.ink, fontSize: 12.5),
-              ),
             ),
             const SizedBox(height: 12),
             Row(
               children: [
-                PhotoStack(lines: order.lines, size: 32),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    names.join(', '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: OasisText.title.copyWith(fontSize: 13),
-                  ),
+                PulseDot(
+                  color: ready ? OasisColors.gold : OasisColors.ink,
+                  ring: (ready ? OasisColors.gold : OasisColors.ink).withValues(alpha: 0.5),
                 ),
                 const SizedBox(width: 8),
-                Text(Money.format(order.totalFils), style: OasisText.number.copyWith(fontSize: 13.5)),
+                Text(order.status.label, style: OasisText.bodyStrong.copyWith(fontSize: 13.5, height: 1.2)),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    hint,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: OasisText.caption.copyWith(fontSize: 12.5, height: 1.2),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             _Steps(step: order.status.index),
           ],
         ),
@@ -338,7 +356,7 @@ class _RideTicketCard extends StatelessWidget {
       semanticLabel: 'Ticket ${order.number}, ${line.name}. $status',
       scale: 0.98,
       child: Padding(
-        padding: const EdgeInsets.only(top: 14),
+        padding: EdgeInsets.zero,
         child: ClipPath(
           clipper: _TicketClipper(_stub),
           child: ColoredBox(

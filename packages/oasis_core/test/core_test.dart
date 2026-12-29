@@ -79,6 +79,12 @@ void main() {
         1,
       );
     });
+    test('is late only once past the usual time while still being prepared', () {
+      final later = placed.add(const Duration(minutes: 16));
+      expect(OrderTiming.isLate(food(OrderStatus.paid), now: placed, prepMinutes: 15), isFalse);
+      expect(OrderTiming.isLate(food(OrderStatus.cooking), now: later, prepMinutes: 15), isTrue);
+      expect(OrderTiming.isLate(food(OrderStatus.ready), now: later, prepMinutes: 15), isFalse);
+    });
     test('has no estimate once ready or served, or for a ride ticket', () {
       expect(OrderTiming.minutesLeft(food(OrderStatus.ready), now: placed, prepMinutes: 15), isNull);
       expect(OrderTiming.minutesLeft(food(OrderStatus.served), now: placed, prepMinutes: 15), isNull);

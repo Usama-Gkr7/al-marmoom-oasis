@@ -145,6 +145,11 @@ class _StatusCardState extends ConsumerState<_StatusCard> {
         'Cancelled',
         '${Money.format(order.totalFils)} is back in your wallet · ${order.cancelReason ?? ''}',
       ),
+      _ when OrderTiming.isLate(order, now: DateTime.now(), prepMinutes: prep) => (
+        'Your order is',
+        order.status.label,
+        'Taking a little longer than usual · we will tell you when it is ready',
+      ),
       _ => (
         'Estimated ready in',
         '$left min',
