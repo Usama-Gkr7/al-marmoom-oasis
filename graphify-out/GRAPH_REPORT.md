@@ -1,7 +1,7 @@
 # Graph Report - al-marmoom-oasis  (2026-12-29)
 
 ## Corpus Check
-- 249 files · ~152,336 words
+- 250 files · ~152,649 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 24 file(s) not represented in the graph (top: .ttf 14, (none) 8, .lock 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3e711f38`
+- Built from commit: `dabe59a6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -787,11 +787,11 @@ _Questions this graph is uniquely positioned to answer:_
   _2182 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Paid Services and Tools` be split into smaller, more focused modules?**
   _Cohesion score 0.11904761904761904 - nodes in this community are weakly interconnected._
-- **Why does `Shift` connect `package:flutter_riverpod/flutter_riverpod.dart` to `models/staff.dart`, `staff_home_screen.dart`, `ConsumerStatefulWidget`, `staff_history_screen.dart`, `static_backend.dart`?**
-  _High betweenness centrality (0.005) - this node is a cross-community bridge._
+- **Why does `sessionProvider` connect `ConsumerWidget` to `../../../core/providers/providers.dart`, `package:flutter_riverpod/flutter_riverpod.dart`, `settings_screen.dart`, `staff_home_screen.dart`, `notifications_screen.dart`, `session.dart`, `onboarding_screen.dart`, `rides_screen.dart`, `Route /explore`, `verify_code_screen.dart`, `package:material_ui/material_ui.dart`, `VoidCallback`, `admin_menu_screen.dart`?**
+  _High betweenness centrality (0.006) - this node is a cross-community bridge._
 - **Should `Open Business Decisions` be split into smaller, more focused modules?**
   _Cohesion score 0.11578947368421053 - nodes in this community are weakly interconnected._
-- **Why does `OrderRepository` connect `OrderRepository` to `repositories.dart`, `supabase_backend.dart`, `providers.dart`, `static_backend.dart`?**
-  _High betweenness centrality (0.005) - this node is a cross-community bridge._
+- **Why does `_TicketClipper` connect `_TicketPiece` to `orders_screen.dart`?**
+  _High betweenness centrality (0.006) - this node is a cross-community bridge._
 - **Should `models/admin.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.024096385542168676 - nodes in this community are weakly interconnected._

@@ -80,6 +80,9 @@ export type LiveOrder = {
   prep_minutes: number;
   activity: string | null;
   items: string;
+  /** A photo built into the app (its name) or an admin upload (https URL); art is the fallback. */
+  photo?: string | null;
+  art?: string | null;
 };
 
 /** A silent data message the Android app turns into its pinned live tracking notification. It

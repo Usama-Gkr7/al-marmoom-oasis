@@ -2,5 +2,7 @@
 <!-- Live order card text on the phone's own dark notification panel. -->
 <resources>
     <color name="live_title">#FFE8C77E</color>
+    <color name="live_strong">#FFF4EFE6</color>
     <color name="live_detail">#FFCFC6B4</color>
+    <color name="live_muted">#FF8D8678</color>
 </resources>

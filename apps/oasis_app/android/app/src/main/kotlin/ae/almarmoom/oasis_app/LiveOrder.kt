@@ -1,6 +1,6 @@
 package ae.almarmoom.oasis_app
 
-/** One order's live state from a send-push live update, and what its card says at that step. */
+/** One order's live state from a send-push live update, and what its Photo card says at that step. */
 data class LiveOrder(
     val orderId: String,
     val number: String,
@@ -13,6 +13,10 @@ data class LiveOrder(
     val prepMinutes: Int,
     val activity: String?,
     val items: String,
+    /** A photo built into the app (its name) or an admin upload (https URL). */
+    val photo: String?,
+    /** The illustration shown when there is no photo. */
+    val art: String?,
 ) {
     /** Collected, finished or cancelled: the card goes away. */
     val isOver: Boolean get() = status == "served" || status == "cancelled"
@@ -20,50 +24,57 @@ data class LiveOrder(
     /** Food ready or your turn: the card alerts once and can be swiped away. */
     val isArrived: Boolean get() = status == "ready"
 
-    /** The traveller on the track: what moves from the start to the end. */
-    val traveller: Traveller
+    /** The step names under the bars: three for food, two for a ride ticket. */
+    val steps: List<String> get() = if (isFood) listOf("Received", "Cooking", "Ready") else listOf("In line", "Your turn")
+
+    /** Which of [steps] is happening now. */
+    val currentStep: Int
         get() = when {
-            isFood && status == "paid" -> Traveller.RECEIPT
-            isFood && status == "cooking" -> Traveller.POT
-            isFood -> Traveller.CLOCHE
-            activity.orEmpty().contains("henna", ignoreCase = true) -> Traveller.HENNA
-            activity.orEmpty().let { it.contains("horse", true) || it.contains("pony", true) || it.contains("stud", true) } ->
-                Traveller.HORSE
-            else -> Traveller.CAMEL
+            !isFood -> if (isArrived) 1 else 0
+            status == "paid" -> 0
+            status == "cooking" -> 1
+            else -> 2
         }
 
-    /** How far along the track the traveller is, from 0 to 1. */
-    fun progress(nowMs: Long): Float = when {
-        isArrived || isOver -> 1f
-        isFood && status == "paid" -> 0.14f
-        isFood -> {
-            // While cooking it walks on with the clock, from a third of the way to just before the counter.
-            val share = minutesSincePlaced(nowMs) / prepMinutes.coerceAtLeast(1).toFloat()
-            (0.34f + 0.5f * share).coerceIn(0.34f, 0.84f)
-        }
-        else -> if (ahead <= 0) 0.62f else (0.5f - 0.08f * ahead).coerceAtLeast(0.14f)
-    }
+    /** Small gold line above the title: the order and its step, for example "ORDER #A149 · COOKING". */
+    fun label(): String = "${if (isFood) "ORDER" else "TICKET"} #$number · ${steps[currentStep].uppercase()}"
 
-    fun title(): String = when {
-        isFood -> when (status) {
-            "paid" -> "Kitchen has your order"
-            "cooking" -> "Cooking your order"
-            else -> "Ready to collect"
-        }
-        isArrived -> "Your turn"
-        ahead <= 0 -> "You're next in line"
-        ahead == 1 -> "1 rider ahead of you"
-        else -> "$ahead riders ahead of you"
-    }
-
-    fun detail(nowMs: Long): String {
+    /** The big line. */
+    fun title(nowMs: Long): String {
         val left = minutesLeft(nowMs)
         return when {
-            isFood && isArrived -> "Show #$number at the café counter"
-            isFood && left == null -> "Taking a little longer than usual · #$number"
-            isFood -> "Ready in about $left min · #$number · $items"
-            isArrived -> "Go to ${station ?: "the activity desk"} now · #$number"
-            else -> "${activity ?: items} · ${station ?: "the activity desk"} · #$number"
+            isFood && isArrived -> "Ready to collect"
+            isFood && left == null -> "Taking a little longer"
+            isFood -> "Ready in $left min"
+            isArrived -> "It's your turn"
+            ahead <= 0 -> "You're next"
+            ahead == 1 -> "1 rider ahead"
+            else -> "$ahead riders ahead"
+        }
+    }
+
+    /** What was ordered and where. */
+    fun detail(): String = when {
+        isFood && isArrived -> "Show #$number at the café counter"
+        isFood -> "$items · Café counter"
+        isArrived -> "Go to ${station ?: "the activity desk"} now"
+        else -> listOfNotNull(activity ?: items.ifBlank { null }, station).joinToString(" · ")
+    }
+
+    /** How full each step bar is, from 0 to 1. */
+    fun fills(nowMs: Long): FloatArray {
+        if (!isFood) {
+            // The line bar fills up as fewer riders are ahead; your turn fills both.
+            val line = if (isArrived) 1f else (0.85f - 0.15f * ahead).coerceIn(0.3f, 0.85f)
+            return floatArrayOf(line, if (isArrived) 1f else 0f)
+        }
+        return when (status) {
+            "paid" -> floatArrayOf(0.5f, 0f, 0f)
+            "cooking" -> {
+                val share = minutesSincePlaced(nowMs) / prepMinutes.coerceAtLeast(1).toFloat()
+                floatArrayOf(1f, (0.15f + 0.8f * share).coerceIn(0.15f, 0.95f), 0f)
+            }
+            else -> floatArrayOf(1f, 1f, 1f)
         }
     }
 
@@ -76,8 +87,6 @@ data class LiveOrder(
 
     private fun minutesSincePlaced(nowMs: Long): Float =
         placedAtMs?.let { (nowMs - it) / 60_000f }?.coerceAtLeast(0f) ?: 0f
-
-    enum class Traveller { RECEIPT, POT, CLOCHE, CAMEL, HORSE, HENNA }
 
     companion object {
         /** Reads a live update; null when it is missing what the card needs. */
@@ -96,6 +105,8 @@ data class LiveOrder(
                 prepMinutes = data["prep_minutes"]?.toIntOrNull()?.coerceIn(1, 240) ?: 15,
                 activity = data["activity"]?.takeIf { it.isNotBlank() },
                 items = data["items"].orEmpty(),
+                photo = data["photo"]?.takeIf { it.isNotBlank() },
+                art = data["art"]?.takeIf { it.isNotBlank() },
             )
         }
     }

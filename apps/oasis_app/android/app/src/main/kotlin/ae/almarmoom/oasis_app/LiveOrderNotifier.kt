@@ -7,20 +7,30 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.BlurMaskFilter
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.Typeface
+import android.text.SpannableString
+import android.text.style.StyleSpan
+import android.view.View
 import android.os.Build
 import android.util.Log
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import java.net.HttpURLConnection
+import java.net.URL
 
 /**
- * The pinned live order card: one notification per order, updated in place at every step. Silent
+ * The pinned live order Photo card: one notification per order, updated in place at every step. Silent
  * while the order moves along; one alert (sound and vibration) when the food is ready or it is the
  * guest's turn; gone once it is collected, finished or cancelled.
  */
@@ -42,23 +52,29 @@ object LiveOrderNotifier {
         ensureChannels(context)
 
         val now = System.currentTimeMillis()
-        val title = order.title()
-        val detail = order.detail(now)
+        val label = order.label()
+        val title = order.title(now)
+        val detail = order.detail()
+        val photo = loadPhoto(context, order)
         val collapsed = RemoteViews(context.packageName, R.layout.live_order_collapsed).apply {
+            setTextViewText(R.id.live_label, label)
             setTextViewText(R.id.live_title, title)
-            setTextViewText(R.id.live_detail, detail)
+            if (photo != null) setImageViewBitmap(R.id.live_photo, photo) else setViewVisibility(R.id.live_photo, View.GONE)
         }
         val expanded = RemoteViews(context.packageName, R.layout.live_order_expanded).apply {
+            setTextViewText(R.id.live_label, label)
             setTextViewText(R.id.live_title, title)
             setTextViewText(R.id.live_detail, detail)
-            setImageViewBitmap(R.id.live_track, drawTrack(context, order, order.progress(now)))
+            if (photo != null) setImageViewBitmap(R.id.live_photo, photo) else setViewVisibility(R.id.live_photo, View.GONE)
+            setImageViewBitmap(R.id.live_bars, drawBars(order.fills(now)))
+            setSteps(context, this, order)
         }
 
         val notification = NotificationCompat.Builder(context, if (order.isArrived) CHANNEL_READY else CHANNEL_LIVE)
             .setSmallIcon(R.drawable.ic_stat_oasis)
             .setColor(GOLD)
             .setContentTitle(title)
-            .setContentText(detail)
+            .setContentText("$label · $detail")
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             .setCustomContentView(collapsed)
             .setCustomBigContentView(expanded)
@@ -111,97 +127,111 @@ object LiveOrderNotifier {
         )
     }
 
+    /** The step names under the bars: the current one in bold gold, those done in grey, the rest muted. */
+    private fun setSteps(context: Context, views: RemoteViews, order: LiveOrder) {
+        val gold = ContextCompat.getColor(context, R.color.live_title)
+        val done = ContextCompat.getColor(context, R.color.live_detail)
+        val muted = ContextCompat.getColor(context, R.color.live_muted)
+        val ids = if (order.isFood) {
+            listOf(R.id.live_step1, R.id.live_step2, R.id.live_step3)
+        } else {
+            views.setViewVisibility(R.id.live_step2, View.GONE)
+            listOf(R.id.live_step1, R.id.live_step3)
+        }
+        order.steps.forEachIndexed { i, name ->
+            val text = SpannableString(name)
+            if (i == order.currentStep) text.setSpan(StyleSpan(Typeface.BOLD), 0, name.length, 0)
+            views.setTextViewText(ids[i], text)
+            views.setTextColor(ids[i], if (i == order.currentStep) gold else if (i < order.currentStep) done else muted)
+        }
+    }
+
     /**
-     * The story track as one picture on a transparent background, so it sits on the phone's own
-     * panel (light or dark): a faint gold path from the start (kitchen or stables) to the end
-     * (counter or your station), the gold part already travelled, and the traveller in a glowing
-     * gold disc where the order is now. The ends are padded so the traveller is never cut off.
+     * The gold step bars as one picture on a transparent background, so it sits on the phone's own
+     * panel (light or dark): one rounded bar per step, filled in gold as far as the order has come.
      */
-    private fun drawTrack(context: Context, order: LiveOrder, progress: Float): Bitmap {
+    private fun drawBars(fills: FloatArray): Bitmap {
         val w = 960
-        val h = 132
+        val h = 14
+        val gap = 12f
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val cy = h / 2f
-        val r = 46f // traveller
-        val endR = 24f // start and end stops
-        val left = r + 18f
-        val right = w - r - 18f
-        val x = left + (right - left) * progress.coerceIn(0f, 1f)
-
-        val foil = LinearGradient(
-            left, 0f, right, 0f,
-            intArrayOf(0xFFB9852E.toInt(), 0xFFD9A94E.toInt(), 0xFFE8C77E.toInt(), 0xFFC89640.toInt(), 0xFFD9A94E.toInt()),
-            null, Shader.TileMode.CLAMP,
-        )
-        canvas.drawLine(left, cy, right, cy, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0x66C9A25A
-            strokeWidth = 4f
-            strokeCap = Paint.Cap.ROUND
-        })
-        canvas.drawLine(left, cy, x, cy, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = foil
-            strokeWidth = 8f
-            strokeCap = Paint.Cap.ROUND
-        })
-
-        val (startIcon, endIcon) = if (order.isFood) {
-            R.drawable.ic_live_chef to (if (order.isArrived) R.drawable.ic_live_counter else R.drawable.ic_live_cloche)
-        } else {
-            R.drawable.ic_live_stable to R.drawable.ic_live_pin
+        val seg = (w - gap * (fills.size - 1)) / fills.size
+        val radius = h / 2f
+        val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x40C9A25A }
+        fills.forEachIndexed { i, fill ->
+            val left = i * (seg + gap)
+            canvas.drawRoundRect(RectF(left, 0f, left + seg, h.toFloat()), radius, radius, track)
+            if (fill > 0f) {
+                val right = left + seg * fill.coerceIn(0f, 1f)
+                val gold = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    shader = LinearGradient(
+                        left, 0f, left + seg, 0f,
+                        intArrayOf(0xFFB9852E.toInt(), 0xFFD9A94E.toInt(), 0xFFE8C77E.toInt()),
+                        null, Shader.TileMode.CLAMP,
+                    )
+                }
+                canvas.drawRoundRect(RectF(left, 0f, maxOf(right, left + h), h.toFloat()), radius, radius, gold)
+            }
         }
-        drawStop(context, canvas, left, cy, endR, startIcon, lit = true, foil = foil)
-        if (!order.isArrived) drawStop(context, canvas, right, cy, endR, endIcon, lit = false, foil = foil)
-
-        // The traveller: a soft gold glow, the gold disc and the icon in deep brown.
-        canvas.drawCircle(x, cy, r + 8f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0x55E8C77E
-            maskFilter = BlurMaskFilter(12f, BlurMaskFilter.Blur.NORMAL)
-        })
-        canvas.drawCircle(x, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(
-                x - r, cy - r, x + r, cy + r,
-                intArrayOf(0xFFF6DC98.toInt(), 0xFFD9A94E.toInt(), 0xFFB9852E.toInt()),
-                null, Shader.TileMode.CLAMP,
-            )
-        })
-        drawIcon(context, canvas, travellerIcon(order.traveller), x, cy, 52, 0xFF2A1A08.toInt())
         return bitmap
     }
 
-    private fun drawStop(
-        context: Context, canvas: Canvas, cx: Float, cy: Float, r: Float, icon: Int, lit: Boolean, foil: Shader,
-    ) {
-        if (lit) {
-            canvas.drawCircle(cx, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = foil })
-        } else {
-            canvas.drawCircle(cx, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE
-                strokeWidth = 3f
-                color = 0xFFC9A25A.toInt()
-            })
+    /**
+     * The real photo of the first dish or ride, with rounded corners: an admin upload from our
+     * Storage (https), or one of the photos built into the app; the illustration when there is none.
+     * Null when nothing can be loaded, so the card shows without a picture.
+     */
+    private fun loadPhoto(context: Context, order: LiveOrder): Bitmap? {
+        val source = runCatching {
+            val photo = order.photo
+            when {
+                photo != null && photo.startsWith("https://") -> download(photo)
+                photo != null && SAFE_NAME.matches(photo) -> asset(context, "flutter_assets/assets/images/$photo.webp")
+                else -> null
+            } ?: order.art?.takeIf { SAFE_NAME.matches(it) }?.let { asset(context, "flutter_assets/assets/art/$it.webp") }
+        }.onFailure { Log.w(TAG, "Photo could not be loaded", it) }.getOrNull() ?: return null
+        return rounded(source, 192, 40f)
+    }
+
+    private fun asset(context: Context, path: String): Bitmap? =
+        context.assets.open(path).use { BitmapFactory.decodeStream(it) }
+
+    /** Downloads an admin-uploaded photo from our Supabase Storage only, briefly and size-limited. */
+    private fun download(url: String): Bitmap? {
+        val host = runCatching { URL(url).host }.getOrNull() ?: return null
+        if (!host.endsWith(".supabase.co")) return null
+        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 3000
+            readTimeout = 3000
         }
-        drawIcon(context, canvas, icon, cx, cy, 28, if (lit) 0xFF2A1A08.toInt() else 0xFFB8862F.toInt())
+        return try {
+            if (connection.responseCode != 200 || connection.contentLengthLong > MAX_PHOTO_BYTES) return null
+            val bytes = connection.inputStream.use { it.readBytes() }
+            if (bytes.size > MAX_PHOTO_BYTES) return null
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+            var sample = 1
+            while (bounds.outWidth / (sample * 2) >= 192 && bounds.outHeight / (sample * 2) >= 192) sample *= 2
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
+        } finally {
+            connection.disconnect()
+        }
     }
 
-    private fun drawIcon(context: Context, canvas: Canvas, res: Int, cx: Float, cy: Float, size: Int, tint: Int) {
-        val drawable = ContextCompat.getDrawable(context, res)?.mutate() ?: return
-        val dw = drawable.intrinsicWidth.coerceAtLeast(1)
-        val dh = drawable.intrinsicHeight.coerceAtLeast(1)
-        val scale = size / maxOf(dw, dh).toFloat()
-        val iw = (dw * scale).toInt()
-        val ih = (dh * scale).toInt()
-        drawable.setTint(tint)
-        drawable.setBounds((cx - iw / 2f).toInt(), (cy - ih / 2f).toInt(), (cx + iw / 2f).toInt(), (cy + ih / 2f).toInt())
-        drawable.draw(canvas)
+    /** Crops the middle square and rounds its corners. */
+    private fun rounded(source: Bitmap, size: Int, radius: Float): Bitmap {
+        val side = minOf(source.width, source.height)
+        val src = Rect((source.width - side) / 2, (source.height - side) / 2, (source.width + side) / 2, (source.height + side) / 2)
+        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        canvas.drawRoundRect(RectF(0f, 0f, size.toFloat(), size.toFloat()), radius, radius, paint)
+        paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+        canvas.drawBitmap(source, src, Rect(0, 0, size, size), paint)
+        return out
     }
 
-    private fun travellerIcon(t: LiveOrder.Traveller): Int = when (t) {
-        LiveOrder.Traveller.RECEIPT -> R.drawable.ic_live_receipt
-        LiveOrder.Traveller.POT -> R.drawable.ic_live_pot
-        LiveOrder.Traveller.CLOCHE -> R.drawable.ic_live_cloche
-        LiveOrder.Traveller.CAMEL -> R.drawable.ic_live_camel
-        LiveOrder.Traveller.HORSE -> R.drawable.ic_live_horse
-        LiveOrder.Traveller.HENNA -> R.drawable.ic_live_henna
-    }
+    private val SAFE_NAME = Regex("^[a-z0-9_-]{1,64}$")
+    private const val MAX_PHOTO_BYTES = 3_000_000
 }

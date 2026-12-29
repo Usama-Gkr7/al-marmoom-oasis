@@ -1,7 +1,7 @@
 -- Live order tracking: devices that draw the card, and each order status handed out once.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(17);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'guest@example.com'),
@@ -53,6 +53,7 @@ select is((select j ->> 'status' from cooking), 'cooking', 'a new status is hand
 select is((select j ->> 'items' from cooking), 'Al Marmoom Lamb Burger ×2', 'it names what was ordered');
 select is((select j ->> 'number' from cooking), (select r -> 'orders' -> 0 ->> 'number' from placed), 'and its number');
 select is((select (j ->> 'prep_minutes')::int from cooking), 15, 'and the usual preparation time');
+select is((select j ->> 'photo' from cooking), 'burger', 'and the photo of the first dish, for the card');
 select is((select j ->> 'user_id' from cooking), '11111111-1111-1111-1111-111111111111', 'and whose phones to send it to');
 select is((select public.claim_live_order_push('00000000-0000-0000-0000-000000000000')), null, 'an unknown order sends nothing');
 

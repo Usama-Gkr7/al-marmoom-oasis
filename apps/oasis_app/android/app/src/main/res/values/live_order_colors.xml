@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Live order card text on the phone's own light notification panel. -->
 <resources>
-    <!-- Royal gold, deep enough to read on white (about 4.8:1). -->
+    <!-- Royal gold, deep enough to read on white (about 4.8:1): the label and the current step. -->
     <color name="live_title">#FF94681E</color>
+    <!-- The big line (ready in 8 min). -->
+    <color name="live_strong">#FF1A1712</color>
     <color name="live_detail">#FF5C564C</color>
+    <color name="live_muted">#FF9A9284</color>
 </resources>
