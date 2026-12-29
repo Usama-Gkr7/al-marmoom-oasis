@@ -53,7 +53,8 @@ void main() {
     expect(find.text('Explore'), findsWidgets);
     expect(find.text('The Visit Meal'), findsOneWidget);
 
-    await t.ensureVisible(find.bySemanticsLabel('Add The Visit Meal'));
+    // To the middle of the screen: the top edge sits under the frosted title bar once scrolled.
+    await Scrollable.ensureVisible(t.element(find.bySemanticsLabel('Add The Visit Meal')), alignment: 0.5);
     await _settle(t);
     await t.tap(find.bySemanticsLabel('Add The Visit Meal'));
     await t.pump(const Duration(milliseconds: 50));

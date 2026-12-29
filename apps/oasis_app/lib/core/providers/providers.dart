@@ -97,6 +97,23 @@ final unreadNotificationCountProvider = Provider<int>(
 /// Wallet summary, or empty while loading, so headers never flash.
 final walletSummaryProvider = Provider<WalletSummary>((ref) => ref.watch(walletProvider).value ?? WalletSummary.empty);
 
+/// The live food order furthest along, as the Orders ring shows it: paid a third, cooking two
+/// thirds, ready full. Null when no food is on its way (ride tickets keep their own screen).
+final liveOrderProgressProvider = Provider<({double value, bool ready})?>(
+  (ref) => liveOrderProgress(ref.watch(ordersProvider).value ?? const []),
+);
+
+/// See [liveOrderProgressProvider].
+({double value, bool ready})? liveOrderProgress(List<Order> orders) {
+  final steps = [
+    for (final o in orders)
+      if (o.type == OrderType.food && o.status.isActive) OrderStatus.steps.indexOf(o.status),
+  ];
+  if (steps.isEmpty) return null;
+  final step = steps.reduce((a, b) => a > b ? a : b);
+  return (value: ((step + 1) / 3).clamp(0.0, 1.0), ready: step >= 2);
+}
+
 /// Number of orders still in progress, for the nav badge.
 final activeOrderCountProvider = Provider<int>(
   (ref) => (ref.watch(ordersProvider).value ?? const []).where((o) => o.status.isActive).length,

@@ -17,7 +17,10 @@ class OasisApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: OasisTheme.light(),
       darkTheme: OasisTheme.dark(),
-      themeMode: ref.watch(themeModeProvider),
+      themeMode: switch (ref.watch(themeModeProvider)) {
+        ThemeMode.system => (ref.watch(oasisNightProvider).value ?? false) ? ThemeMode.dark : ThemeMode.light,
+        final mode => mode,
+      },
       // The screens rebuild in the new palette at once; _ThemeFade smooths the change instead.
       themeAnimationDuration: Duration.zero,
       routerConfig: ref.watch(routerProvider),

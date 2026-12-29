@@ -4,11 +4,14 @@ import 'package:oasis_ui/oasis_ui.dart';
 
 /// The guest's membership, shown as the Oasis pass: Gold, Platinum or Diamond by points.
 class MemberTierCard extends StatelessWidget {
-  const MemberTierCard({super.key, required this.name, required this.points, required this.balanceFils});
+  const MemberTierCard({super.key, required this.name, required this.points, required this.balanceFils, this.tear = 0});
 
   final String name;
   final int points;
   final int balanceFils;
+
+  /// See [OasisPass.tear]: 1 on My QR, where the stub has been torn off to pay.
+  final double tear;
 
   /// The card glides between Home and the My QR pass under this tag.
   static const heroTag = 'member-card';
@@ -25,6 +28,7 @@ class MemberTierCard extends StatelessWidget {
       walletAed: balanceFils ~/ 100,
       progress: LoyaltyRules.tierProgress(points),
       nextLabel: next == null ? 'Top level' : '${Money.group(next.minPoints - points)} to ${next.label}',
+      tear: tear,
     );
   }
 }

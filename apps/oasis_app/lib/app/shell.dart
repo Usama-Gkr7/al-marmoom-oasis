@@ -17,11 +17,18 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cart = ref.watch(cartProvider);
     final active = ref.watch(activeOrderCountProvider);
+    final live = ref.watch(liveOrderProgressProvider);
     // The cart follows the guest wherever they can add dishes: Explore and Profile's best sellers.
     final showCart = !cart.isEmpty && shell.currentIndex != 1;
     final items = [
       const OasisNavItem(icon: Icons.explore_outlined, label: 'Explore'),
-      OasisNavItem(icon: Icons.receipt_long_outlined, label: 'Orders', badge: active),
+      OasisNavItem(
+        icon: Icons.receipt_long_outlined,
+        label: 'Orders',
+        badge: active,
+        progress: live?.value,
+        ready: live?.ready ?? false,
+      ),
       const OasisNavItem(icon: Icons.person_outline_rounded, label: 'Profile'),
     ];
     void onTap(int i) => shell.goBranch(i, initialLocation: i == shell.currentIndex);

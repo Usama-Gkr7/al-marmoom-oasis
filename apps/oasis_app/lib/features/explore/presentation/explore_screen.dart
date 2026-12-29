@@ -24,6 +24,7 @@ class ExploreScreen extends ConsumerWidget {
     final notifier = ref.read(exploreFilterProvider.notifier);
 
     return OasisPage(
+      barTitle: 'Explore',
       maxWidth: OasisLayout.maxContent,
       children: [
         Semantics(header: true, child: Text('Explore', style: OasisText.h1)),

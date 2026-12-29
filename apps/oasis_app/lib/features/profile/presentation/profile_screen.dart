@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +27,7 @@ class ProfileScreen extends ConsumerWidget {
     final moment = DayMoment.at(DateTime.now().hour);
 
     return OasisPage(
+      barTitle: 'Profile',
       children: [
         Row(
           children: [
@@ -31,7 +35,12 @@ class ProfileScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(moment.greeting, style: OasisText.caption),
+                  Text(
+                    ref.watch(themeModeProvider) == ThemeMode.system
+                        ? '${moment.greeting} · Oasis time'
+                        : moment.greeting,
+                    style: OasisText.caption,
+                  ),
                   Semantics(header: true, child: Text(profile?.firstName ?? 'Guest', style: OasisText.headingLarge)),
                 ],
               ),
@@ -51,17 +60,15 @@ class ProfileScreen extends ConsumerWidget {
           maxDegrees: 6,
           motion: deviceTilt,
           glare: BorderRadius.circular(OasisPass.radius),
-          child: Pressable(
-            onTap: () => context.push('/my-qr'),
-            semanticLabel: 'Membership card. Opens My QR to pay at the counter',
-            scale: 0.98,
-            child: Hero(
+          child: _TearToPay(
+            builder: (tear) => Hero(
               tag: MemberTierCard.heroTag,
               flightShuttleBuilder: memberCardFlight,
               child: MemberTierCard(
                 name: profile?.fullName ?? 'Guest',
                 points: wallet.points,
                 balanceFils: wallet.balanceFils,
+                tear: tear,
               ),
             ),
           ),
@@ -101,17 +108,65 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-/// Sun in dark mode, moon in light: one tap switches the whole app, and the choice is kept.
+/// Tap to pay: the stub tears off the pass with a tick, then My QR opens with the code. Coming
+/// back, the stub settles back on.
+class _TearToPay extends StatefulWidget {
+  const _TearToPay({required this.builder});
+  final Widget Function(double tear) builder;
+
+  @override
+  State<_TearToPay> createState() => _TearToPayState();
+}
+
+class _TearToPayState extends State<_TearToPay> with SingleTickerProviderStateMixin {
+  late final _tear = AnimationController(vsync: this, duration: const Duration(milliseconds: 300));
+
+  Future<void> _pay() async {
+    if (_tear.isAnimating) return;
+    unawaited(HapticFeedback.lightImpact());
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _tear.value = 1;
+    } else {
+      await _tear.animateTo(1, curve: Curves.easeOutCubic);
+    }
+    if (!mounted) return;
+    unawaited(HapticFeedback.selectionClick());
+    await context.push('/my-qr');
+    if (mounted) await _tear.animateBack(0, curve: OasisMotion.spring);
+  }
+
+  @override
+  void dispose() {
+    _tear.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+    onTap: _pay,
+    semanticLabel: 'Oasis pass. Opens My QR to pay at the counter',
+    scale: 0.98,
+    child: AnimatedBuilder(animation: _tear, builder: (_, _) => widget.builder(_tear.value)),
+  );
+}
+
+/// The theme button: day, night, then Oasis time (night theme after sunset). Its icon shows what
+/// the next tap switches to; the greeting says when Oasis time is on.
 class _ThemeButton extends ConsumerWidget {
   const _ThemeButton();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final mode = ref.watch(themeModeProvider);
+    final (icon, label) = switch (mode) {
+      ThemeMode.light => (Icons.dark_mode_outlined, 'Switch to dark theme'),
+      ThemeMode.dark => (Icons.brightness_4_outlined, 'Switch to oasis time'),
+      ThemeMode.system => (Icons.light_mode_outlined, 'Switch to light theme'),
+    };
     return OasisIconButton(
-      icon: dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-      semanticLabel: dark ? 'Switch to light theme' : 'Switch to dark theme',
-      onPressed: () => ref.read(themeModeProvider.notifier).toggle(Theme.of(context).brightness),
+      icon: icon,
+      semanticLabel: label,
+      onPressed: () => ref.read(themeModeProvider.notifier).cycle(),
     );
   }
 }

@@ -78,6 +78,24 @@ class OasisBackdrop extends StatefulWidget {
 
 class _OasisBackdropState extends State<OasisBackdrop> with SingleTickerProviderStateMixin, AmbientLoop {
   int _scrolling = 0;
+  int _hour = DateTime.now().hour;
+  // The sky changes with the hour; checking once a minute is plenty.
+  late final Timer _clock = Timer.periodic(const Duration(minutes: 1), (_) {
+    final hour = DateTime.now().hour;
+    if (hour != _hour && mounted) setState(() => _hour = hour);
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    _clock;
+  }
+
+  @override
+  void dispose() {
+    _clock.cancel();
+    super.dispose();
+  }
 
   @override
   Duration get loopDuration => const Duration(seconds: 16);
@@ -91,7 +109,7 @@ class _OasisBackdropState extends State<OasisBackdrop> with SingleTickerProvider
       child: Stack(
         fit: StackFit.expand,
         children: [
-          if (!OasisColors.isDark) const DecoratedBox(decoration: BoxDecoration(gradient: OasisGradients.dayPage)),
+          if (!OasisColors.isDark) DecoratedBox(decoration: BoxDecoration(gradient: OasisGradients.daySky(_hour))),
           // Charcoal stone with faint marble veins behind the night theme.
           if (OasisColors.isDark) ...[
             const Image(
@@ -113,7 +131,7 @@ class _OasisBackdropState extends State<OasisBackdrop> with SingleTickerProvider
           // The glow is painted once and cached; each frame only moves the cached layer, which is cheap.
           AnimatedBuilder(
             animation: loop,
-            child: const RepaintBoundary(child: CustomPaint(painter: _GlowPainter())),
+            child: RepaintBoundary(child: CustomPaint(painter: _GlowPainter(OasisGradients.dayGlow(_hour)))),
             builder: (context, child) {
               final t = Curves.easeInOut.transform(loop.value);
               final size = MediaQuery.sizeOf(context);
@@ -145,12 +163,15 @@ class _OasisBackdropState extends State<OasisBackdrop> with SingleTickerProvider
 }
 
 class _GlowPainter extends CustomPainter {
-  const _GlowPainter();
+  const _GlowPainter(this.sky);
+
+  /// The day's top-right glow, in the colour of the sky now.
+  final Color sky;
 
   // (rx%, ry%, cx%, cy%, colour) from the prototype's final `.app::before`.
-  // Day: a warm champagne glow top right and soft white light, over the champagne page.
-  static const _lights = [
-    (0.34, 0.26, 0.88, 0.04, Color(0x8CF3DFB8)),
+  // Day: a warm glow top right (its colour follows the sky) and soft white light.
+  List<(double, double, double, double, Color)> get _lights => [
+    (0.34, 0.26, 0.88, 0.04, sky),
     (0.40, 0.30, 0.04, 0.28, Color(0x66FFFFFF)),
     (0.36, 0.28, 0.96, 0.62, Color(0x80FFFFFF)),
     (0.50, 0.36, 0.30, 1.04, Color(0x26EFE6D8)),
@@ -188,7 +209,7 @@ class _GlowPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_GlowPainter old) => false;
+  bool shouldRepaint(_GlowPainter old) => old.sky != sky;
 }
 
 /// Content rises into place (`inU`): fades in and moves up 30 px. [index] staggers
@@ -737,6 +758,20 @@ class _SpinState extends State<Spin> with SingleTickerProviderStateMixin, Ambien
       RotationTransition(turns: widget.reverse ? ReverseAnimation(loop) : loop, child: widget.child);
 }
 
+/// How far a [Tilt] above is tipped (about -0.5 to 0.5 on each axis), so foil inside it can catch
+/// the light. Only widgets that ask for it rebuild as the card moves.
+class TiltLight extends InheritedWidget {
+  const TiltLight({super.key, required this.tilt, required super.child});
+  final Offset tilt;
+
+  /// The tilt of the nearest [Tilt], or zero when there is none.
+  static Offset of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<TiltLight>()?.tilt ?? Offset.zero;
+
+  @override
+  bool updateShouldNotify(TiltLight old) => old.tilt != tilt;
+}
+
 /// Card tilts toward the finger in 3D and springs back on release (prototype `tilt()`).
 /// With [glare], a soft light follows the finger across the surface, clipped to that shape.
 class Tilt extends StatefulWidget {
@@ -831,6 +866,7 @@ class _TiltState extends State<Tilt> {
           final glare = widget.glare;
           // Strongest at the edges, gone at rest; never above 22% white.
           final light = (t.distance * 0.5).clamp(0.0, 0.22);
+          final lit = TiltLight(tilt: t, child: child!);
           return Transform(
             alignment: Alignment.center,
             transform: Matrix4.identity()
@@ -839,10 +875,10 @@ class _TiltState extends State<Tilt> {
               ..rotateX(-t.dy * k),
             // Same tree at rest and in motion, so the card's own animations never restart.
             child: glare == null
-                ? child
+                ? lit
                 : Stack(
                     children: [
-                      child!,
+                      lit,
                       Positioned.fill(
                         child: IgnorePointer(
                           child: ClipRRect(
@@ -869,4 +905,56 @@ class _TiltState extends State<Tilt> {
       ),
     );
   }
+}
+
+/// Turns in on its vertical axis once, after [delay], like a card flipped over in the hand.
+/// Shown at once when the phone asks for less motion.
+class FlipIn extends StatefulWidget {
+  const FlipIn({super.key, required this.child, this.delay = Duration.zero});
+  final Widget child;
+  final Duration delay;
+
+  @override
+  State<FlipIn> createState() => _FlipInState();
+}
+
+class _FlipInState extends State<FlipIn> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 620));
+  Timer? _wait;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_still(context)) {
+      _c.value = 1;
+    } else if (!_c.isAnimating && _c.value == 0 && _wait == null) {
+      _wait = Timer(widget.delay, () => mounted ? _c.forward() : null);
+    }
+  }
+
+  @override
+  void dispose() {
+    _wait?.cancel();
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _c,
+    child: widget.child,
+    builder: (_, child) {
+      final v = OasisMotion.spring.transform(_c.value);
+      return Opacity(
+        opacity: (_c.value * 3).clamp(0.0, 1.0),
+        child: Transform(
+          alignment: Alignment.center,
+          transform: Matrix4.identity()
+            ..setEntry(3, 2, 1 / 800)
+            ..rotateY((1 - v) * math.pi / 2),
+          child: child,
+        ),
+      );
+    },
+  );
 }

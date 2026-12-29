@@ -91,6 +91,24 @@ abstract final class OasisColors {
   static const panelLift = Color(0xFF2A2621);
 }
 
+/// The oasis sky by the hour (local time at the oasis), for the day page and the night theme.
+enum OasisSky {
+  dawn,
+  day,
+  sunset,
+  evening;
+
+  static OasisSky at(int hour) => switch (hour) {
+    >= 6 && < 9 => dawn,
+    >= 9 && < 16 => day,
+    >= 16 && < 19 => sunset,
+    _ => evening,
+  };
+
+  /// After sunset and before dawn: when "Oasis time" switches to the night theme.
+  bool get isNight => this == evening;
+}
+
 abstract final class OasisGradients {
   static const black = LinearGradient(
     begin: Alignment.topLeft,
@@ -113,14 +131,27 @@ abstract final class OasisGradients {
   );
 
   /// Real brand gold, for cards and card details only (membership card, card chip, card figures).
-  /// The day theme's page: soft ivory at the top warming to champagne beige, so white cards lift off it.
-  /// Muted text keeps 4.5:1 or more on every stop.
-  static const dayPage = LinearGradient(
-    begin: Alignment(-0.6, -1),
-    end: Alignment(0.6, 1),
-    colors: [Color(0xFFFBF8F2), Color(0xFFF6EFE3), Color(0xFFF2E9DA)],
-    stops: [0, 0.55, 1],
+  /// The day theme's page, following the oasis sky: soft rose at dawn, bright sand at noon, a warm
+  /// sunset glow, a dusky champagne after dark. Muted text keeps 4.5:1 or more on every stop.
+  static LinearGradient daySky(int hour) => LinearGradient(
+    begin: const Alignment(-0.6, -1),
+    end: const Alignment(0.6, 1),
+    stops: const [0, 0.55, 1],
+    colors: switch (OasisSky.at(hour)) {
+      OasisSky.dawn => const [Color(0xFFFBF4EE), Color(0xFFF7EADF), Color(0xFFF2E3D3)],
+      OasisSky.day => const [Color(0xFFFCFAF5), Color(0xFFF8F2E8), Color(0xFFF3EBDD)],
+      OasisSky.sunset => const [Color(0xFFFBF3E8), Color(0xFFF7E8D6), Color(0xFFF4E4D0)],
+      OasisSky.evening => const [Color(0xFFF7F2EA), Color(0xFFF2EBE0), Color(0xFFEFE6D7)],
+    },
   );
+
+  /// The soft light at the top of the day page, in the colour of the sky at [hour].
+  static Color dayGlow(int hour) => switch (OasisSky.at(hour)) {
+    OasisSky.dawn => const Color(0x8CF2C9BC),
+    OasisSky.day => const Color(0x8CF3DFB8),
+    OasisSky.sunset => const Color(0xA6F0BE7E),
+    OasisSky.evening => const Color(0x73E2CDA8),
+  };
   static const brandGold = _gold;
   static const _gold = LinearGradient(
     begin: Alignment.topLeft,

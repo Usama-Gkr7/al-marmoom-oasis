@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
 import '../theme/typography.dart';
+import 'motion.dart';
 import 'tier_card.dart';
 
 /// The guest's membership as a premium event ticket: a black pass with a faint star lattice, the
 /// level in foil, points and wallet, and a metal stub (the pay code) behind a torn-off seam.
+/// Inside a [Tilt] the foil catches the light as the phone moves; [tear] pulls the stub away.
 class OasisPass extends StatelessWidget {
   const OasisPass({
     super.key,
@@ -18,6 +20,7 @@ class OasisPass extends StatelessWidget {
     required this.walletAed,
     required this.progress,
     required this.nextLabel,
+    this.tear = 0,
   });
 
   final TierFinish finish;
@@ -34,6 +37,9 @@ class OasisPass extends StatelessWidget {
   /// e.g. "589 to Platinum", or "Top level".
   final String nextLabel;
 
+  /// How far the stub is torn off, 0 (attached) to 1 (pulled away and tipped), for tap to pay.
+  final double tear;
+
   static const height = 176.0;
   static const radius = 18.0;
   static const stubWidth = 86.0;
@@ -48,133 +54,200 @@ class OasisPass extends StatelessWidget {
     TierFinish.diamond => const [Color(0xFFEAF7FF), Color(0xFFB7A9F5), Color(0xFF7E6BE0), Color(0xFF9FE3F0)],
   };
 
+  /// The foil as a gradient whose bright band slides with the [light] of a [Tilt] (zero at rest).
+  static LinearGradient foil(TierFinish finish, Offset light) {
+    final m = metal(finish);
+    final band = (0.5 + light.dx * 1.2).clamp(0.12, 0.88);
+    return LinearGradient(
+      begin: Alignment(-1 + light.dx, -1 + light.dy),
+      end: Alignment(1 + light.dx, 1 + light.dy),
+      colors: [m[0], m[1], Color.lerp(m[0], const Color(0xFFFFFFFF), 0.55)!, m[2], m[3]],
+      stops: [0, (band - 0.2).clamp(0.02, 0.9), band, (band + 0.2).clamp(0.1, 0.98), 1],
+    );
+  }
+
   static String _group(int n) => n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
 
   @override
   Widget build(BuildContext context) {
-    final foil = metal(finish);
-    final gradient = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: foil);
-    final shape = _TicketShape(radius: radius, notch: _notch, seamFromRight: stubWidth);
+    final night = OasisColors.isDark;
+    final t = tear.clamp(0.0, 1.0);
     return Semantics(
       label: '$tierLabel pass. ${_group(points)} points, AED ${_group(walletAed)} in your wallet, $nextLabel',
       child: ExcludeSemantics(
         child: SizedBox(
           height: height,
-          child: CustomPaint(
-            painter: _ShadowPainter(shape, night: OasisColors.isDark),
-            child: ClipPath(
-              clipper: shape,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [Color(0xFF1B1B1E), Color(0xFF0C0C0D)],
-                            ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _Piece(
+                  shape: const _TicketPiece(side: _Side.main, radius: radius, notch: _notch),
+                  night: night,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Color(0xFF1B1B1E), Color(0xFF0C0C0D)],
                           ),
                         ),
-                        const RepaintBoundary(child: CustomPaint(painter: _LatticePainter())),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 14, 14, 12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      'AL MARMOOM OASIS',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: OasisText.micro.copyWith(color: foil[1], letterSpacing: 1.6, fontSize: 10),
-                                    ),
+                      ),
+                      const RepaintBoundary(child: CustomPaint(painter: _LatticePainter())),
+                      // A soft band of light that sweeps the lattice as the pass tilts.
+                      _Lit(
+                        builder: (light) => light == Offset.zero
+                            ? const SizedBox.shrink()
+                            : DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment(-1.6 + light.dx * 3, -1),
+                                    end: Alignment(0.4 + light.dx * 3, 1),
+                                    colors: [
+                                      const Color(0x00FFFFFF),
+                                      metal(finish)[0].withValues(alpha: (light.distance * 0.32).clamp(0.0, 0.14)),
+                                      const Color(0x00FFFFFF),
+                                    ],
                                   ),
-                                  Text(
-                                    '  واحة المرموم',
-                                    style: OasisText.arabic.copyWith(color: foil[1], fontSize: 11),
-                                  ),
-                                ],
+                                ),
                               ),
-                              const SizedBox(height: 4),
-                              ShaderMask(
-                                shaderCallback: gradient.createShader,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 14, 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _Lit(
+                              builder: (light) {
+                                final c = metal(finish)[1];
+                                return Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        'AL MARMOOM OASIS',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: OasisText.micro.copyWith(color: c, letterSpacing: 1.6, fontSize: 10),
+                                      ),
+                                    ),
+                                    Text('  واحة المرموم', style: OasisText.arabic.copyWith(color: c, fontSize: 11)),
+                                  ],
+                                );
+                              },
+                            ),
+                            const SizedBox(height: 4),
+                            _Lit(
+                              builder: (light) => ShaderMask(
+                                shaderCallback: foil(finish, light).createShader,
                                 child: Text(
                                   '$tierLabel Pass',
                                   maxLines: 1,
                                   style: OasisText.heading.copyWith(fontSize: 26, color: _ink, height: 1.05),
                                 ),
                               ),
-                              const Spacer(),
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  _Figure(label: 'Points', value: _group(points)),
-                                  const SizedBox(width: 26),
-                                  _Figure(label: 'Wallet', value: 'AED ${_group(walletAed)}'),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              _Progress(value: progress.clamp(0, 1).toDouble(), gradient: gradient),
-                              const SizedBox(height: 6),
-                              Text(
-                                '$nextLabel · $name',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: OasisText.caption.copyWith(color: _soft, fontSize: 11.5),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(
-                    width: stubWidth,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(gradient: gradient),
-                      child: CustomPaint(
-                        painter: const _SeamPainter(),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(
-                              width: 50,
-                              height: 50,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: _ink,
-                                borderRadius: BorderRadius.circular(10),
-                                boxShadow: const [
-                                  BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 3)),
-                                ],
-                              ),
-                              child: const Icon(Icons.qr_code_2_rounded, size: 40, color: Color(0xFF111111)),
                             ),
-                            const SizedBox(height: 8),
+                            const Spacer(),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                _Figure(label: 'Points', value: _group(points)),
+                                const SizedBox(width: 26),
+                                _Figure(label: 'Wallet', value: 'AED ${_group(walletAed)}'),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            _Progress(value: progress.clamp(0, 1).toDouble(), gradient: foil(finish, Offset.zero)),
+                            const SizedBox(height: 6),
                             Text(
-                              'Tap to pay',
-                              style: OasisText.micro.copyWith(color: const Color(0xFF1A1A1A), fontSize: 11),
+                              '$nextLabel · $name',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: OasisText.caption.copyWith(color: _soft, fontSize: 11.5),
                             ),
                           ],
                         ),
                       ),
+                    ],
+                  ),
+                ),
+              ),
+              // The stub tears along the seam: slides out and tips from its lower corner.
+              Transform(
+                alignment: Alignment.bottomLeft,
+                transform: Matrix4.identity()
+                  ..translateByDouble(t * 9, t * 7, 0, 1)
+                  ..rotateZ(t * 0.07),
+                child: SizedBox(
+                  width: stubWidth,
+                  child: _Piece(
+                    shape: const _TicketPiece(side: _Side.stub, radius: radius, notch: _notch),
+                    night: night,
+                    child: _Lit(
+                      builder: (light) => DecoratedBox(
+                        decoration: BoxDecoration(gradient: foil(finish, light)),
+                        child: CustomPaint(
+                          painter: const _SeamPainter(),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                width: 50,
+                                height: 50,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: _ink,
+                                  borderRadius: BorderRadius.circular(10),
+                                  boxShadow: const [
+                                    BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 3)),
+                                  ],
+                                ),
+                                child: const Icon(Icons.qr_code_2_rounded, size: 40, color: Color(0xFF111111)),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Tap to pay',
+                                style: OasisText.micro.copyWith(color: const Color(0xFF1A1A1A), fontSize: 11),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),
     );
   }
+}
+
+/// Rebuilds only its own foil when the [Tilt] above moves.
+class _Lit extends StatelessWidget {
+  const _Lit({required this.builder});
+  final Widget Function(Offset light) builder;
+
+  @override
+  Widget build(BuildContext context) => builder(TiltLight.of(context));
+}
+
+/// One piece of the ticket, cut to shape with its own soft shadow.
+class _Piece extends StatelessWidget {
+  const _Piece({required this.shape, required this.night, required this.child});
+  final _TicketPiece shape;
+  final bool night;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _ShadowPainter(shape, night: night),
+    child: ClipPath(clipper: shape, child: child),
+  );
 }
 
 class _Figure extends StatelessWidget {
@@ -218,34 +291,53 @@ class _Progress extends StatelessWidget {
   );
 }
 
-/// A rounded ticket with a half-circle bitten out of the top and bottom edge at the seam.
-class _TicketShape extends CustomClipper<Path> {
-  const _TicketShape({required this.radius, required this.notch, required this.seamFromRight});
+enum _Side { main, stub, whole }
+
+/// The ticket, or one of its two pieces: rounded on the outer corners, with half-circles bitten
+/// out of the top and bottom edge at the seam.
+class _TicketPiece extends CustomClipper<Path> {
+  const _TicketPiece({required this.side, required this.radius, required this.notch, this.seamFromRight = 0});
+  final _Side side;
   final double radius;
   final double notch;
+
+  /// Where the seam sits from the right edge; only for [_Side.whole].
   final double seamFromRight;
 
   Path pathFor(Size size) {
-    final x = size.width - seamFromRight;
-    final body = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)));
+    final r = Radius.circular(radius);
+    final rect = Offset.zero & size;
+    final RRect body;
+    final double x;
+    switch (side) {
+      case _Side.main:
+        body = RRect.fromRectAndCorners(rect, topLeft: r, bottomLeft: r);
+        x = size.width;
+      case _Side.stub:
+        body = RRect.fromRectAndCorners(rect, topRight: r, bottomRight: r);
+        x = 0;
+      case _Side.whole:
+        body = RRect.fromRectAndRadius(rect, r);
+        x = size.width - seamFromRight;
+    }
     final bites = Path()
       ..addOval(Rect.fromCircle(center: Offset(x, 0), radius: notch))
       ..addOval(Rect.fromCircle(center: Offset(x, size.height), radius: notch));
-    return Path.combine(PathOperation.difference, body, bites);
+    return Path.combine(PathOperation.difference, Path()..addRRect(body), bites);
   }
 
   @override
   Path getClip(Size size) => pathFor(size);
 
   @override
-  bool shouldReclip(_TicketShape old) =>
-      old.radius != radius || old.notch != notch || old.seamFromRight != seamFromRight;
+  bool shouldReclip(_TicketPiece old) =>
+      old.side != side || old.radius != radius || old.notch != notch || old.seamFromRight != seamFromRight;
 }
 
-/// The ticket's soft shadow (a clip cannot carry one), and a faint light rim on the night theme.
+/// The soft shadow (a clip cannot carry one), and a faint light rim on the night theme.
 class _ShadowPainter extends CustomPainter {
   const _ShadowPainter(this.shape, {required this.night});
-  final _TicketShape shape;
+  final _TicketPiece shape;
   final bool night;
 
   @override
@@ -333,7 +425,12 @@ class OasisPassPreview extends StatelessWidget {
     final foil = OasisPass.metal(finish);
     final gradient = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: foil);
     final height = width * 0.58;
-    final shape = _TicketShape(radius: width * 0.08, notch: width * 0.045, seamFromRight: width * 0.28);
+    final shape = _TicketPiece(
+      side: _Side.whole,
+      radius: width * 0.08,
+      notch: width * 0.045,
+      seamFromRight: width * 0.28,
+    );
     return ExcludeSemantics(
       child: Transform.rotate(
         angle: -0.1,

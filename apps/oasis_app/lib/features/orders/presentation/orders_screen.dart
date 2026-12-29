@@ -29,6 +29,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     final list = all.where((o) => _tab == 0 ? o.status.isActive : !o.status.isActive).toList();
 
     return OasisPage(
+      barTitle: 'Orders',
       maxWidth: OasisLayout.maxContent,
       children: [
         // The owner prefers this screen's original sans title over the serif used elsewhere.

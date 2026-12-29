@@ -24,12 +24,26 @@ void main() {
     addTearDown(first.dispose);
     expect(first.read(themeModeProvider), ThemeMode.light, reason: "light is the default");
 
-    await first.read(themeModeProvider.notifier).toggle(Brightness.light);
+    await first.read(themeModeProvider.notifier).cycle();
     expect(first.read(themeModeProvider), ThemeMode.dark);
+    await first.read(themeModeProvider.notifier).cycle();
+    expect(first.read(themeModeProvider), ThemeMode.system, reason: 'Oasis time');
 
     final next = ProviderContainer(overrides: [sharedPreferencesProvider.overrideWithValue(prefs)]);
     addTearDown(next.dispose);
-    expect(next.read(themeModeProvider), ThemeMode.dark);
+    expect(next.read(themeModeProvider), ThemeMode.system);
+    await next.read(themeModeProvider.notifier).cycle();
+    expect(next.read(themeModeProvider), ThemeMode.light);
+  });
+
+  test('the oasis sky follows the hour; only evening counts as night', () {
+    expect(OasisSky.at(5), OasisSky.evening);
+    expect(OasisSky.at(6), OasisSky.dawn);
+    expect(OasisSky.at(12), OasisSky.day);
+    expect(OasisSky.at(17), OasisSky.sunset);
+    expect(OasisSky.at(19), OasisSky.evening);
+    expect(OasisSky.at(23).isNight, isTrue);
+    expect(OasisSky.at(10).isNight, isFalse);
   });
 
   testWidgets('the moon button on Profile switches the whole app to dark and back', (t) async {
@@ -54,6 +68,9 @@ void main() {
     // Still on Profile, now with the sun to switch back.
     expect(find.text('Rewards & levels'), findsOneWidget);
 
+    // Then Oasis time, then back to day.
+    await t.tap(find.bySemanticsLabel('Switch to oasis time'));
+    await _settle(t);
     await t.tap(find.bySemanticsLabel('Switch to light theme'));
     await _settle(t);
     expect(OasisColors.isDark, isFalse);

@@ -123,91 +123,95 @@ class _MyQrScreenState extends ConsumerState<MyQrScreen> {
             name: profile?.fullName ?? 'Guest',
             points: wallet.points,
             balanceFils: wallet.balanceFils,
+            tear: 1,
           ),
         ),
         const SizedBox(height: 22),
         Center(
-          child: _PulseRing(
-            child: Container(
-              width: 236,
-              height: 236,
-              padding: const EdgeInsets.all(15),
-              decoration: BoxDecoration(
-                // Always white with black modules: scanners read dark on light most reliably.
-                color: const Color(0xFFFFFFFF),
-                borderRadius: BorderRadius.circular(28),
-              ),
-              child: Semantics(
-                label: 'Your account QR code',
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    if (code == null)
-                      SizedBox.expand(
-                        child: error == null
-                            ? const LoadingView()
-                            : Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(8),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        error is ValidationFailure
-                                            ? error.message
-                                            : 'No connection. Check your internet.',
-                                        textAlign: TextAlign.center,
-                                        style: OasisText.caption.copyWith(color: const Color(0xFF555555)),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      // The panel is always white, so the link keeps dark ink in the dark theme too.
-                                      Pressable(
-                                        onTap: _load,
-                                        semanticLabel: 'Try again',
-                                        child: ConstrainedBox(
-                                          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
-                                          child: Center(
-                                            child: Text(
-                                              'Try again',
-                                              style: OasisText.label.copyWith(
-                                                color: const Color(0xFF111111),
-                                                decoration: TextDecoration.underline,
+          child: FlipIn(
+            delay: const Duration(milliseconds: 260),
+            child: _PulseRing(
+              child: Container(
+                width: 236,
+                height: 236,
+                padding: const EdgeInsets.all(15),
+                decoration: BoxDecoration(
+                  // Always white with black modules: scanners read dark on light most reliably.
+                  color: const Color(0xFFFFFFFF),
+                  borderRadius: BorderRadius.circular(28),
+                ),
+                child: Semantics(
+                  label: 'Your account QR code',
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      if (code == null)
+                        SizedBox.expand(
+                          child: error == null
+                              ? const LoadingView()
+                              : Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(8),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          error is ValidationFailure
+                                              ? error.message
+                                              : 'No connection. Check your internet.',
+                                          textAlign: TextAlign.center,
+                                          style: OasisText.caption.copyWith(color: const Color(0xFF555555)),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        // The panel is always white, so the link keeps dark ink in the dark theme too.
+                                        Pressable(
+                                          onTap: _load,
+                                          semanticLabel: 'Try again',
+                                          child: ConstrainedBox(
+                                            constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+                                            child: Center(
+                                              child: Text(
+                                                'Try again',
+                                                style: OasisText.label.copyWith(
+                                                  color: const Color(0xFF111111),
+                                                  decoration: TextDecoration.underline,
+                                                ),
                                               ),
                                             ),
                                           ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                      )
-                    else
-                      QrImageView(
-                        data: code.code,
-                        size: 206,
-                        // High error correction: the logo in the middle hides some of the code.
-                        errorCorrectionLevel: QrErrorCorrectLevel.H,
-                        padding: EdgeInsets.zero,
-                        eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: Color(0xFF111111)),
-                        dataModuleStyle: const QrDataModuleStyle(
-                          dataModuleShape: QrDataModuleShape.square,
-                          color: Color(0xFF111111),
+                        )
+                      else
+                        QrImageView(
+                          data: code.code,
+                          size: 206,
+                          // High error correction: the logo in the middle hides some of the code.
+                          errorCorrectionLevel: QrErrorCorrectLevel.H,
+                          padding: EdgeInsets.zero,
+                          eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: Color(0xFF111111)),
+                          dataModuleStyle: const QrDataModuleStyle(
+                            dataModuleShape: QrDataModuleShape.square,
+                            color: Color(0xFF111111),
+                          ),
                         ),
-                      ),
-                    if (code != null)
-                      Container(
-                        width: 54,
-                        height: 54,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF111111),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xFFFFFFFF), width: 4),
+                      if (code != null)
+                        Container(
+                          width: 54,
+                          height: 54,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF111111),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: const Color(0xFFFFFFFF), width: 4),
+                          ),
+                          child: const OasisLogoMark(size: 30),
                         ),
-                        child: const OasisLogoMark(size: 30),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
