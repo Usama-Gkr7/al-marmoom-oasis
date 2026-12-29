@@ -32,7 +32,8 @@ import java.net.URL
 /**
  * The pinned live order Photo card: one notification per order, updated in place at every step. Silent
  * while the order moves along; one alert (sound and vibration) when the food is ready or it is the
- * guest's turn; gone once it is collected, finished or cancelled.
+ * guest's turn; gone once it is collected, finished or cancelled, or when the guest taps it to
+ * open the app (the next step posts it again).
  */
 object LiveOrderNotifier {
     private const val TAG = "LiveOrder"
@@ -83,7 +84,8 @@ object LiveOrderNotifier {
             .setCategory(if (order.isArrived) NotificationCompat.CATEGORY_REMINDER else NotificationCompat.CATEGORY_STATUS)
             .setPriority(if (order.isArrived) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
             .setOngoing(!order.isArrived)
-            .setAutoCancel(order.isArrived)
+            // A tap opens the app and closes the card; the next step brings it back.
+            .setAutoCancel(true)
             .setOnlyAlertOnce(!order.isArrived)
             .setShowWhen(false)
             .setContentIntent(openApp(context, id))
