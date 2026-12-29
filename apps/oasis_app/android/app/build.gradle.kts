@@ -47,3 +47,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // NotificationCompat for the live order tracking notification.
+    implementation("androidx.core:core-ktx:1.13.1")
+}

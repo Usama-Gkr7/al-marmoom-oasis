@@ -68,6 +68,41 @@ export function buildMessage(token: string, note: PushNote, appUrl: string) {
   };
 }
 
+/** One order's live tracking state, from claim_live_order_push. */
+export type LiveOrder = {
+  order_id: string;
+  number: string;
+  type: string;
+  status: string;
+  station: string | null;
+  ahead: number;
+  placed_at_ms: number;
+  prep_minutes: number;
+  activity: string | null;
+  items: string;
+};
+
+/** A silent data message the Android app turns into its pinned live tracking notification. It
+ * replaces any older update for the same order still waiting (collapse key) and expires after 15
+ * minutes, so a phone that was off never shows a stale step. */
+export function buildLiveMessage(token: string, o: LiveOrder) {
+  const data: Record<string, string> = { kind: "live_order" };
+  for (const [k, v] of Object.entries(o)) if (v != null) data[k] = String(v);
+  return {
+    message: {
+      token,
+      data,
+      android: { priority: "HIGH", ttl: "900s", collapse_key: `live-${o.order_id}` },
+    },
+  };
+}
+
+/** Whether a device that shows the live card should skip this ordinary notification, because the
+ * card already tells the guest (food ready, ticket called). */
+export function coveredByLiveCard(note: PushNote): boolean {
+  return (note.kind === "order" || note.kind === "ticket") && note.data.status === "ready";
+}
+
 /** Whether FCM says this device token is gone for good, so it should be removed. */
 export function isGoneToken(status: number, body: string): boolean {
   return status === 404 || body.includes("UNREGISTERED") ||
