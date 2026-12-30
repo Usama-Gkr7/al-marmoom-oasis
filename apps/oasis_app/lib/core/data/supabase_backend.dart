@@ -1128,8 +1128,12 @@ class SupabaseNotificationRepository implements NotificationRepository {
   });
 
   @override
-  Future<void> registerDevice({required String token, required String platform}) =>
-      _guard(() => _db.rpc<dynamic>('register_push_token', params: {'p_token': token, 'p_platform': platform}));
+  Future<void> registerDevice({required String token, required String platform, bool liveUpdates = false}) => _guard(
+    () => _db.rpc<dynamic>(
+      'register_push_token',
+      params: {'p_token': token, 'p_platform': platform, if (liveUpdates) 'p_live': true},
+    ),
+  );
 
   @override
   Future<void> forgetDevice(String token) => _guard(() => _db.from('push_tokens').delete().eq('token', token));

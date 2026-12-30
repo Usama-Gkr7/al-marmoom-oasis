@@ -137,7 +137,9 @@ abstract interface class NotificationRepository {
   Future<NotificationSettings> saveSettings(NotificationSettings settings);
 
   /// Links this device's push token to the signed-in guest.
-  Future<void> registerDevice({required String token, required String platform});
+  /// [liveUpdates]: this app draws the live order tracking notification (Android), so the server
+  /// sends it an update at every order step instead of only the ready alert.
+  Future<void> registerDevice({required String token, required String platform, bool liveUpdates = false});
 
   /// Stops push to this device, for example on sign-out.
   Future<void> forgetDevice(String token);

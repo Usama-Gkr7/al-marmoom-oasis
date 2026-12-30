@@ -144,6 +144,9 @@ class PushService {
     final platform = _platform;
     if (platform == null) return;
     _token = token;
-    await _ref.read(notificationRepositoryProvider).registerDevice(token: token, platform: platform);
+    // The Android app draws the live order tracking card itself (LiveOrderMessagingService).
+    await _ref
+        .read(notificationRepositoryProvider)
+        .registerDevice(token: token, platform: platform, liveUpdates: platform == 'android');
   }
 }

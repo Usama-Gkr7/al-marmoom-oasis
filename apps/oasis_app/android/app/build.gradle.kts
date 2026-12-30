@@ -47,3 +47,11 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // NotificationCompat for the live order tracking notification.
+    implementation("androidx.core:core-ktx:1.13.1")
+    // LiveOrderMessagingService extends the plugin's messaging service; same Firebase BoM as firebase_core.
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
+    implementation("com.google.firebase:firebase-messaging")
+}

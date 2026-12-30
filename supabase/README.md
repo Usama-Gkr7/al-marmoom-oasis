@@ -96,3 +96,17 @@ One-time live setup, already done on 22 Dec except the service account:
 5. The app reads the public Firebase identifiers from `env/<env>.json` (`FIREBASE_*`); `apps/oasis_app/web/firebase-messaging-sw.js` carries the web ones.
 
 Check a send: `select status_code, content from net._http_response order by id desc limit 5;`
+
+### Live order tracking (29 Dec)
+
+A pinned card on the guest's Android lock screen and notification panel that updates at every step.
+- Migration `20261229113000_live_order_tracking`: every new order and status change calls send-push
+  with `{ "order_id": ... }` (same Vault URL). send-push calls `claim_live_order_push`, which hands
+  out each status of an order once (`orders.live_pushed_status`), so repeated or forged calls send
+  nothing new. It respects the guest's order and ride alert switches.
+- Only devices registered with `register_push_token(token, 'android', true)` (`push_tokens.live_updates`,
+  the Android app from this version) get these silent data messages. They skip the ordinary
+  "food ready" and "ticket ready" pushes, because the card already alerts for those.
+- The Android app draws the card natively (`LiveOrderMessagingService`, `LiveOrderNotifier`), even
+  when the app is closed. iPhone (Live Activities) follows with the Apple Developer account.
+- After the migration, redeploy send-push: `supabase functions deploy send-push --no-verify-jwt`.

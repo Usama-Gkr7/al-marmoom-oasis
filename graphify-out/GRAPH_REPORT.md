@@ -1,17 +1,17 @@
 # Graph Report - al-marmoom-oasis  (2026-12-30)
 
 ## Corpus Check
-- 251 files · ~155,581 words
+- 254 files · ~157,986 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 24 file(s) not represented in the graph (top: .ttf 14, (none) 8, .lock 1)
 
 ## Summary
-- 3768 nodes · 5766 edges · 160 communities (149 shown, 11 thin omitted)
+- 3773 nodes · 5782 edges · 160 communities (150 shown, 10 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 62 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `dabc3415`
+- Built from commit: `7d480ae4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -41,7 +41,7 @@
 - motion.dart
 - verify_code_screen.dart
 - order_detail_screen.dart
-- item_grid.dart
+- package:material_ui/material_ui.dart
 - icons.dart
 - admin_edit_screens.dart
 - plates.dart
@@ -56,8 +56,8 @@
 - fly_to_cart.dart
 - dialogs.dart
 - settings_screen.dart
-- shell.dart
-- ../../../core/providers/providers.dart
+- demo_seed.dart
+- admin_money_screen.dart
 - order.dart
 - session.dart
 - oasis_ui/pubspec.yaml
@@ -72,7 +72,7 @@
 - Widget
 - oasis_pass.dart
 - spotlight_carousel.dart
-- orbit_parts.dart
+- admin_settings_screen.dart
 - repositories.dart
 - catalog_widgets.dart
 - cash_top_up_screen.dart
@@ -81,8 +81,8 @@
 - StatelessWidget
 - states.dart
 - qr_scan_panel.dart
-- notification_settings.dart
-- Route /explore
+- providers/admin.dart
+- shell.dart
 - user.dart
 - horizon_line.dart
 - models/staff.dart
@@ -95,27 +95,27 @@
 - typography.dart
 - charts.dart
 - State
-- notifications_screen.dart
+- end_shift_screen.dart
 - onboarding_screen.dart
 - tier_card.dart
 - ConsumerWidget
 - build
 - String?
 - photo_shrink.dart
-- package:material_ui/material_ui.dart
+- cancel_order_sheet.dart
 - toast.dart
 - StatelessWidget
 - promo_carousel.dart
-- foodPrepMinutesProvider
+- walletSummaryProvider
 - home_picks.dart
 - static const
-- VoidCallback
-- ConsumerState
+- package:flutter/services.dart
+- ConsumerStatefulWidget
 - Al Marmoom Oasis brand guide (always apply)
-- providers/admin.dart
+- admin_users_screen.dart
 - buttons.dart
-- ../../../core/providers/providers.dart
-- pushServiceProvider
+- top_up_screen.dart
+- update_banner.dart
 - dates.dart
 - bottom_nav.dart
 - steps
@@ -125,20 +125,20 @@
 - main.dart
 - with
 - search_screen.dart
-- ordersProvider
+- foodPrepMinutesProvider
 - qr_scan_panel.dart
 - invite_screen.dart
 - manual_order_screen.dart
 - package:oasis_core/oasis_core.dart
-- sessionProvider
+- Widget?
 - kitchen_history_screen.dart
 - kitchen_board_screen.dart
 - badges.dart
 - chime_web.dart
 - dart:async
-- package:flutter/services.dart
-- notification_banners.dart
-- orbit_orders_screen.dart
+- explore_filter.dart
+- AppShell
+- _MyQrScreenState
 - page.dart
 - staff_rules.dart
 - adminRepositoryProvider
@@ -151,8 +151,8 @@
 - explore_filter.dart
 - _DesertSceneState
 - ../models/order.dart
-- package:flutter_riverpod/flutter_riverpod.dart
-- _BarState
+- package:go_router/go_router.dart
+- OasisApp
 - unlock_bar.dart
 - cart_retry_test.dart
 - AdminRepository
@@ -206,7 +206,7 @@
 - **Four role apps, one login** — docs_prototype_guide_guest_app, docs_prototype_guide_staff_app, docs_prototype_guide_kitchen_web_app, docs_prototype_guide_admin_panel, docs_prototype_guide_user_type_role_switch [EXTRACTED 1.00]
 - **Three build stages** — docs_staged_plan_and_flows_stage_1_launch, docs_staged_plan_and_flows_stage_2_queues, docs_staged_plan_and_flows_stage_3_growth [EXTRACTED 1.00]
 
-## Communities (160 total, 11 thin omitted)
+## Communities (160 total, 10 thin omitted)
 
 ### Community 0 - "Paid Services and Tools"
 Cohesion: 0.12
@@ -249,8 +249,8 @@ Cohesion: 0.02
 Nodes (86): active, AdminActivityOption, AdminUser, AdminUserDetail, amountFils, art, artFor, at (+78 more)
 
 ### Community 10 - "notifications_screen.dart"
-Cohesion: 0.13
-Nodes (14): body, copyWith, createdAt, freshArrivals, id, kind, markRead, NotificationKind (+6 more)
+Cohesion: 0.06
+Nodes (31): build, change, NotificationSettingsController, notificationRepositoryProvider, notificationsProvider, _ago, build, createState (+23 more)
 
 ### Community 11 - "tokens.dart"
 Cohesion: 0.02
@@ -273,8 +273,8 @@ Cohesion: 0.02
 Nodes (126): adjustPoints, _adminCash, adminPhotoMaxBytes, adminPhotoTypes, checkActivity, checkAdminPhoto, dayReport, deleteActivity (+118 more)
 
 ### Community 16 - "app.dart"
-Cohesion: 0.14
-Nodes (13): brightness, build, child, createState, didUpdateWidget, dispose, _fade, _from (+5 more)
+Cohesion: 0.17
+Nodes (9): brightness, child, createState, didUpdateWidget, dispose, _fade, _from, _ThemeFade (+1 more)
 
 ### Community 17 - "glass.dart"
 Cohesion: 0.02
@@ -282,11 +282,11 @@ Nodes (102): alignment, angle, banner, _bannerDark, _bannerLight, blur, body, bo
 
 ### Community 18 - "rides_screen.dart"
 Cohesion: 0.07
-Nodes (31): staffRepositoryProvider, staffOrdersProvider, CashScreen, _CashScreenState, _search, EndShiftScreen, _EndShiftScreenState, _submit (+23 more)
+Nodes (33): staffRepositoryProvider, staffOrdersProvider, _submit, _activity, build, _busy, createState, _move (+25 more)
 
 ### Community 19 - "review_order_screen.dart"
-Cohesion: 0.10
-Nodes (18): big, _busy, color, createState, _error, icon, index, label (+10 more)
+Cohesion: 0.09
+Nodes (19): big, _busy, color, createState, _error, icon, index, label (+11 more)
 
 ### Community 20 - "providers.dart"
 Cohesion: 0.06
@@ -301,16 +301,16 @@ Cohesion: 0.03
 Nodes (75): _a, borderRadius, build, _c, _check, child, _clock, color (+67 more)
 
 ### Community 23 - "verify_code_screen.dart"
-Cohesion: 0.06
-Nodes (31): build, buildId, _check, child, createState, dispose, initState, _newer (+23 more)
+Cohesion: 0.12
+Nodes (16): appConfigProvider, active, _busy, _code, createState, _demo, digit, _DigitBox (+8 more)
 
 ### Community 24 - "order_detail_screen.dart"
-Cohesion: 0.09
-Nodes (21): createState, dispose, flex, _FoodOrderDetail, initState, _ItemRow, label, line (+13 more)
+Cohesion: 0.08
+Nodes (23): createState, dispose, flex, _FoodOrderDetail, initState, _ItemRow, label, line (+15 more)
 
-### Community 25 - "item_grid.dart"
-Cohesion: 0.11
-Nodes (10): build, ItemGrid, items, soldOut, build, lines, _max, PhotoStack (+2 more)
+### Community 25 - "package:material_ui/material_ui.dart"
+Cohesion: 0.06
+Nodes (24): items, soldOut, build, entry, LedgerRow, build, child, createState (+16 more)
 
 ### Community 26 - "icons.dart"
 Cohesion: 0.04
@@ -341,8 +341,8 @@ Cohesion: 0.17
 Nodes (10): label, LoyaltyRules, LoyaltyTier, minPoints, next, pointsFor, pointsToNextReward, rewardStep (+2 more)
 
 ### Community 33 - "package:oasis_core/oasis_core.dart"
-Cohesion: 0.13
-Nodes (12): main, open, main, _settle, _settle, main, _order, main (+4 more)
+Cohesion: 0.05
+Nodes (36): backend, c, _error, _path, pumpWidget, runAsync, _settle, t (+28 more)
 
 ### Community 34 - "selectors.dart"
 Cohesion: 0.11
@@ -353,7 +353,7 @@ Cohesion: 0.07
 Nodes (30): build, _c, Celebration, _CelebrationState, child, coin, color, _colors (+22 more)
 
 ### Community 36 - "StatelessWidget"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (14): build, children, danger, FoilEdge, _FoilEdgePainter, GlassGroup, icon, initial (+6 more)
 
 ### Community 37 - "fly_to_cart.dart"
@@ -366,23 +366,23 @@ Nodes (11): build, cancelLabel, _ConfirmDialog, confirmLabel, destructive, false
 
 ### Community 39 - "settings_screen.dart"
 Cohesion: 0.12
-Nodes (17): notificationSettingsProvider, build, _confirmDelete, _confirmLogOut, createState, danger, icon, _InfoRow (+9 more)
+Nodes (16): notificationSettingsProvider, build, _confirmDelete, createState, danger, icon, _InfoRow, onChanged (+8 more)
 
-### Community 40 - "shell.dart"
-Cohesion: 0.05
-Nodes (37): acts, c, camel, cart, createProfile, menu, placeOrder, seedDemo (+29 more)
+### Community 40 - "demo_seed.dart"
+Cohesion: 0.14
+Nodes (11): acts, c, camel, cart, createProfile, menu, placeOrder, seedDemo (+3 more)
 
-### Community 41 - "../../../core/providers/providers.dart"
-Cohesion: 0.07
-Nodes (25): walletProvider, _busy, createState, _day, dispose, _lines, _note, onSignedOff (+17 more)
+### Community 41 - "admin_money_screen.dart"
+Cohesion: 0.09
+Nodes (24): adminDayReportProvider, adminRepositoryProvider, _remove, _save, _setActive, AdminMoneyScreen, _AdminMoneyScreenState, build (+16 more)
 
 ### Community 42 - "order.dart"
 Cohesion: 0.06
 Nodes (35): art, atCounter, cancelNote, cancelReason, cancelReasons, cancelReasonsFor, copyWith, description (+27 more)
 
 ### Community 43 - "session.dart"
-Cohesion: 0.10
-Nodes (16): _auth, build, copyWith, createProfile, email, finishOnboarding, _followProfile, _linkPush (+8 more)
+Cohesion: 0.05
+Nodes (38): addActivity, addItem, build, CartController, changeQuantity, _key, _keyFor, placeOrder (+30 more)
 
 ### Community 44 - "oasis_ui/pubspec.yaml"
 Cohesion: 0.08
@@ -432,9 +432,9 @@ Nodes (38): build, child, _Figure, finish, foil, getClip, gradient, _group (+30 
 Cohesion: 0.07
 Nodes (26): build, _Card, createState, _dayTints, dispose, entries, entry, height (+18 more)
 
-### Community 56 - "orbit_parts.dart"
-Cohesion: 0.24
-Nodes (8): build, cycle, _key, night, sharedPreferencesProvider, ThemeModeController, add, clear
+### Community 56 - "admin_settings_screen.dart"
+Cohesion: 0.09
+Nodes (15): _edit, endsWith, label, _labels, _order, setting, _SettingRow, settingValueLabel (+7 more)
 
 ### Community 57 - "repositories.dart"
 Cohesion: 0.04
@@ -450,15 +450,15 @@ Nodes (16): _Added, _amount, balance, build, _busy, _confirm, createState, fils 
 
 ### Community 60 - "VoidCallback"
 Cohesion: 0.12
-Nodes (16): ActionTile, build, dark, eyebrow, failureMessage, guest, GuestCard, highlight (+8 more)
+Nodes (15): ActionTile, dark, eyebrow, failureMessage, guest, GuestCard, highlight, icon (+7 more)
 
 ### Community 61 - "admin_menu_screen.dart"
-Cohesion: 0.05
-Nodes (46): adminActivitiesProvider, adminDishesProvider, adminPromosProvider, adminRepositoryProvider, AdminActivityScreen, AdminDishScreen, AdminOfferScreen, build (+38 more)
+Cohesion: 0.08
+Nodes (27): _active, activity, _ActivityCard, _ActivityCardState, AdminMenuScreen, _AdminMenuScreenState, _busy, createState (+19 more)
 
 ### Community 62 - "StatelessWidget"
 Cohesion: 0.05
-Nodes (44): AnalyticsRange, _Areas, _axis, before, _capital, _Card, _Change, child (+36 more)
+Nodes (48): adminRangeReportProvider, AdminOverviewScreen, _AdminOverviewScreenState, AnalyticsRange, _Areas, _axis, before, build (+40 more)
 
 ### Community 63 - "states.dart"
 Cohesion: 0.06
@@ -468,13 +468,13 @@ Nodes (32): action, actionLabel, build, _c, child, columns, count, createState (
 Cohesion: 0.12
 Nodes (15): amountFils, at, balanceFils, detail, empty, id, kind, label (+7 more)
 
-### Community 65 - "notification_settings.dart"
-Cohesion: 0.19
-Nodes (8): build, change, NotificationSettingsController, notificationRepositoryProvider, ScannedGuest, watch, _markRead, NotificationSettings
+### Community 65 - "providers/admin.dart"
+Cohesion: 0.16
+Nodes (12): adminActivitiesProvider, adminDishesProvider, adminLiveOrdersProvider, adminPromosProvider, watch, AdminActivityScreen, AdminDishScreen, AdminOfferScreen (+4 more)
 
-### Community 66 - "Route /explore"
-Cohesion: 0.25
-Nodes (7): notificationsProvider, _back, build, build, build, NotificationsScreen, _NotificationsScreenState
+### Community 66 - "shell.dart"
+Cohesion: 0.15
+Nodes (12): _a, _c, cart, _CartBar, child, createState, didUpdateWidget, dispose (+4 more)
 
 ### Community 67 - "user.dart"
 Cohesion: 0.17
@@ -489,16 +489,16 @@ Cohesion: 0.05
 Nodes (42): amountFils, at, balanceFils, cashOrderCount, cashOrdersFils, cashTopUpCount, CashTopUpRecord, cashTopUpsFils (+34 more)
 
 ### Community 70 - "index.ts"
-Cohesion: 0.12
-Nodes (21): cors, db, handle(), secretKey(), wrongCode(), cleanCode(), cleanEmail(), decide() (+13 more)
+Cohesion: 0.11
+Nodes (26): cors, db, handle(), secretKey(), wrongCode(), cleanCode(), cleanEmail(), decide() (+18 more)
 
 ### Community 72 - "order_placed_screen.dart"
-Cohesion: 0.10
-Nodes (19): _AlertOffer, _AlertOfferState, args, _burst, _BurstPainter, _busy, createState, dispose (+11 more)
+Cohesion: 0.09
+Nodes (23): signOut, pushServiceProvider, _AlertOffer, _AlertOfferState, args, _ask, _burst, _BurstPainter (+15 more)
 
 ### Community 73 - "my_qr_screen.dart"
-Cohesion: 0.06
-Nodes (35): walletRepositoryProvider, body, _brightness, _c, changeFils, child, _close, _code (+27 more)
+Cohesion: 0.07
+Nodes (30): body, _brightness, _c, changeFils, child, _close, _code, color (+22 more)
 
 ### Community 74 - "staff_history_screen.dart"
 Cohesion: 0.09
@@ -506,7 +506,7 @@ Nodes (24): amount, build, createState, _day, detail, email, history, label (+16
 
 ### Community 75 - "app_failure.dart"
 Cohesion: 0.15
-Nodes (17): main, AppFailure, AuthFailure, code, InsufficientBalanceFailure, maxFils, message, NetworkFailure (+9 more)
+Nodes (16): main, AppFailure, AuthFailure, code, InsufficientBalanceFailure, maxFils, message, NotAvailableYetFailure (+8 more)
 
 ### Community 76 - "typography.dart"
 Cohesion: 0.05
@@ -517,28 +517,28 @@ Cohesion: 0.05
 Nodes (36): bars, bottom, build, color, createState, dashed, didChangeDependencies, didUpdateWidget (+28 more)
 
 ### Community 78 - "State"
-Cohesion: 0.09
-Nodes (44): UpdateBanner, _UpdateBannerState, _CancelSheet, _CancelSheetState, _SwipeToClose, _SwipeToCloseState, ColumnBars, _ColumnBarsState (+36 more)
+Cohesion: 0.10
+Nodes (40): _SwipeToClose, _SwipeToCloseState, ColumnBars, _ColumnBarsState, _DrawIn, RankedBars, _RankedBarsState, TrendChart (+32 more)
 
-### Community 79 - "notifications_screen.dart"
-Cohesion: 0.20
-Nodes (7): _ago, createState, _icon, initState, note, _NotificationRow, AppNotification
+### Community 79 - "end_shift_screen.dart"
+Cohesion: 0.15
+Nodes (12): _busy, _count, _Counted, _counts, createState, _done, EndShiftScreen, _EndShiftScreenState (+4 more)
 
 ### Community 80 - "onboarding_screen.dart"
-Cohesion: 0.11
-Nodes (18): art, body, build, child, createState, _DashedRing, dispose, _index (+10 more)
+Cohesion: 0.10
+Nodes (20): art, body, build, child, createState, _DashedRing, dispose, _index (+12 more)
 
 ### Community 81 - "tier_card.dart"
 Cohesion: 0.04
 Nodes (45): build, carbon, card, ceramic, _ceramicName, _CeramicTrim, _Chip, createState (+37 more)
 
 ### Community 82 - "ConsumerWidget"
-Cohesion: 0.20
-Nodes (22): cartProvider, exploreFilterProvider, activitiesProvider, menuProvider, promosProvider, soldOutProvider, build, _ItemSheetState (+14 more)
+Cohesion: 0.17
+Nodes (25): cartProvider, exploreFilterProvider, activitiesProvider, menuProvider, promosProvider, soldOutProvider, _ActivitySheetState, build (+17 more)
 
 ### Community 83 - "build"
-Cohesion: 0.09
-Nodes (13): build, _busy, createState, dispose, _query, _results, _addCash, _again (+5 more)
+Cohesion: 0.12
+Nodes (11): build, _busy, CashScreen, _CashScreenState, createState, dispose, _query, _results (+3 more)
 
 ### Community 84 - "String?"
 Cohesion: 0.22
@@ -548,9 +548,9 @@ Nodes (6): art, build, CatalogImage, fit, photo, preferArt
 Cohesion: 0.17
 Nodes (8): decoded, longest, photo, photoMaxSide, photoPickMaxBytes, shrinkPhoto, main, ValidationFailure
 
-### Community 86 - "package:material_ui/material_ui.dart"
-Cohesion: 0.07
-Nodes (24): answer, build, cancelOrderWithReason, createState, dispose, _note, order, _reason (+16 more)
+### Community 86 - "cancel_order_sheet.dart"
+Cohesion: 0.18
+Nodes (11): answer, build, cancelOrderWithReason, _CancelSheet, _CancelSheetState, createState, dispose, _note (+3 more)
 
 ### Community 87 - "toast.dart"
 Cohesion: 0.09
@@ -564,9 +564,9 @@ Nodes (18): build, GoldText, markSize, maxLines, OasisArabicName, OasisLockup, O
 Cohesion: 0.06
 Nodes (30): active, acts, build, child, createState, dispose, _Dot, _dwell (+22 more)
 
-### Community 91 - "foodPrepMinutesProvider"
-Cohesion: 0.22
-Nodes (6): foodPrepMinutesProvider, build, build, build, _FoodOrderCard, main
+### Community 91 - "walletSummaryProvider"
+Cohesion: 0.12
+Nodes (14): ordersProvider, walletSummaryProvider, _back, build, build, build, build, OrderDetailScreen (+6 more)
 
 ### Community 92 - "home_picks.dart"
 Cohesion: 0.09
@@ -576,33 +576,33 @@ Nodes (21): at, best, bestCount, category, counts, DayMoment, greeting, inStock 
 Cohesion: 0.33
 Nodes (4): AdminShell, build, items, shell
 
-### Community 94 - "VoidCallback"
-Cohesion: 0.08
-Nodes (21): build, JourneyCard, onTap, points, tier, build, onTap, PointsStrip (+13 more)
+### Community 94 - "package:flutter/services.dart"
+Cohesion: 0.15
+Nodes (11): playChime, build, child, createState, _down, onTap, Pressable, _PressableState (+3 more)
 
-### Community 95 - "ConsumerState"
-Cohesion: 0.06
-Nodes (38): appConfigProvider, kitchenRepositoryProvider, walletSummaryProvider, _ActivitySheet, _ActivitySheetState, _ItemSheet, NotificationBanners, _NotificationBannersState (+30 more)
+### Community 95 - "ConsumerStatefulWidget"
+Cohesion: 0.14
+Nodes (13): _ActivitySheet, _ItemSheet, NotificationBanners, _NotificationBannersState, _ShiftCard, SignInScreen, _SignInScreenState, ReviewOrderScreen (+5 more)
 
 ### Community 96 - "Al Marmoom Oasis brand guide (always apply)"
 Cohesion: 0.12
 Nodes (15): 10. Flutter tokens (starting point for `packages/oasis_ui`), 1. Personality, 2. Logo, 3. Colour, 4. Typography, 5. Shape and spacing, 6. Surfaces and liquid glass, 7. Motion (+7 more)
 
-### Community 97 - "providers/admin.dart"
-Cohesion: 0.12
-Nodes (16): adminDayReportProvider, adminLiveOrdersProvider, adminRangeReportProvider, adminUserProvider, adminUsersProvider, watch, AdminMoneyScreen, _AdminMoneyScreenState (+8 more)
+### Community 97 - "admin_users_screen.dart"
+Cohesion: 0.18
+Nodes (10): adminUsersProvider, AdminUsersScreen, _AdminUsersScreenState, build, _changed, createState, dispose, _query (+2 more)
 
 ### Community 98 - "buttons.dart"
 Cohesion: 0.08
 Nodes (24): AddButton, AddStepper, badge, build, done, expand, icon, label (+16 more)
 
-### Community 99 - "../../../core/providers/providers.dart"
-Cohesion: 0.08
-Nodes (21): kitchenOrdersProvider, build, KitchenShell, shell, shell, args, build, _busy (+13 more)
+### Community 99 - "top_up_screen.dart"
+Cohesion: 0.18
+Nodes (10): _amountFils, _continue, createState, _custom, dispose, _method, PaymentArgs, TopUpScreen (+2 more)
 
-### Community 100 - "pushServiceProvider"
-Cohesion: 0.29
-Nodes (7): authRepositoryProvider, SessionController, SessionState, signOut, pushServiceProvider, _ask, _enableDevice
+### Community 100 - "update_banner.dart"
+Cohesion: 0.17
+Nodes (11): build, buildId, _check, child, createState, dispose, initState, _newer (+3 more)
 
 ### Community 101 - "dates.dart"
 Cohesion: 0.50
@@ -617,16 +617,16 @@ Cohesion: 0.07
 Nodes (29): name, runs-on, steps, timeout-minutes, concurrency, cancel-in-progress, group, name (+21 more)
 
 ### Community 104 - "orbit_explore_screen.dart"
-Cohesion: 0.13
-Nodes (12): GlassStyle, borderColor, build, child, FrostedGlass, GlassCard, GoldTintCard, onTap (+4 more)
+Cohesion: 0.09
+Nodes (17): build, JourneyCard, onTap, points, tier, GlassStyle, borderColor, build (+9 more)
 
 ### Community 106 - "orders_screen.dart"
-Cohesion: 0.07
-Nodes (27): createState, didChangeDependencies, dispose, done, getClip, gold, _goldText, _HistoryRow (+19 more)
+Cohesion: 0.06
+Nodes (31): _Bar, _BarState, createState, didChangeDependencies, dispose, done, getClip, gold (+23 more)
 
 ### Community 107 - "main.dart"
-Cohesion: 0.17
-Nodes (6): config, container, init, main, prefs, run
+Cohesion: 0.10
+Nodes (14): build, _c, createState, dispose, initState, _seg, SplashScreen, _SplashScreenState (+6 more)
 
 ### Community 108 - "with"
 Cohesion: 0.08
@@ -636,29 +636,29 @@ Nodes (25): runs-on, steps, timeout-minutes, LIVE_ENV_JSON, jobs, apk, name, on 
 Cohesion: 0.11
 Nodes (16): art, createState, dispose, initState, _key, _max, meta, onTap (+8 more)
 
-### Community 110 - "ordersProvider"
-Cohesion: 0.40
-Nodes (5): ordersProvider, OrderDetailScreen, build, OrdersScreen, _OrdersScreenState
+### Community 110 - "foodPrepMinutesProvider"
+Cohesion: 0.22
+Nodes (10): foodPrepMinutesProvider, kitchenRepositoryProvider, build, KitchenBoardScreen, _KitchenBoardScreenState, kitchenOrdersProvider, _move, build (+2 more)
 
 ### Community 111 - "qr_scan_panel.dart"
 Cohesion: 0.12
 Nodes (15): active, build, createState, _detected, didUpdateWidget, dispose, hint, idle (+7 more)
 
 ### Community 112 - "invite_screen.dart"
-Cohesion: 0.10
-Nodes (16): build, _c, createState, dispose, initState, _seg, build, color (+8 more)
+Cohesion: 0.15
+Nodes (10): build, color, _DashedBorder, highlight, _Kpi, label, paint, radius (+2 more)
 
 ### Community 113 - "manual_order_screen.dart"
 Cohesion: 0.06
-Nodes (30): currentShiftProvider, build, _busy, _count, _Counted, _counts, createState, _done (+22 more)
+Nodes (28): currentShiftProvider, ScannedGuest, watch, build, _busy, _category, createState, dispose (+20 more)
 
 ### Community 114 - "package:oasis_core/oasis_core.dart"
 Cohesion: 0.14
 Nodes (9): _line, main, _order, main, at, main, _n, main (+1 more)
 
-### Community 115 - "sessionProvider"
-Cohesion: 0.14
-Nodes (10): main, _settle, backend, container, main, _pumpSignedIn, pumpWidget, runAsync (+2 more)
+### Community 115 - "Widget?"
+Cohesion: 0.25
+Nodes (6): build, onTap, PointsStrip, subtitle, title, trailing
 
 ### Community 116 - "kitchen_history_screen.dart"
 Cohesion: 0.18
@@ -678,19 +678,19 @@ Nodes (6): _context, ctx, playChime, start, publishedBuild, reloadApp
 
 ### Community 120 - "dart:async"
 Cohesion: 0.12
-Nodes (11): createState, dispose, icon, _LinkRow, _pay, route, _tear, _TearToPay (+3 more)
+Nodes (15): unreadNotificationCountProvider, themeModeProvider, build, createState, dispose, icon, _LinkRow, _pay (+7 more)
 
-### Community 121 - "package:flutter/services.dart"
-Cohesion: 0.15
-Nodes (7): c, _container, _live, main, prefs, main, _settle
+### Community 121 - "explore_filter.dart"
+Cohesion: 0.33
+Nodes (6): build, category, ExploreFilter, ExploreFilterController, ExploreTab, tab
 
-### Community 122 - "notification_banners.dart"
-Cohesion: 0.18
-Nodes (8): playChime, build, child, createState, initState, _onList, _seen, _show
+### Community 122 - "AppShell"
+Cohesion: 0.50
+Nodes (4): AppShell, build, activeOrderCountProvider, liveOrderProgressProvider
 
-### Community 123 - "orbit_orders_screen.dart"
-Cohesion: 0.18
-Nodes (8): backend, c, _error, _path, pumpWidget, runAsync, _settle, t
+### Community 123 - "_MyQrScreenState"
+Cohesion: 0.40
+Nodes (5): walletRepositoryProvider, _load, MyQrScreen, _MyQrScreenState, build
 
 ### Community 124 - "page.dart"
 Cohesion: 0.11
@@ -718,15 +718,15 @@ Nodes (5): alignment, build, dusk, OasisPhoto, path
 
 ### Community 135 - "staff_home_screen.dart"
 Cohesion: 0.12
-Nodes (15): _busy, _cash, children, createState, dispose, _Grid, _month, _months (+7 more)
+Nodes (17): _busy, _cash, children, createState, dispose, _Grid, _month, _months (+9 more)
 
 ### Community 136 - "walletSummaryProvider"
-Cohesion: 0.15
-Nodes (17): adminSettingsProvider, unreadNotificationCountProvider, sessionProvider, themeModeProvider, AdminSettingsScreen, build, AdminUserScreen, _send (+9 more)
+Cohesion: 0.11
+Nodes (21): adminSettingsProvider, adminUserProvider, sessionProvider, ItemGrid, PopularRides, AdminSettingsScreen, build, AdminUserScreen (+13 more)
 
 ### Community 137 - "explore_filter.dart"
-Cohesion: 0.17
-Nodes (9): ExploreFilter, ExploreFilterController, RecentSearches, AdaptiveColumns, build, children, gap, maxColumns (+1 more)
+Cohesion: 0.25
+Nodes (6): AdaptiveColumns, build, children, gap, maxColumns, minItemWidth
 
 ### Community 138 - "_DesertSceneState"
 Cohesion: 0.67
@@ -736,17 +736,21 @@ Nodes (3): DesertScene, _DesertSceneState, _SceneClock
 Cohesion: 0.33
 Nodes (4): isLate, minutesLeft, OrderTiming, progress
 
-### Community 140 - "package:flutter_riverpod/flutter_riverpod.dart"
-Cohesion: 0.08
-Nodes (19): build, category, ExploreTab, tab, build, _busy, createState, dispose (+11 more)
+### Community 140 - "package:go_router/go_router.dart"
+Cohesion: 0.07
+Nodes (23): walletProvider, build, _busy, createState, dispose, _email, _error, _PhotoCluster (+15 more)
+
+### Community 141 - "OasisApp"
+Cohesion: 0.67
+Nodes (4): build, OasisApp, routerProvider, oasisNightProvider
 
 ### Community 142 - "unlock_bar.dart"
 Cohesion: 0.18
 Nodes (10): build, colors, createState, didChangeDependencies, dispose, _glow, height, UnlockBar (+2 more)
 
 ### Community 144 - "cart_retry_test.dart"
-Cohesion: 0.22
-Nodes (7): _burger, fail, foodPrepMinutes, keys, main, placeOrder, watch
+Cohesion: 0.20
+Nodes (8): _burger, fail, foodPrepMinutes, keys, main, placeOrder, watch, NetworkFailure
 
 ### Community 145 - "AdminRepository"
 Cohesion: 0.67
@@ -805,24 +809,24 @@ Cohesion: 0.50
 Nodes (3): formatter, page_width, include
 
 ## Knowledge Gaps
-- **2228 isolated node(s):** `_email`, `_error`, `_busy`, `createState`, `dispose` (+2223 more)
+- **2228 isolated node(s):** `_db`, `_changed`, `_profileChanged`, `_catalogChanged`, `catalog` (+2223 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2628 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ThemeModeController` connect `orbit_parts.dart` to `explore_filter.dart`?**
-  _High betweenness centrality (0.009) - this node is a cross-community bridge._
-- **What connects `_email`, `_error`, `_busy` to the rest of the system?**
+- **Why does `sessionProvider` connect `walletSummaryProvider` to `settings_screen.dart`, `staff_home_screen.dart`, `notifications_screen.dart`, `session.dart`, `main.dart`, `_MyQrScreenState`, `end_shift_screen.dart`, `onboarding_screen.dart`, `invite_screen.dart`, `manual_order_screen.dart`, `build`, `verify_code_screen.dart`, `admin_settings_screen.dart`, `walletSummaryProvider`, `dart:async`, `ConsumerStatefulWidget`?**
+  _High betweenness centrality (0.005) - this node is a cross-community bridge._
+- **What connects `_db`, `_changed`, `_profileChanged` to the rest of the system?**
   _2228 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Paid Services and Tools` be split into smaller, more focused modules?**
   _Cohesion score 0.11904761904761904 - nodes in this community are weakly interconnected._
-- **Why does `Shift` connect `manual_order_screen.dart` to `models/staff.dart`, `staff_home_screen.dart`, `../../../core/providers/providers.dart`, `staff_history_screen.dart`, `static_backend.dart`?**
-  _High betweenness centrality (0.005) - this node is a cross-community bridge._
+- **Why does `OrderRepository` connect `providers.dart` to `repositories.dart`, `supabase_backend.dart`, `static_backend.dart`?**
+  _High betweenness centrality (0.004) - this node is a cross-community bridge._
 - **Should `Open Business Decisions` be split into smaller, more focused modules?**
   _Cohesion score 0.11578947368421053 - nodes in this community are weakly interconnected._
-- **Why does `build` connect `walletSummaryProvider` to `dart:async`, `Route /explore`, `ConsumerState`?**
-  _High betweenness centrality (0.005) - this node is a cross-community bridge._
 - **Should `models/admin.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.02197802197802198 - nodes in this community are weakly interconnected._
+- **Should `notifications_screen.dart` be split into smaller, more focused modules?**
+  _Cohesion score 0.06306306306306306 - nodes in this community are weakly interconnected._

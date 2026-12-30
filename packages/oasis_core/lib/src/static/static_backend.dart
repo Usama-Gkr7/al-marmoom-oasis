@@ -454,7 +454,7 @@ class _StaticNotifications implements NotificationRepository {
   }
 
   @override
-  Future<void> registerDevice({required String token, required String platform}) async {}
+  Future<void> registerDevice({required String token, required String platform, bool liveUpdates = false}) async {}
 
   @override
   Future<void> forgetDevice(String token) async {}
