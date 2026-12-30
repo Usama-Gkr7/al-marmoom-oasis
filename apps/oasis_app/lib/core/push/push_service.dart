@@ -9,6 +9,8 @@ import 'package:oasis_core/oasis_core.dart';
 import '../providers/providers.dart';
 import '../providers/theme_mode.dart';
 
+import 'order_links.dart';
+
 /// Push notifications through Firebase Cloud Messaging: links this device to the signed-in guest,
 /// asks for permission once (after the first order, never at launch). Banners while the app is open
 /// come from the notifications list itself (NotificationBanners), so they show even without push. Does nothing in the static demo, on iPhone until the
@@ -50,6 +52,10 @@ class PushService {
     // (installation IDs) once FCM HTTP v1 direct-send by installation ID is confirmed for web.
     // ignore: deprecated_member_use
     _subs.add(FirebaseMessaging.instance.onTokenRefresh.listen(_register));
+    // A tapped "order ready" or "your turn" notification opens that order.
+    final links = _ref.read(orderLinksProvider);
+    _subs.add(FirebaseMessaging.onMessageOpenedApp.listen((m) => links.open(m.data['order_id'])));
+    unawaited(FirebaseMessaging.instance.getInitialMessage().then((m) => links.open(m?.data['order_id'])));
     return _ready = true;
   }
 

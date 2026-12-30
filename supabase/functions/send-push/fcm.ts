@@ -55,7 +55,15 @@ export async function accessToken(sa: ServiceAccount, now = Date.now()): Promise
 export function buildMessage(token: string, note: PushNote, appUrl: string) {
   const data: Record<string, string> = { kind: note.kind };
   for (const [k, v] of Object.entries(note.data)) if (v != null) data[k] = String(v);
-  const link = note.kind === "wallet" ? `${appUrl}/#/home` : `${appUrl}/#/orders`;
+  // A tap opens that order's details when the note names one (an id we made, so a UUID), else the list.
+  const orderId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(data.order_id ?? "")
+    ? data.order_id
+    : null;
+  const link = note.kind === "wallet"
+    ? `${appUrl}/#/home`
+    : orderId
+    ? `${appUrl}/#/order/${orderId}`
+    : `${appUrl}/#/orders`;
   return {
     message: {
       token,

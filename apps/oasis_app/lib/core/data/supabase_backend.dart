@@ -120,6 +120,19 @@ class SupabaseCatalogRepository implements CatalogRepository {
   @override
   Future<List<ComingSoon>> comingSoon() async => CatalogFixtures.comingSoon;
 
+  @override
+  Stream<RightNow> watchRightNow() => _poll(() async {
+    final r = await _db.rpc<dynamic>('right_now') as Map<String, dynamic>;
+    return RightNow(
+      kitchenMinutes: (r['kitchen_minutes'] as num?)?.toInt() ?? 15,
+      kitchenOpen: (r['kitchen_open'] as num?)?.toInt() ?? 0,
+      waiting: {
+        for (final q in (r['queues'] as List? ?? const []).cast<Map<String, dynamic>>())
+          q['activity_id'] as String: (q['waiting'] as num?)?.toInt() ?? 0,
+      },
+    );
+  }, every: const Duration(seconds: 30));
+
   /// Realtime nudges at once; a light check every [_catalogCheckEvery] also catches what Realtime
   /// does not deliver, such as a ride an admin hid (the guest can no longer read that row).
   @override

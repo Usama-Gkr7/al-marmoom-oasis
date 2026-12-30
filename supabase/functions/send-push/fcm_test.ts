@@ -13,6 +13,12 @@ Deno.test("a ready order links to the orders screen and sends string data only",
   assertEquals(m.message.android.notification.tag, "u1");
 });
 
+Deno.test("a note about one order opens that order on the web", () => {
+  const id = "3f2b8c1e-9a4d-4e6f-8b2a-1c3d5e7f9a0b";
+  const m = buildMessage("tok", { kind: "ticket", title: "Your turn", body: "", data: { order_id: id } }, "https://a");
+  assertEquals(m.message.webpush.fcm_options.link, `https://a/#/order/${id}`);
+});
+
 Deno.test("money notifications open the home screen", () => {
   const m = buildMessage(
     "tok",

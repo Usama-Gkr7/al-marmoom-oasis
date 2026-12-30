@@ -88,7 +88,7 @@ object LiveOrderNotifier {
             .setAutoCancel(true)
             .setOnlyAlertOnce(!order.isArrived)
             .setShowWhen(false)
-            .setContentIntent(openApp(context, id))
+            .setContentIntent(openApp(context, id, order.orderId))
             .build()
         try {
             manager.notify(order.orderId, id, notification)
@@ -117,10 +117,12 @@ object LiveOrderNotifier {
         )
     }
 
-    private fun openApp(context: Context, requestCode: Int): PendingIntent {
+    /** Opens the app on this order's details (MainActivity reads [MainActivity.EXTRA_ORDER_ID]). */
+    private fun openApp(context: Context, requestCode: Int, orderId: String): PendingIntent {
         val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
             ?: Intent(context, MainActivity::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        intent.putExtra(MainActivity.EXTRA_ORDER_ID, orderId)
         return PendingIntent.getActivity(
             context,
             requestCode,

@@ -21,6 +21,7 @@ import '../features/admin/presentation/admin_users_screen.dart';
 import '../features/cart/presentation/order_placed_screen.dart';
 import '../features/cart/presentation/review_order_screen.dart';
 import '../features/explore/presentation/explore_screen.dart';
+import '../core/push/order_links.dart';
 import '../features/explore/presentation/search_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/onboarding/presentation/splash_screen.dart';
@@ -227,7 +228,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) => NotificationBanners(child: AppShell(shell: shell)),
+        builder: (_, _, shell) => NotificationBanners(
+          child: OrderLinkListener(child: AppShell(shell: shell)),
+        ),
         branches: [
           StatefulShellBranch(
             routes: [GoRoute(path: '/explore', builder: (_, _) => const ExploreScreen())],

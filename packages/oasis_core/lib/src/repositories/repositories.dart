@@ -18,6 +18,9 @@ abstract interface class CatalogRepository {
 
   /// Fires when an admin changes a dish, ride or offer, so menus reload at once.
   Stream<void> changes();
+
+  /// The kitchen wait and ride queues, refreshed while listened to.
+  Stream<RightNow> watchRightNow();
 }
 
 /// Email sign-in with a one-time code.
