@@ -84,6 +84,7 @@ class AdminUserScreen extends ConsumerWidget {
         title: 'Refund',
         message: 'Takes the guest\'s own money out of the wallet, to hand back. Bonus credit is never refunded.',
         confirmLabel: 'Refund',
+        hold: true,
         askReason: true,
         maxFils: u.paidFils,
       );

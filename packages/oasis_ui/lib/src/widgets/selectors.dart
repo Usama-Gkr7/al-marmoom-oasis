@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
@@ -54,9 +56,34 @@ class SegmentedTabs extends StatelessWidget {
   final int index;
   final ValueChanged<int> onChanged;
 
-  /// Heritage preview: plain text tabs on a hairline, the chosen one underlined in ink.
+  static const _gap = 22.0;
+  static const _bar = 28.0;
+
+  /// Heritage preview: plain text tabs on a hairline, the chosen one underlined in ink. The one
+  /// underline glides to the tab picked (still for reduced motion), instead of jumping.
   @override
   Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final style = OasisText.body.copyWith(fontWeight: FontWeight.w600);
+    // Each tab is its label's width, at least a tap target wide; the bar sits under its middle.
+    final widths = [
+      for (final l in labels)
+        max(
+          OasisSize.tap,
+          (TextPainter(
+            text: TextSpan(text: l, style: style),
+            textDirection: TextDirection.ltr,
+            textScaler: scaler,
+            maxLines: 1,
+          )..layout()).width,
+        ),
+    ];
+    var left = 0.0;
+    for (var i = 0; i < index && i < widths.length; i++) {
+      left += widths[i] + _gap;
+    }
+    final barLeft = widths.isEmpty ? 0.0 : left + widths[index.clamp(0, widths.length - 1)] / 2 - _bar / 2;
+    final reduce = MediaQuery.disableAnimationsOf(context);
     return Container(
       height: OasisSize.tabs + 4,
       decoration: BoxDecoration(
@@ -66,44 +93,45 @@ class SegmentedTabs extends StatelessWidget {
       // Many tabs on a narrow screen scroll sideways instead of squeezing.
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: Row(
+        child: Stack(
           children: [
-            for (var i = 0; i < labels.length; i++) ...[
-              if (i > 0) const SizedBox(width: 22),
-              Semantics(
-                selected: i == index,
-                button: true,
-                label: labels[i],
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => onChanged(i),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minWidth: OasisSize.tap),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        AnimatedDefaultTextStyle(
-                          duration: OasisMotion.chip,
-                          style: OasisText.body.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: i == index ? OasisColors.ink : OasisColors.muted,
-                          ),
-                          child: ExcludeSemantics(child: Text(labels[i])),
+            Row(
+              children: [
+                for (var i = 0; i < labels.length; i++) ...[
+                  if (i > 0) const SizedBox(width: _gap),
+                  Semantics(
+                    selected: i == index,
+                    button: true,
+                    label: labels[i],
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => onChanged(i),
+                      child: SizedBox(
+                        width: widths[i],
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            AnimatedDefaultTextStyle(
+                              duration: OasisMotion.chip,
+                              style: style.copyWith(color: i == index ? OasisColors.ink : OasisColors.muted),
+                              child: ExcludeSemantics(child: Text(labels[i], maxLines: 1, softWrap: false)),
+                            ),
+                            const SizedBox(height: 10),
+                          ],
                         ),
-                        const SizedBox(height: 8),
-                        AnimatedContainer(
-                          duration: OasisMotion.pill,
-                          curve: OasisMotion.spring,
-                          height: 2,
-                          width: i == index ? 28 : 0,
-                          color: OasisColors.ink,
-                        ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ),
-            ],
+                ],
+              ],
+            ),
+            AnimatedPositioned(
+              duration: reduce ? Duration.zero : OasisMotion.pill,
+              curve: OasisMotion.spring,
+              left: barLeft,
+              bottom: 0,
+              child: Container(height: 2, width: _bar, color: OasisColors.ink),
+            ),
           ],
         ),
       ),

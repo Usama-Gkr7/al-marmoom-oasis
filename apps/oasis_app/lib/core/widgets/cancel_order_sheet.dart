@@ -104,27 +104,15 @@ class _CancelSheetState extends State<_CancelSheet> {
           const SizedBox(height: OasisSpace.lg),
           OasisButton(label: 'Keep the order', onPressed: () => Navigator.of(context).pop()),
           const SizedBox(height: OasisSpace.sm),
-          Center(
-            child: Pressable(
-              onTap: _reason == null
-                  ? null
-                  : () =>
-                        Navigator.of(context)
-                            .pop((reason: _reason!, note: _note.text.trim().isEmpty ? null : _note.text.trim())),
-              semanticLabel: 'Cancel the order',
-              child: SizedBox(
-                height: 48,
-                child: Center(
-                  child: Text(
-                    _reason == null ? 'Pick a reason to cancel' : 'Cancel the order',
-                    style: OasisText.title.copyWith(
-                      fontSize: 15,
-                      color: _reason == null ? OasisColors.muted : OasisColors.danger,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          // Held, not tapped: it refunds money and cannot be undone.
+          HoldToConfirm(
+            label: _reason == null ? 'Pick a reason to cancel' : 'Cancel the order',
+            hint: o.paidInCash ? 'Hold to cancel, then hand the cash back' : 'Hold to cancel and refund',
+            onConfirmed: _reason == null
+                ? null
+                : () =>
+                      Navigator.of(context)
+                          .pop((reason: _reason!, note: _note.text.trim().isEmpty ? null : _note.text.trim())),
           ),
         ],
       ),

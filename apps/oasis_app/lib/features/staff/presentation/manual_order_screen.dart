@@ -26,6 +26,7 @@ class _ManualOrderScreenState extends ConsumerState<ManualOrderScreen> {
   final Map<String, int> _qty = {};
   MenuCategory _category = MenuCategory.mains;
   bool _busy = false;
+  bool _done = false;
   String _key = newIdempotencyKey();
 
   @override
@@ -47,6 +48,9 @@ class _ManualOrderScreenState extends ConsumerState<ManualOrderScreen> {
           ? await repo.orderForGuest(qrCode: widget.scanned!.code, lines: lines, idempotencyKey: _key)
           : await repo.cashOrder(guestName: _name.text, lines: lines, idempotencyKey: _key);
       ref.invalidate(currentShiftProvider);
+      if (!mounted) return;
+      setState(() => _done = true);
+      await Future<void>.delayed(OasisMotion.doneBeat);
       if (!mounted) return;
       showOasisToast(
         context,
@@ -168,6 +172,7 @@ class _ManualOrderScreenState extends ConsumerState<ManualOrderScreen> {
             OasisButton(
               label: _wallet ? 'Charge ${Money.format(total)} to wallet' : 'Take ${Money.format(total)} cash',
               loading: _busy,
+              done: _done,
               onPressed: ready ? () => _place(lines, total) : null,
             ),
           ],

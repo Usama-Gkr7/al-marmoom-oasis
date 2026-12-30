@@ -113,7 +113,13 @@ void main() {
     await _settle(t);
     await t.tap(find.text('Dish ran out'));
     await _settle(t, 400);
+    // A quick tap does nothing: cancelling refunds money, so it has to be held.
     await t.tap(find.text('Cancel the order'));
+    await _settle(t, 400);
+    expect(find.text('#${order.number} cancelled'), findsNothing);
+    final hold = await t.startGesture(t.getCenter(find.text('Cancel the order')));
+    await _settle(t, 1400);
+    await hold.up();
     await _settle(t);
     expect(find.text('#${order.number} cancelled'), findsOneWidget);
     final after = await t.runAsync(() => backend.wallet.watch().first);

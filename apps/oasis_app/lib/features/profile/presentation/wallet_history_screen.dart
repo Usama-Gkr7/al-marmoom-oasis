@@ -18,18 +18,20 @@ class WalletHistoryScreen extends ConsumerWidget {
       title: 'Wallet history',
       showBack: true,
       children: [
-        wallet.when(
-          loading: () => const SkeletonRows(count: 5),
-          error: (e, _) => ErrorView(message: friendlyMessage(e), onRetry: () => ref.invalidate(walletProvider)),
-          data: (w) => w.ledger.isEmpty
-              ? EmptyState(
-                  icon: Icons.account_balance_wallet_outlined,
-                  title: 'No transactions yet',
-                  message: 'Top up to start paying with your wallet.',
-                  actionLabel: 'Top up',
-                  onAction: () => context.push('/top-up'),
-                )
-              : Column(children: [for (final e in w.ledger) LedgerRow(entry: e)]),
+        SkeletonHandoff(
+          child: wallet.when(
+            loading: () => const SkeletonRows(count: 5),
+            error: (e, _) => ErrorView(message: friendlyMessage(e), onRetry: () => ref.invalidate(walletProvider)),
+            data: (w) => w.ledger.isEmpty
+                ? EmptyState(
+                    icon: Icons.account_balance_wallet_outlined,
+                    title: 'No transactions yet',
+                    message: 'Top up to start paying with your wallet.',
+                    actionLabel: 'Top up',
+                    onAction: () => context.push('/top-up'),
+                  )
+                : Column(children: [for (final e in w.ledger) LedgerRow(entry: e)]),
+          ),
         ),
       ],
     );

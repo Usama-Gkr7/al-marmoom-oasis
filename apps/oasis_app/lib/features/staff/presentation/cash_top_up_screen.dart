@@ -28,6 +28,7 @@ class _CashTopUpScreenState extends ConsumerState<CashTopUpScreen> {
   ({int fils, int balance})? _done;
   // One key per amount typed, so a retry after a dropped connection never adds the cash twice.
   String _key = newIdempotencyKey();
+  bool _tick = false;
 
   void _press(String key) => setState(() {
     final next = keypadPress(_amount, key);
@@ -50,6 +51,9 @@ class _CashTopUpScreenState extends ConsumerState<CashTopUpScreen> {
       ref.invalidate(currentShiftProvider);
       if (!mounted) return;
       unawaited(HapticFeedback.mediumImpact());
+      setState(() => _tick = true);
+      await Future<void>.delayed(OasisMotion.doneBeat);
+      if (!mounted) return;
       setState(() => _done = (fils: fils, balance: balance));
     } on AppFailure catch (e) {
       if (mounted) showFailure(context, e);
@@ -114,6 +118,7 @@ class _CashTopUpScreenState extends ConsumerState<CashTopUpScreen> {
         OasisButton(
           label: fils == 0 ? 'Enter the amount' : 'Confirm ${Money.format(fils)} cash',
           loading: _busy,
+          done: _tick,
           onPressed: fils == 0 ? null : _confirm,
         ),
         const SizedBox(height: OasisSpace.sm),

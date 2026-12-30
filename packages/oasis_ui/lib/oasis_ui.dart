@@ -15,6 +15,7 @@ export 'src/widgets/charts.dart';
 export 'src/widgets/desert_scene.dart';
 export 'src/widgets/dialogs.dart';
 export 'src/widgets/glass.dart';
+export 'src/widgets/hold_to_confirm.dart';
 export 'src/widgets/horizon_line.dart';
 export 'src/widgets/icons.dart';
 export 'src/widgets/inputs.dart';

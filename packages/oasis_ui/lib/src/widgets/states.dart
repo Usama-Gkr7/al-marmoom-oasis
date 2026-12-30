@@ -292,3 +292,27 @@ class SectionHeader extends StatelessWidget {
     );
   }
 }
+
+/// Hands a skeleton over to the real content with a short fade and a 4 px rise, instead of a jump.
+/// Wrap the whole loading / error / data switch: only a change of kind (skeleton to list) animates;
+/// later updates to the same list do not. Reduced motion swaps at once.
+class SkeletonHandoff extends StatelessWidget {
+  const SkeletonHandoff({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 320),
+    switchInCurve: OasisMotion.ease,
+    switchOutCurve: Curves.easeOut,
+    layoutBuilder: (current, previous) => Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
+    transitionBuilder: (child, a) => FadeTransition(
+      opacity: a,
+      child: SlideTransition(
+        position: Tween(begin: const Offset(0, 0.015), end: Offset.zero).animate(a),
+        child: child,
+      ),
+    ),
+    child: child,
+  );
+}

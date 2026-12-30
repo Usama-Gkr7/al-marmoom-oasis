@@ -106,6 +106,7 @@ Future<({int fils, String reason})?> showAmountSheet(
   bool plainNumber = false,
   String? valueLabel,
   String? reasonHint,
+  bool hold = false,
 }) => showModalBottomSheet<({int fils, String reason})>(
   context: context,
   useRootNavigator: true,
@@ -122,6 +123,7 @@ Future<({int fils, String reason})?> showAmountSheet(
     plainNumber: plainNumber,
     valueLabel: valueLabel,
     reasonHint: reasonHint,
+    hold: hold,
   ),
 );
 
@@ -136,6 +138,7 @@ class _AmountSheet extends StatefulWidget {
     this.plainNumber = false,
     this.valueLabel,
     this.reasonHint,
+    this.hold = false,
   });
   final String title;
   final String message;
@@ -148,6 +151,9 @@ class _AmountSheet extends StatefulWidget {
   final bool plainNumber;
   final String? valueLabel;
   final String? reasonHint;
+
+  /// Held, not tapped: for money going out, such as a refund.
+  final bool hold;
 
   @override
   State<_AmountSheet> createState() => _AmountSheetState();
@@ -222,7 +228,10 @@ class _AmountSheetState extends State<_AmountSheet> {
           ),
         ],
         const SizedBox(height: OasisSpace.lg),
-        OasisButton(label: widget.confirmLabel, onPressed: _submit),
+        if (widget.hold)
+          HoldToConfirm(label: widget.confirmLabel, onConfirmed: _submit)
+        else
+          OasisButton(label: widget.confirmLabel, onPressed: _submit),
         const SizedBox(height: OasisSpace.sm),
         OasisButton(label: 'Back', style: OasisButtonStyle.ghost, onPressed: () => Navigator.of(context).pop()),
       ],

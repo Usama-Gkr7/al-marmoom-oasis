@@ -273,6 +273,9 @@ abstract final class OasisMotion {
   static const pill = Duration(milliseconds: 550);
   static const sheet = Duration(milliseconds: 600);
   static const countUp = Duration(milliseconds: 900);
+
+  /// How long a button's success tick shows before the screen moves on.
+  static const doneBeat = Duration(milliseconds: 650);
 }
 
 abstract final class OasisShadows {

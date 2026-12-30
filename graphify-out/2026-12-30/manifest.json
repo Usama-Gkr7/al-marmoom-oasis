@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "packages/oasis_core/lib/src/repositories/repositories.dart": {
-    "mtime": 1798611433.0835197,
-    "seen": 1798611555.9441636,
-    "ast_hash": "e687b61f589f39e4de9be8f40634eda2",
+    "mtime": 1798612946.8756058,
+    "seen": 1798613234.79363,
+    "ast_hash": "aedaae4c3062f3c2ff6d1d4f6f65e1c3",
     "semantic_hash": ""
   },
   "packages/oasis_core/lib/src/static/static_backend.dart": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "packages/oasis_core/test/core_test.dart": {
-    "mtime": 1798611440.8235202,
-    "seen": 1798611555.9441862,
-    "ast_hash": "9f6bbf6477486fe6800f084405ee6f55",
+    "mtime": 1798613000.5808582,
+    "seen": 1798613234.7936769,
+    "ast_hash": "c62d25bb8bc6e52f764a3137afb6a686",
     "semantic_hash": ""
   },
   "packages/oasis_ui/analysis_options.yaml": {
@@ -618,9 +618,9 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/core/data/supabase_backend.dart": {
-    "mtime": 1798611440.8235202,
-    "seen": 1798611555.9420488,
-    "ast_hash": "eb6ca2980d66bce81c2ed0966595eba4",
+    "mtime": 1798612971.008456,
+    "seen": 1798613234.79076,
+    "ast_hash": "9d5f5701597569be58bf22a3c28e2537",
     "semantic_hash": ""
   },
   "apps/oasis_app/test/supabase_mapping_test.dart": {
@@ -978,15 +978,15 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/admin/presentation/admin_edit_screens.dart": {
-    "mtime": 1798611440.8235202,
-    "seen": 1798611555.9427254,
-    "ast_hash": "7ff1b010da4eef7b434e008bfd317e0d",
+    "mtime": 1798612971.148456,
+    "seen": 1798613234.7916632,
+    "ast_hash": "4e28d47e7109806e16d1aa5f2af31fb4",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/admin/presentation/admin_menu_screen.dart": {
-    "mtime": 1798611440.8235202,
-    "seen": 1798611555.9427269,
-    "ast_hash": "bd3b37b0d0b3cb83825382526c55adad",
+    "mtime": 1798612964.8217819,
+    "seen": 1798613234.7916648,
+    "ast_hash": "e4d02f7494a55e5a331d270611bcd08f",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/admin/presentation/admin_money_screen.dart": {
@@ -1032,9 +1032,9 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/test/admin_flow_test.dart": {
-    "mtime": 1798611440.8235202,
-    "seen": 1798611555.9435606,
-    "ast_hash": "ec41d041b209656ee11af2b18bcec97a",
+    "mtime": 1798613106.704143,
+    "seen": 1798613234.792824,
+    "ast_hash": "42b8deb3388f715bb51f7b1ee4394138",
     "semantic_hash": ""
   },
   "packages/oasis_core/lib/src/models/admin.dart": {
@@ -1044,9 +1044,9 @@
     "semantic_hash": ""
   },
   "packages/oasis_core/lib/src/static/static_admin.dart": {
-    "mtime": 1798611440.8235202,
-    "seen": 1798611555.9441652,
-    "ast_hash": "88b8013c121f5472a77666586db3cddc",
+    "mtime": 1798612946.8763857,
+    "seen": 1798613234.793632,
+    "ast_hash": "c6f540f07b8db9d51ddc33b6eae3e465",
     "semantic_hash": ""
   },
   "packages/oasis_core/test/money_parse_test.dart": {

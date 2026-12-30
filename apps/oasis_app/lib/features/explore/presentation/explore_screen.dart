@@ -295,111 +295,115 @@ class _TabBody extends ConsumerWidget {
     final actsAsync = ref.watch(activitiesProvider);
 
     if (filter.tab == ExploreTab.menu || filter.tab == ExploreTab.bites) {
-      return menuAsync.when(
-        loading: () => const _GridSkeleton(),
-        error: (e, _) => ErrorView(message: friendlyMessage(e), onRetry: () => ref.invalidate(menuProvider)),
-        data: (menu) {
-          final bites = filter.tab == ExploreTab.bites;
-          final items = menu.where((m) {
-            if (bites != (m.category == MenuCategory.bites)) return false;
-            if (!bites && filter.category != 'All' && m.category.label != filter.category) return false;
-            return true;
-          }).toList();
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (bites)
-                const _HeritageHeader(a: 'Oasis', b: 'Bites', c: 'Traditional Emirati treats')
-              else
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  clipBehavior: Clip.none,
-                  child: Row(
-                    children: [
-                      for (final c in categories) ...[
-                        OasisChip(
-                          label: c,
-                          selected: filter.category == c,
-                          onTap: () => ref.read(exploreFilterProvider.notifier).category(c),
-                        ),
-                        const SizedBox(width: 8),
+      return SkeletonHandoff(
+        child: menuAsync.when(
+          loading: () => const _GridSkeleton(),
+          error: (e, _) => ErrorView(message: friendlyMessage(e), onRetry: () => ref.invalidate(menuProvider)),
+          data: (menu) {
+            final bites = filter.tab == ExploreTab.bites;
+            final items = menu.where((m) {
+              if (bites != (m.category == MenuCategory.bites)) return false;
+              if (!bites && filter.category != 'All' && m.category.label != filter.category) return false;
+              return true;
+            }).toList();
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (bites)
+                  const _HeritageHeader(a: 'Oasis', b: 'Bites', c: 'Traditional Emirati treats')
+                else
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    clipBehavior: Clip.none,
+                    child: Row(
+                      children: [
+                        for (final c in categories) ...[
+                          OasisChip(
+                            label: c,
+                            selected: filter.category == c,
+                            onTap: () => ref.read(exploreFilterProvider.notifier).category(c),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
+                const SizedBox(height: 14),
+                if (items.isEmpty)
+                  EmptyState(
+                    icon: Icons.search_off_rounded,
+                    title: 'No matches',
+                    message: 'Nothing in ${filter.category} right now.',
+                    // A category can hide the dish they want: one tap shows the whole menu.
+                    actionLabel: !bites && filter.category != 'All' ? 'Show all dishes' : null,
+                    onAction: !bites && filter.category != 'All'
+                        ? () => ref.read(exploreFilterProvider.notifier).category('All')
+                        : null,
+                  )
+                else
+                  ItemGrid(items: items, soldOut: sold),
+                const SizedBox(height: 14),
+                Text(
+                  bites
+                      ? 'Prices include 5% VAT. Made fresh at the counter.'
+                      : 'Prices include 5% VAT. Paid orders go straight to the kitchen.',
+                  style: OasisText.caption.copyWith(fontSize: 12),
                 ),
-              const SizedBox(height: 14),
-              if (items.isEmpty)
-                EmptyState(
-                  icon: Icons.search_off_rounded,
-                  title: 'No matches',
-                  message: 'Nothing in ${filter.category} right now.',
-                  // A category can hide the dish they want: one tap shows the whole menu.
-                  actionLabel: !bites && filter.category != 'All' ? 'Show all dishes' : null,
-                  onAction: !bites && filter.category != 'All'
-                      ? () => ref.read(exploreFilterProvider.notifier).category('All')
-                      : null,
-                )
-              else
-                ItemGrid(items: items, soldOut: sold),
-              const SizedBox(height: 14),
-              Text(
-                bites
-                    ? 'Prices include 5% VAT. Made fresh at the counter.'
-                    : 'Prices include 5% VAT. Paid orders go straight to the kitchen.',
-                style: OasisText.caption.copyWith(fontSize: 12),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       );
     }
 
-    return actsAsync.when(
-      loading: () => const SkeletonRows(count: 3),
-      error: (e, _) => ErrorView(message: friendlyMessage(e), onRetry: () => ref.invalidate(activitiesProvider)),
-      data: (acts) {
-        final henna = filter.tab == ExploreTab.henna;
-        final list = acts.where((a) => (a.kind == ActivityKind.henna) == henna).toList();
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (henna) const _HeritageHeader(a: 'Henna', b: 'Painting', c: 'Traditional henna, painted by hand'),
-            if (list.isEmpty)
-              const EmptyState(
-                icon: Icons.event_busy_outlined,
-                title: 'Nothing here right now',
-                message: 'Check back soon, or ask at the counter.',
-              )
-            else
-              AdaptiveColumns(
-                maxColumns: 2,
-                children: [
-                  for (final a in list)
-                    ActivityTile(
-                      activity: a,
-                      heroTag: 'act/${a.id}',
-                      onTap: () => showActivitySheet(context, a, heroTag: 'act/${a.id}'),
-                    ),
-                ],
-              ),
-            if (henna)
-              GlassCard(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return SkeletonHandoff(
+      child: actsAsync.when(
+        loading: () => const SkeletonRows(count: 3),
+        error: (e, _) => ErrorView(message: friendlyMessage(e), onRetry: () => ref.invalidate(activitiesProvider)),
+        data: (acts) {
+          final henna = filter.tab == ExploreTab.henna;
+          final list = acts.where((a) => (a.kind == ActivityKind.henna) == henna).toList();
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (henna) const _HeritageHeader(a: 'Henna', b: 'Painting', c: 'Traditional henna, painted by hand'),
+              if (list.isEmpty)
+                const EmptyState(
+                  icon: Icons.event_busy_outlined,
+                  title: 'Nothing here right now',
+                  message: 'Check back soon, or ask at the counter.',
+                )
+              else
+                AdaptiveColumns(
+                  maxColumns: 2,
                   children: [
-                    Text('How it works', style: OasisText.title.copyWith(fontSize: 14)),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Pick how many hands, pay from your wallet, then head to the henna corner. You’ll get an alert when it’s your turn.',
-                      style: OasisText.caption,
-                    ),
+                    for (final a in list)
+                      ActivityTile(
+                        activity: a,
+                        heroTag: 'act/${a.id}',
+                        onTap: () => showActivitySheet(context, a, heroTag: 'act/${a.id}'),
+                      ),
                   ],
                 ),
-              ),
-          ],
-        );
-      },
+              if (henna)
+                GlassCard(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('How it works', style: OasisText.title.copyWith(fontSize: 14)),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Pick how many hands, pay from your wallet, then head to the henna corner. You’ll get an alert when it’s your turn.',
+                        style: OasisText.caption,
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

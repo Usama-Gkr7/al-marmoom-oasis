@@ -20,6 +20,7 @@ class PaymentScreen extends ConsumerStatefulWidget {
 class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   final _key = newIdempotencyKey();
   bool _busy = false;
+  bool _done = false;
   String? _error;
 
   Future<void> _pay() async {
@@ -32,6 +33,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       await ref
           .read(walletRepositoryProvider)
           .topUp(amountFils: widget.args.amountFils, method: widget.args.method, idempotencyKey: _key);
+      if (!mounted) return;
+      setState(() => _done = true);
+      await Future<void>.delayed(OasisMotion.doneBeat);
       if (!mounted) return;
       showOasisToast(
         context,
@@ -180,7 +184,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           ),
         ],
         const SizedBox(height: 14),
-        OasisButton(label: 'Pay $amount', loading: _busy, onPressed: _pay),
+        OasisButton(label: 'Pay $amount', loading: _busy, done: _done, onPressed: _pay),
       ],
     );
   }

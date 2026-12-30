@@ -1,3 +1,5 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +12,10 @@ import 'pressable.dart';
 enum OasisButtonStyle { primary, ghost, gold }
 
 /// Full-width brand button: black gradient (primary), glass (ghost) or royal gold.
+///
+/// While [loading] a full-width button draws in to a circle with a turning ring, so a wait on the
+/// server reads as part of the action; with [done] the circle shows a tick. Reduced motion skips
+/// the morph and shows the ring or tick in place.
 class OasisButton extends StatelessWidget {
   const OasisButton({
     super.key,
@@ -18,6 +24,7 @@ class OasisButton extends StatelessWidget {
     this.style = OasisButtonStyle.primary,
     this.icon,
     this.loading = false,
+    this.done = false,
     this.expand = true,
   });
 
@@ -26,6 +33,9 @@ class OasisButton extends StatelessWidget {
   final OasisButtonStyle style;
   final IconData? icon;
   final bool loading;
+
+  /// The action succeeded: shows a tick. The caller moves on shortly after.
+  final bool done;
   final bool expand;
 
   @override
@@ -36,40 +46,80 @@ class OasisButton extends StatelessWidget {
       OasisButtonStyle.ghost => OasisColors.ink,
       OasisButtonStyle.gold => OasisColors.onCta,
     };
-    final enabled = onPressed != null && !loading;
-    final content = Row(
+    // The ring is royal gold on the black day button; elsewhere it takes the text colour.
+    final ring = style == OasisButtonStyle.primary && !OasisColors.isDark ? OasisColors.goldMid : fg;
+    final busy = loading || done;
+    final enabled = onPressed != null && !busy;
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    final Widget status = done
+        ? Icon(Icons.check_rounded, key: const ValueKey('done'), size: 22, color: ring)
+        : SizedBox(
+            key: const ValueKey('busy'),
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(strokeWidth: 2.2, color: ring),
+          );
+    final labelRow = Row(
+      key: const ValueKey('label'),
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (loading)
-          SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.2, color: fg))
-        else ...[
-          if (icon != null) ...[BrandIcon(icon, size: OasisSize.icon - 2, color: fg), const SizedBox(width: 8)],
-          Flexible(
-            child: Text(
-              label,
-              overflow: TextOverflow.ellipsis,
-              style: OasisText.bodyStrong.copyWith(color: fg),
-            ),
+        if (icon != null) ...[BrandIcon(icon, size: OasisSize.icon - 2, color: fg), const SizedBox(width: 8)],
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: OasisText.bodyStrong.copyWith(color: fg),
           ),
-        ],
+        ),
       ],
+    );
+    final content = AnimatedSwitcher(
+      duration: reduce ? Duration.zero : OasisMotion.press,
+      transitionBuilder: (child, a) => FadeTransition(
+        opacity: a,
+        child: ScaleTransition(scale: Tween(begin: 0.6, end: 1.0).animate(a), child: child),
+      ),
+      child: busy ? status : labelRow,
     );
     final glass = switch (style) {
       OasisButtonStyle.primary => GlassStyle.primary,
       OasisButtonStyle.ghost => GlassStyle.ghost,
       OasisButtonStyle.gold => GlassStyle.gold,
     };
-    final box = GlassBox(
+    Widget box(double t, double? width) => GlassBox(
       style: glass,
-      radius: OasisRadius.button,
+      radius: lerpDouble(OasisRadius.button, OasisSize.button / 2, t)!,
       height: OasisSize.button,
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      child: ExcludeSemantics(child: content),
+      width: width,
+      padding: EdgeInsets.symmetric(horizontal: lerpDouble(18, 0, t)!),
+      child: ExcludeSemantics(child: Center(child: content)),
     );
-    return Opacity(
-      opacity: enabled || loading ? 1 : 0.45,
-      child: Pressable(onTap: enabled ? onPressed : null, semanticLabel: label, scale: 0.95, child: box),
+    final Widget body = expand
+        ? LayoutBuilder(
+            builder: (context, c) {
+              if (!c.hasBoundedWidth) return box(0, null);
+              return TweenAnimationBuilder<double>(
+                tween: Tween(end: busy && !reduce ? 1 : 0),
+                duration: OasisMotion.chip,
+                curve: OasisMotion.spring,
+                builder: (_, t, _) => Center(child: box(t, lerpDouble(c.maxWidth, OasisSize.button, t))),
+              );
+            },
+          )
+        : box(0, null);
+    return Semantics(
+      liveRegion: busy,
+      child: Opacity(
+        opacity: enabled || busy ? 1 : 0.45,
+        child: Pressable(
+          onTap: enabled ? onPressed : null,
+          semanticLabel: done ? '$label, done' : (loading ? '$label, working' : label),
+          scale: 0.95,
+          child: body,
+        ),
+      ),
     );
   }
 }

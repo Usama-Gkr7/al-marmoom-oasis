@@ -509,26 +509,20 @@ class _ActivityFormState extends ConsumerState<_ActivityForm> {
       const SizedBox(height: OasisSpace.lg),
       OasisButton(label: _old == null ? 'Add it' : 'Save', loading: _busy, onPressed: _save),
       if (_old != null) ...[
-        const SizedBox(height: OasisSpace.sm),
-        OasisButton(label: 'Remove', style: OasisButtonStyle.ghost, onPressed: _busy ? null : _remove),
+        const SizedBox(height: OasisSpace.xl),
+        HoldToConfirm(label: 'Remove ${_old.name}', onConfirmed: _busy ? null : _remove),
+        const SizedBox(height: OasisSpace.xs),
+        Text(
+          'Guests and staff will no longer see it. If guests already bought tickets, it is kept for '
+          'their history and only stopped.',
+          style: OasisText.caption,
+        ),
       ],
     ],
   );
 
   Future<void> _remove() async {
     final a = _old!;
-    final yes = await showOasisConfirm(
-      context,
-      title: 'Remove ${a.name}?',
-      message:
-          'Guests and staff will no longer see it. If guests already bought tickets, it is kept '
-          'for their history and only stopped.',
-      confirmLabel: 'Remove',
-      cancelLabel: 'Keep it',
-      icon: Icons.delete_outline_rounded,
-      destructive: true,
-    );
-    if (!yes || !mounted) return;
     setState(() => _busy = true);
     final bool removed;
     try {
