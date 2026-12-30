@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oasis_app/app/app.dart';
 import 'package:oasis_app/app/demo_seed.dart';
 import 'package:oasis_app/core/providers/providers.dart';
+import 'package:oasis_app/features/orbit/presentation/orbit_parts.dart';
 import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
@@ -19,7 +20,9 @@ Future<void> _pumpSignedIn(WidgetTester t, Size size) async {
   addTearDown(t.view.reset);
   final backend = StaticBackend(simulate: false, latency: Duration.zero);
   addTearDown(backend.dispose);
-  final container = ProviderContainer(overrides: [staticBackendProvider.overrideWithValue(backend)]);
+  final container = ProviderContainer(
+    overrides: [staticBackendProvider.overrideWithValue(backend), orbitDesignProvider.overrideWithValue(false)],
+  );
   addTearDown(container.dispose);
   await t.runAsync(() => seedDemo(container));
   await t.pumpWidget(UncontrolledProviderScope(container: container, child: const OasisApp()));

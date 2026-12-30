@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oasis_app/app/app.dart';
 import 'package:oasis_app/core/providers/providers.dart';
+import 'package:oasis_app/features/orbit/presentation/orbit_parts.dart';
 import 'package:oasis_core/oasis_core.dart';
 
 Future<void> _settle(WidgetTester t, [int ms = 1200]) async {
@@ -20,7 +21,10 @@ void main() {
     addTearDown(backend.dispose);
 
     await t.pumpWidget(
-      ProviderScope(overrides: [staticBackendProvider.overrideWithValue(backend)], child: const OasisApp()),
+      ProviderScope(
+        overrides: [staticBackendProvider.overrideWithValue(backend), orbitDesignProvider.overrideWithValue(false)],
+        child: const OasisApp(),
+      ),
     );
     await _settle(t, 3200);
     expect(find.text('One wallet for the whole oasis'), findsOneWidget);

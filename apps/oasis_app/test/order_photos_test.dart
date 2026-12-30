@@ -5,6 +5,7 @@ import 'package:oasis_app/app/app.dart';
 import 'package:oasis_app/app/demo_seed.dart';
 import 'package:oasis_app/core/providers/providers.dart';
 import 'package:oasis_app/core/widgets/catalog_image.dart';
+import 'package:oasis_app/features/orbit/presentation/orbit_parts.dart';
 import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
@@ -21,7 +22,9 @@ void main() {
     addTearDown(t.view.reset);
     final backend = StaticBackend(simulate: false, latency: Duration.zero);
     addTearDown(backend.dispose);
-    final c = ProviderContainer(overrides: [staticBackendProvider.overrideWithValue(backend)]);
+    final c = ProviderContainer(
+      overrides: [staticBackendProvider.overrideWithValue(backend), orbitDesignProvider.overrideWithValue(false)],
+    );
     addTearDown(c.dispose);
 
     late Order mine;

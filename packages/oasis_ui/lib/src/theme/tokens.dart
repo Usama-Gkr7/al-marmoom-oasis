@@ -264,6 +264,18 @@ abstract final class OasisLayout {
   static int gridColumns(double width, {double gap = 12}) => ((width + gap) / (gridMinTile + gap)).floor().clamp(2, 8);
 }
 
+/// The Orbit design's ring, glow and display-price colours: matte gold at night; by day the brand
+/// gold, used only for rings and marks (gold text on white fails contrast).
+abstract final class OasisOrbit {
+  static Color get ring => OasisColors.isDark ? OasisColors.matteGold : OasisColors.gold;
+  static Color get track => OasisColors.isDark ? const Color(0x24F4EFE6) : const Color(0xFFE3E0DA);
+  static Color get glow => OasisColors.isDark ? const Color(0x47D9A94E) : const Color(0x33D9A94E);
+  static Color get price => OasisColors.isDark ? OasisColors.matteGold : OasisColors.ink;
+  static Color get plateShadow => OasisColors.isDark ? const Color(0xB3000000) : const Color(0x73503710);
+  static Color get eyebrow => OasisColors.isDark ? OasisColors.matteGold : OasisColors.bronze;
+  static const soldOutTint = Color(0xFF888888);
+}
+
 abstract final class OasisMotion {
   /// Settles smoothly with no overshoot: weighted, never bouncy.
   static const spring = Cubic(0.22, 1, 0.36, 1);

@@ -22,6 +22,10 @@ import '../features/cart/presentation/order_placed_screen.dart';
 import '../features/cart/presentation/review_order_screen.dart';
 import '../features/explore/presentation/explore_screen.dart';
 import '../features/explore/presentation/search_screen.dart';
+import '../features/orbit/presentation/orbit_explore_screen.dart';
+import '../features/orbit/presentation/orbit_orders_screen.dart';
+import '../features/orbit/presentation/orbit_parts.dart';
+import '../features/orbit/presentation/orbit_profile_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/onboarding/presentation/splash_screen.dart';
 import '../features/orders/presentation/order_detail_screen.dart';
@@ -85,6 +89,7 @@ String? redirectFor(UserProfile? profile, String path) {
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
 final routerProvider = Provider<GoRouter>((ref) {
+  final orbit = ref.watch(orbitDesignProvider);
   final refresh = ValueNotifier(0);
   ref.listen(sessionProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
@@ -230,13 +235,24 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _, shell) => NotificationBanners(child: AppShell(shell: shell)),
         branches: [
           StatefulShellBranch(
-            routes: [GoRoute(path: '/explore', builder: (_, _) => const ExploreScreen())],
+            routes: [
+              GoRoute(
+                path: '/explore',
+                builder: (_, _) => orbit ? const OrbitExploreScreen() : const ExploreScreen(),
+                // Orbit's list button: the Heritage grid, for scanning the whole menu.
+                routes: [GoRoute(path: 'list', builder: (_, _) => const ExploreScreen())],
+              ),
+            ],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: '/orders', builder: (_, _) => const OrdersScreen())],
+            routes: [
+              GoRoute(path: '/orders', builder: (_, _) => orbit ? const OrbitOrdersScreen() : const OrdersScreen()),
+            ],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen())],
+            routes: [
+              GoRoute(path: '/profile', builder: (_, _) => orbit ? const OrbitProfileScreen() : const ProfileScreen()),
+            ],
           ),
         ],
       ),
