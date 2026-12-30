@@ -23,6 +23,9 @@ class OrdersScreen extends ConsumerStatefulWidget {
 class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   int _tab = 0;
 
+  /// On Active: false shows the kitchen's orders (the default), true the ride and tour tickets.
+  bool _rides = false;
+
   // Keeps the "ready in about N min" estimates on live orders current.
   late final Timer _tick = Timer.periodic(const Duration(seconds: 30), (_) {
     if (mounted && _tab == 0) setState(() {});
@@ -45,6 +48,8 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     final async = ref.watch(ordersProvider);
     final all = async.value ?? const <Order>[];
     final list = all.where((o) => _tab == 0 ? o.status.isActive : !o.status.isActive).toList();
+    final food = list.where((o) => o.type == OrderType.food).toList();
+    final rides = list.where((o) => o.type != OrderType.food).toList();
 
     return OasisPage(
       barTitle: 'Orders',
@@ -60,43 +65,53 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
         else if (async.hasError && all.isEmpty)
           ErrorView(message: friendlyMessage(async.error!), onRetry: () => ref.invalidate(ordersProvider))
         else if (list.isEmpty)
-          EmptyState(
-            scene: true,
-            icon: Icons.receipt_long_outlined,
-            title: _tab == 0 ? 'Nothing in progress' : 'No past orders yet',
-            message: 'Paid orders and ride tickets show up here.',
-            actionLabel: 'Order something',
-            onAction: () => context.go('/explore'),
-          )
+          _empty(context, _tab == 0 ? 'Nothing in progress' : 'No past orders yet')
         else if (_tab == 1)
           for (var i = 0; i < list.length; i++) _HistoryRow(order: list[i], last: i == list.length - 1)
         else ...[
-          // Rides first (a turn can come any second), then the kitchen; each order its own card.
-          for (final (title, group) in [
-            ('Rides & tours', list.where((o) => o.type != OrderType.food).toList()),
-            ('Kitchen', list.where((o) => o.type == OrderType.food).toList()),
-          ])
-            if (group.isNotEmpty) ...[
-              Padding(
-                padding: const EdgeInsets.only(top: 6, bottom: 10),
-                child: Text('$title · ${group.length}', style: OasisText.label.copyWith(color: OasisColors.muted)),
+          Wrap(
+            spacing: OasisSpace.sm,
+            runSpacing: OasisSpace.sm,
+            children: [
+              OasisChip(
+                label: 'Kitchen · ${food.length}',
+                selected: !_rides,
+                onTap: () => setState(() => _rides = false),
               ),
-              for (final o in group)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 400),
-                    child: o.type == OrderType.food
-                        ? _FoodOrderCard(key: ValueKey('${o.id}${o.status}'), order: o)
-                        : _RideTicketCard(key: ValueKey('${o.id}${o.status}${o.queuePosition}'), order: o),
-                  ),
-                ),
-              const SizedBox(height: 8),
+              OasisChip(
+                label: 'Rides & tours · ${rides.length}',
+                selected: _rides,
+                onTap: () => setState(() => _rides = true),
+              ),
             ],
+          ),
+          const SizedBox(height: 14),
+          if ((_rides ? rides : food).isEmpty)
+            _empty(context, _rides ? 'No ride tickets in progress' : 'Nothing cooking')
+          else
+            for (final o in _rides ? rides : food)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 400),
+                  child: o.type == OrderType.food
+                      ? _FoodOrderCard(key: ValueKey('${o.id}${o.status}'), order: o)
+                      : _RideTicketCard(key: ValueKey('${o.id}${o.status}${o.queuePosition}'), order: o),
+                ),
+              ),
         ],
       ],
     );
   }
+
+  Widget _empty(BuildContext context, String title) => EmptyState(
+    scene: true,
+    icon: Icons.receipt_long_outlined,
+    title: title,
+    message: 'Paid orders and ride tickets show up here.',
+    actionLabel: 'Order something',
+    onAction: () => context.go('/explore'),
+  );
 }
 
 /// A past order as one flat row: photos, what it was and when, then the total and the points.
