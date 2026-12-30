@@ -8,6 +8,7 @@ import 'package:oasis_app/core/providers/session.dart';
 import 'package:oasis_app/core/providers/staff.dart';
 import 'package:oasis_app/features/admin/presentation/admin_edit_screens.dart';
 import 'package:oasis_core/oasis_core.dart';
+import 'package:oasis_ui/oasis_ui.dart';
 
 Future<void> _settle(WidgetTester t, [int ms = 1500]) async {
   for (var i = 0; i < ms ~/ 100; i++) {
@@ -139,6 +140,39 @@ void main() {
     await _settle(t);
     final menu = await t.runAsync(() => c.read(menuProvider.future));
     expect(menu!.any((m) => m.id == 'machboos'), isFalse);
+  });
+
+  testWidgets('an admin adds a henna session with a fixed price and guests can book it', (t) async {
+    final (backend, c) = await _admin(t);
+    c.read(routerProvider).go('/admin/menu');
+    await _settle(t);
+    await t.tap(find.text('Rides & henna'));
+    await _settle(t);
+    await t.tap(find.text('Add a ride or henna'));
+    await _settle(t);
+    await t.tap(find.text('Henna'));
+    await t.pump();
+    Future<void> type(String label, String text) async {
+      final field = find.descendant(
+        of: find.widgetWithText(OasisTextField, label).last,
+        matching: find.byType(TextField),
+      );
+      await t.ensureVisible(field);
+      await t.enterText(field, text);
+    }
+
+    await type('Name', 'Bridal henna');
+    await type('Where guests go', 'Henna corner');
+    await type('Price', '150');
+    await t.ensureVisible(find.text('Add it'));
+    await t.tap(find.text('Add it'));
+    await _settle(t);
+    final acts = await t.runAsync(() => c.read(activitiesProvider.future));
+    final bridal = acts!.firstWhere((a) => a.name == 'Bridal henna');
+    expect(bridal.fromPriceFils, 15000);
+    expect(bridal.unitName, 'hand');
+    expect(_path(c), '/admin/menu');
+    expect((await t.runAsync(() => backend.admin.activities()))!.last.name, 'Bridal henna');
   });
 
   test('a photo of the wrong type or over 2 MB is refused with a clear message', () async {

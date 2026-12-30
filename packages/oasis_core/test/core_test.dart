@@ -137,6 +137,48 @@ void main() {
       await expectLater(b.orders.placeOrder(lines: [line], idempotencyKey: 'o2'), throwsA(isA<SoldOutFailure>()));
     });
 
+    test('an admin adds a henna session with its own prices and guests can book it', () async {
+      const bridal = AdminActivity(
+        id: 'bridal-henna',
+        name: 'Bridal henna',
+        kind: ActivityKind.henna,
+        station: 'Henna corner',
+        options: [(id: null, minutes: null, priceFils: 15000)],
+      );
+      await b.admin.saveActivity(bridal);
+      final added = (await b.catalog.activities()).firstWhere((a) => a.id == 'bridal-henna');
+      expect(added.fromPriceFils, 15000);
+      expect(added.unitName, 'hand');
+      expect((await b.admin.activities()).firstWhere((a) => a.id == 'bridal-henna').options.single.id, isNotNull);
+    });
+
+    test('a ride needs a price and a different length for each price', () async {
+      AdminActivity ride(List<AdminActivityOption> options) =>
+          AdminActivity(id: 'sunset', name: 'Sunset ride', kind: ActivityKind.ride, options: options);
+      await expectLater(b.admin.saveActivity(ride(const [])), throwsA(isA<ValidationFailure>()));
+      await expectLater(
+        b.admin.saveActivity(
+          ride(const [(id: null, minutes: 15, priceFils: 100), (id: null, minutes: 15, priceFils: 200)]),
+        ),
+        throwsA(isA<ValidationFailure>()),
+      );
+    });
+
+    test('tickets take ride or henna cancel reasons, food keeps its own', () {
+      Order order(OrderType type, String unit) => Order(
+        id: 'x',
+        number: 'R1',
+        type: type,
+        lines: [OrderLine(itemId: 'i', name: 'n', unitPriceFils: 1, quantity: 1, art: 'a', unitName: unit)],
+        status: OrderStatus.paid,
+        placedAt: DateTime(2026),
+        points: 0,
+      );
+      expect(cancelReasonsFor(order(OrderType.food, 'rider')), contains('Dish ran out'));
+      expect(cancelReasonsFor(order(OrderType.activity, 'rider')), isNot(contains('Dish ran out')));
+      expect(cancelReasonsFor(order(OrderType.activity, 'hand')), contains('Henna artist not available'));
+    });
+
     test('wrong code and bad email are rejected', () async {
       await expectLater(b.auth.sendCode('nope'), throwsA(isA<ValidationFailure>()));
       await expectLater(b.auth.verifyCode('a@b.co', '000000'), throwsA(isA<ValidationFailure>()));

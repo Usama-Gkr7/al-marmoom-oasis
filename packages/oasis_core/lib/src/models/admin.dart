@@ -62,10 +62,10 @@ class AdminDish {
   final int sortOrder;
 }
 
-/// One length and price of a ride, tour or henna session, with its row id.
-typedef AdminActivityOption = ({int id, int? minutes, int priceFils});
+/// One length and price of a ride, tour or henna session, with its row id (null until saved).
+typedef AdminActivityOption = ({int? id, int? minutes, int priceFils});
 
-/// A ride, tour or henna session as the admin edits it: price per option and on or off.
+/// A ride, tour or henna session as the admin edits it: its details, its prices and on or off.
 class AdminActivity {
   const AdminActivity({
     required this.id,
@@ -73,12 +73,51 @@ class AdminActivity {
     required this.kind,
     required this.options,
     this.active = true,
+    this.station = '',
+    this.description = '',
+    this.art = '',
+    this.photo,
+    this.waitMinutes = 5,
+    this.sortOrder = 0,
   });
   final String id;
   final String name;
   final ActivityKind kind;
   final List<AdminActivityOption> options;
   final bool active;
+
+  /// Where the guest goes, for example "Stables".
+  final String station;
+  final String description;
+  final String art;
+  final String? photo;
+  final int waitMinutes;
+  final int sortOrder;
+
+  AdminActivity copyWith({bool? active, List<AdminActivityOption>? options}) => AdminActivity(
+    id: id,
+    name: name,
+    kind: kind,
+    options: options ?? this.options,
+    active: active ?? this.active,
+    station: station,
+    description: description,
+    art: art,
+    photo: photo,
+    waitMinutes: waitMinutes,
+    sortOrder: sortOrder,
+  );
+
+  /// Henna is priced per hand; rides and tours per rider.
+  String get unitName => kind == ActivityKind.henna ? 'hand' : 'rider';
+  String? get unitLabel => kind == ActivityKind.henna ? 'Per hand' : null;
+
+  /// The illustration shown until a photo is added.
+  static String artFor(ActivityKind kind) => switch (kind) {
+    ActivityKind.ride => 'horse',
+    ActivityKind.tour => 'stud',
+    ActivityKind.henna => 'henna',
+  };
 }
 
 /// A carousel offer as the admin edits it.

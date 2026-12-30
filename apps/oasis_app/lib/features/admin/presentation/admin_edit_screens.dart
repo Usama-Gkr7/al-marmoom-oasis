@@ -246,6 +246,272 @@ class _DishFormState extends ConsumerState<_DishForm> {
   );
 }
 
+/// Edit a ride, tour or henna session, or add one when [activityId] is "new".
+class AdminActivityScreen extends ConsumerWidget {
+  const AdminActivityScreen({super.key, required this.activityId});
+  final String activityId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final acts = ref.watch(adminActivitiesProvider);
+    final list = acts.value;
+    if (list == null) {
+      return OasisPage(
+        title: 'Ride or henna',
+        showBack: true,
+        children: [
+          if (acts.hasError)
+            ErrorView(message: failureMessage(acts.error!), onRetry: () => ref.invalidate(adminActivitiesProvider))
+          else
+            const LoadingView(),
+        ],
+      );
+    }
+    final activity = list.where((a) => a.id == activityId).firstOrNull;
+    if (activity == null && activityId != 'new') {
+      return const OasisPage(
+        title: 'Ride or henna',
+        showBack: true,
+        children: [
+          EmptyState(icon: Icons.search_off_rounded, title: 'Not found', message: 'It may have been removed.'),
+        ],
+      );
+    }
+    return _ActivityForm(activity: activity, all: list);
+  }
+}
+
+/// One price row: a saved one keeps its length (guests' tickets refer to it); a new one sets it.
+class _PriceRow {
+  _PriceRow({this.id, int? minutes, int? priceFils})
+    : minutes = TextEditingController(text: minutes?.toString() ?? ''),
+      price = TextEditingController(text: priceFils == null ? '' : Money.plain(priceFils));
+  final int? id;
+  final TextEditingController minutes;
+  final TextEditingController price;
+
+  void dispose() {
+    minutes.dispose();
+    price.dispose();
+  }
+}
+
+class _ActivityForm extends ConsumerStatefulWidget {
+  const _ActivityForm({required this.activity, required this.all});
+  final AdminActivity? activity;
+  final List<AdminActivity> all;
+
+  @override
+  ConsumerState<_ActivityForm> createState() => _ActivityFormState();
+}
+
+class _ActivityFormState extends ConsumerState<_ActivityForm> {
+  late final AdminActivity? _old = widget.activity;
+  late final _name = TextEditingController(text: _old?.name ?? '');
+  late final _station = TextEditingController(text: _old?.station ?? '');
+  late final _description = TextEditingController(text: _old?.description ?? '');
+  late ActivityKind _kind = _old?.kind ?? ActivityKind.ride;
+  late String? _photo = _old?.photo;
+  late bool _active = _old?.active ?? true;
+  late final _rows = <_PriceRow>[
+    for (final o in _old?.options ?? const <AdminActivityOption>[])
+      _PriceRow(id: o.id, minutes: o.minutes, priceFils: o.priceFils),
+    if (_old == null) _PriceRow(),
+  ];
+  String? _nameError;
+  String? _priceError;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _station.dispose();
+    _description.dispose();
+    for (final r in _rows) {
+      r.dispose();
+    }
+    super.dispose();
+  }
+
+  String get _art => _old?.art ?? AdminActivity.artFor(_kind);
+
+  /// The prices as entered, or an error to show under them.
+  (List<AdminActivityOption>?, String?) _readPrices() {
+    if (_rows.isEmpty) return (null, 'Add at least one price');
+    final out = <AdminActivityOption>[];
+    for (final r in _rows) {
+      final fils = Money.parse(r.price.text);
+      if (fils == null) return (null, 'Enter each price in AED, like 60 or 92.50');
+      final m = r.minutes.text.trim();
+      final minutes = m.isEmpty ? null : int.tryParse(m);
+      if (m.isNotEmpty && (minutes == null || minutes <= 0)) return (null, 'Enter minutes as a whole number, like 15');
+      out.add((id: r.id, minutes: minutes, priceFils: fils));
+    }
+    if (out.map((o) => o.minutes).toSet().length != out.length) {
+      return (null, 'Each price needs a different length (leave minutes empty for one fixed price)');
+    }
+    return (out, null);
+  }
+
+  Future<void> _save() async {
+    final name = _name.text.trim();
+    final (options, priceError) = _readPrices();
+    setState(() {
+      _nameError = name.isEmpty ? 'Give it a name' : null;
+      _priceError = priceError;
+    });
+    if (_nameError != null || options == null) return;
+    final old = _old;
+    final activity = AdminActivity(
+      id: old?.id ?? dishIdFor(name, {for (final a in widget.all) a.id}),
+      name: name,
+      kind: _kind,
+      options: options,
+      active: _active,
+      station: _station.text.trim(),
+      description: _description.text.trim(),
+      art: _art,
+      photo: _photo,
+      waitMinutes: old?.waitMinutes ?? 5,
+      sortOrder: old?.sortOrder ?? widget.all.fold<int>(0, (m, a) => a.sortOrder > m ? a.sortOrder : m) + 1,
+    );
+    setState(() => _busy = true);
+    final ok = await runAdminAction(
+      context,
+      () => ref.read(adminRepositoryProvider).saveActivity(activity),
+      done: '${activity.name} saved',
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok) {
+      ref.invalidate(adminActivitiesProvider);
+      context.pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => OasisPage(
+    title: _old == null ? 'New ride or henna' : 'Edit ${_old.name}',
+    showBack: true,
+    children: [
+      _PhotoField(art: _art, photo: _photo, onChanged: (url) => setState(() => _photo = url)),
+      const SizedBox(height: OasisSpace.lg),
+      Text('Type', style: OasisText.label),
+      const SizedBox(height: OasisSpace.sm),
+      Wrap(
+        spacing: OasisSpace.sm,
+        runSpacing: OasisSpace.sm,
+        children: [
+          for (final (k, label) in const [
+            (ActivityKind.ride, 'Ride'),
+            (ActivityKind.tour, 'Tour'),
+            (ActivityKind.henna, 'Henna'),
+          ])
+            OasisChip(label: label, selected: k == _kind, onTap: () => setState(() => _kind = k)),
+        ],
+      ),
+      const SizedBox(height: 4),
+      Text(_kind == ActivityKind.henna ? 'Priced per hand' : 'Priced per rider or guest', style: OasisText.caption),
+      const SizedBox(height: OasisSpace.md),
+      OasisTextField(
+        label: 'Name',
+        controller: _name,
+        hint: _kind == ActivityKind.henna ? 'For example: Bridal henna' : 'For example: Sunset camel ride',
+        errorText: _nameError,
+        textCapitalization: TextCapitalization.words,
+        inputFormatters: [LengthLimitingTextInputFormatter(80)],
+      ),
+      const SizedBox(height: OasisSpace.md),
+      OasisTextField(
+        label: 'Where guests go',
+        controller: _station,
+        hint: 'For example: Camel station',
+        textCapitalization: TextCapitalization.sentences,
+        inputFormatters: [LengthLimitingTextInputFormatter(40)],
+      ),
+      const SizedBox(height: OasisSpace.md),
+      OasisTextField(
+        label: 'Description',
+        controller: _description,
+        inputFormatters: [LengthLimitingTextInputFormatter(400)],
+      ),
+      const SizedBox(height: OasisSpace.lg),
+      Text('Prices', style: OasisText.label),
+      const SizedBox(height: 4),
+      Text('One price per length. Leave minutes empty for one fixed price.', style: OasisText.caption),
+      for (final r in _rows)
+        Padding(
+          padding: const EdgeInsets.only(top: OasisSpace.sm),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              SizedBox(
+                width: 120,
+                child: r.id == null
+                    ? OasisTextField(
+                        label: 'Minutes',
+                        controller: r.minutes,
+                        hint: 'Fixed',
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.only(bottom: OasisSpace.md),
+                        child: Text(
+                          r.minutes.text.isEmpty ? 'Fixed price' : '${r.minutes.text} minutes',
+                          style: OasisText.body,
+                        ),
+                      ),
+              ),
+              const SizedBox(width: OasisSpace.sm),
+              Expanded(
+                child: OasisTextField(
+                  label: 'Price',
+                  controller: r.price,
+                  prefixText: 'AED ',
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                ),
+              ),
+              OasisIconButton(
+                icon: Icons.delete_outline_rounded,
+                semanticLabel: 'Remove this price',
+                onPressed: () => setState(() {
+                  _rows.remove(r);
+                  r.dispose();
+                }),
+              ),
+            ],
+          ),
+        ),
+      if (_priceError != null) ...[
+        const SizedBox(height: OasisSpace.sm),
+        Text(_priceError!, style: OasisText.caption.copyWith(color: OasisColors.danger)),
+      ],
+      const SizedBox(height: OasisSpace.sm),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: OasisButton(
+          label: 'Add a price',
+          icon: Icons.add_rounded,
+          style: OasisButtonStyle.ghost,
+          expand: false,
+          onPressed: () => setState(() => _rows.add(_PriceRow())),
+        ),
+      ),
+      const SizedBox(height: OasisSpace.md),
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text('Bookable', style: OasisText.body),
+        subtitle: Text('Off hides it from guests and staff', style: OasisText.caption),
+        value: _active,
+        onChanged: (v) => setState(() => _active = v),
+      ),
+      const SizedBox(height: OasisSpace.lg),
+      OasisButton(label: _old == null ? 'Add it' : 'Save', loading: _busy, onPressed: _save),
+    ],
+  );
+}
+
 /// Edit a carousel offer, or add one when [offerId] is "new".
 class AdminOfferScreen extends ConsumerWidget {
   const AdminOfferScreen({super.key, required this.offerId});

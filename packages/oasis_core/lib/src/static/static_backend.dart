@@ -57,11 +57,17 @@ class StaticBackend {
   /// What the admin panel edits: dishes, ride prices, offers and settings.
   late List<AdminDish> _dishes = [for (final (i, m) in CatalogFixtures.menu.indexed) AdminDish(item: m, sortOrder: i)];
   late List<AdminActivity> _activities = [
-    for (final a in CatalogFixtures.activities)
+    for (final (n, a) in CatalogFixtures.activities.indexed)
       AdminActivity(
         id: a.id,
         name: a.name,
         kind: a.kind,
+        station: a.station,
+        description: a.description,
+        art: a.art,
+        photo: a.photo,
+        waitMinutes: a.waitMinutes,
+        sortOrder: n,
         options: [
           for (final (i, o) in a.options.indexed) (id: a.id.hashCode + i, minutes: o.minutes, priceFils: o.priceFils),
         ],
@@ -233,14 +239,14 @@ class _StaticCatalog implements CatalogRepository {
   ];
   @override
   Future<List<Activity>> activities() async => [
-    for (final a in CatalogFixtures.activities)
-      if (_b._activities.firstWhere((x) => x.id == a.id) case final edit when edit.active)
+    for (final a in [..._b._activities]..sort((x, y) => x.sortOrder.compareTo(y.sortOrder)))
+      if (a.active && a.options.isNotEmpty)
         Activity(
           id: a.id,
           name: a.name,
           kind: a.kind,
           station: a.station,
-          options: [for (final o in edit.options) ActivityOption(minutes: o.minutes, priceFils: o.priceFils)],
+          options: [for (final o in a.options) ActivityOption(minutes: o.minutes, priceFils: o.priceFils)],
           description: a.description,
           art: a.art,
           photo: a.photo,
@@ -769,9 +775,9 @@ class _StaticStaff implements StaffRepository {
 
   @override
   Future<void> cancel(String orderId, {required String reason, String? note}) async {
-    if (!cancelReasons.contains(reason)) throw const ValidationFailure('Pick a reason.');
     await _b._wait();
     Order cancelled(Order o) {
+      if (!cancelReasonsFor(o).contains(reason)) throw const ValidationFailure('Pick a reason.');
       if (o.status != OrderStatus.paid && o.status != OrderStatus.cooking) {
         throw const ValidationFailure('Only an order that is not ready yet can be cancelled.');
       }

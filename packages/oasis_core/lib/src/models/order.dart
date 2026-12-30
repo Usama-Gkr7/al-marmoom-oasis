@@ -17,8 +17,33 @@ enum OrderStatus {
   bool get isActive => this != served && this != cancelled;
 }
 
-/// Why staff cancelled an order; the server accepts these only.
+/// Why staff cancelled a food order; the server accepts these only (private.cancel_reasons).
 const cancelReasons = ['Dish ran out', 'Guest changed their mind', 'Kitchen problem', 'Wrong order taken'];
+
+/// Why staff cancelled a ride or tour ticket.
+const rideCancelReasons = [
+  'Not running right now',
+  'Weather or safety',
+  'Guest did not come',
+  'Guest changed their mind',
+  'Wrong ticket taken',
+];
+
+/// Why staff cancelled a henna ticket.
+const hennaCancelReasons = [
+  'Henna artist not available',
+  'Guest did not come',
+  'Guest changed their mind',
+  'Wrong ticket taken',
+];
+
+/// The reasons staff can pick for [order]: food, henna (counted per hand) or a ride or tour.
+List<String> cancelReasonsFor(Order order) => switch (order.type) {
+  OrderType.food => cancelReasons,
+  OrderType.activity when order.lines.isNotEmpty && order.lines.every((l) => l.unitName == 'hand') =>
+    hennaCancelReasons,
+  OrderType.activity => rideCancelReasons,
+};
 
 class OrderLine {
   const OrderLine({

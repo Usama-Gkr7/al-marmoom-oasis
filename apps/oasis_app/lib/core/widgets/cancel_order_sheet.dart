@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
-/// Asks why an order cannot be made: one reason from the list and an optional short note. Says what
+/// Asks why an order cannot be made: one reason from its list (food, ride or henna) and an optional short note. Says what
 /// happens to the money before staff confirm. Returns null when they keep the order.
 Future<({String reason, String? note})?> showCancelOrderSheet(BuildContext context, Order order) =>
     showModalBottomSheet<({String reason, String? note})>(
@@ -59,6 +59,7 @@ class _CancelSheetState extends State<_CancelSheet> {
   @override
   Widget build(BuildContext context) {
     final o = widget.order;
+    final food = o.type == OrderType.food;
     final money = o.paidInCash
         ? 'Hand ${Money.format(o.totalFils)} cash back to the guest. It comes off the drawer total.'
         : '${Money.format(o.totalFils)} goes back to ${o.guestName ?? 'the guest'}\'s wallet at once, '
@@ -78,13 +79,13 @@ class _CancelSheetState extends State<_CancelSheet> {
           const SizedBox(height: OasisSpace.xs),
           Text(o.lines.map((l) => '${l.quantity}× ${l.name}').join(', '), style: OasisText.caption),
           const SizedBox(height: OasisSpace.lg),
-          Text('Why can it not be made?', style: OasisText.label),
+          Text(food ? 'Why can it not be made?' : 'Why is it cancelled?', style: OasisText.label),
           const SizedBox(height: OasisSpace.sm),
           Wrap(
             spacing: OasisSpace.sm,
             runSpacing: OasisSpace.sm,
             children: [
-              for (final r in cancelReasons)
+              for (final r in cancelReasonsFor(o))
                 OasisChip(label: r, selected: r == _reason, onTap: () => setState(() => _reason = r)),
             ],
           ),
@@ -92,7 +93,7 @@ class _CancelSheetState extends State<_CancelSheet> {
           OasisTextField(
             label: 'Note (optional)',
             controller: _note,
-            hint: 'For example: lamb finished',
+            hint: food ? 'For example: lamb finished' : 'For example: horses resting in the heat',
             inputFormatters: [LengthLimitingTextInputFormatter(120)],
           ),
           const SizedBox(height: OasisSpace.md),

@@ -13,6 +13,22 @@ String checkAdminPhoto(String fileName, int bytes) {
 }
 
 /// Demo admin panel over the same in-memory state the guest, staff and kitchen screens use.
+/// The rules the database enforces on a ride, tour or henna session, checked before saving.
+void checkActivity(AdminActivity a) {
+  if (!RegExp(r'^[a-z0-9-]{1,40}$').hasMatch(a.id)) throw const ValidationFailure('This ride needs a short id.');
+  final name = a.name.trim();
+  if (name.isEmpty || name.length > 80) throw const ValidationFailure('Give it a name (up to 80 letters).');
+  if (a.description.trim().length > 400) throw const ValidationFailure('Keep the description under 400 letters.');
+  if (a.options.isEmpty) throw const ValidationFailure('Add at least one price.');
+  if (a.options.any((o) => o.priceFils < 0)) throw const ValidationFailure('Enter a price of 0 or more.');
+  if (a.options.any((o) => o.minutes != null && o.minutes! <= 0)) {
+    throw const ValidationFailure('Minutes must be more than 0.');
+  }
+  if (a.options.map((o) => o.minutes).toSet().length != a.options.length) {
+    throw const ValidationFailure('Each price needs a different length.');
+  }
+}
+
 class _StaticAdmin implements AdminRepository {
   _StaticAdmin(this._b);
   final StaticBackend _b;
@@ -408,9 +424,29 @@ class _StaticAdmin implements AdminRepository {
 
   @override
   Future<void> saveActivity(AdminActivity activity) async {
-    if (activity.options.any((o) => o.priceFils < 0)) throw const ValidationFailure('Enter a price of 0 or more.');
+    checkActivity(activity);
     await _b._wait();
-    _b._activities = [for (final a in _b._activities) a.id == activity.id ? activity : a];
+    var n = 1;
+    final saved = AdminActivity(
+      id: activity.id,
+      name: activity.name.trim(),
+      kind: activity.kind,
+      station: activity.station.trim(),
+      description: activity.description.trim(),
+      art: activity.art,
+      photo: activity.photo,
+      waitMinutes: activity.waitMinutes,
+      sortOrder: activity.sortOrder,
+      active: activity.active,
+      options: [
+        for (final o in activity.options)
+          (id: o.id ?? activity.id.hashCode + 100 + n++, minutes: o.minutes, priceFils: o.priceFils),
+      ],
+    );
+    final i = _b._activities.indexWhere((a) => a.id == activity.id);
+    _b._activities = i < 0
+        ? [..._b._activities, saved]
+        : [for (final a in _b._activities) a.id == activity.id ? saved : a];
     _b._catalogChanged.add(null);
   }
 

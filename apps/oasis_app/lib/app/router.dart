@@ -161,6 +161,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => AdminDishScreen(dishId: state.pathParameters['id']!),
       ),
       GoRoute(
+        path: '/admin/menu/activity/:id',
+        builder: (_, state) => AdminActivityScreen(activityId: state.pathParameters['id']!),
+      ),
+      GoRoute(
         path: '/admin/menu/offer/:id',
         builder: (_, state) => AdminOfferScreen(offerId: state.pathParameters['id']!),
       ),

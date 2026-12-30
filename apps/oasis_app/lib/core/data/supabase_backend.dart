@@ -670,7 +670,10 @@ class SupabaseAdminRepository implements AdminRepository {
   Future<List<AdminActivity>> activities() => _guard(() async {
     final rows = await _db
         .from('activities')
-        .select('id, name, kind, active, activity_options(id, minutes, price_fils)')
+        .select(
+          'id, name, kind, active, station, description, art, photo, wait_minutes, sort_order, '
+          'activity_options(id, minutes, price_fils)',
+        )
         .order('sort_order');
     return [
       for (final r in rows)
@@ -679,6 +682,12 @@ class SupabaseAdminRepository implements AdminRepository {
           name: r['name'] as String,
           kind: ActivityKind.values.byName(r['kind'] as String),
           active: r['active'] as bool? ?? true,
+          station: (r['station'] as String?) ?? '',
+          description: (r['description'] as String?) ?? '',
+          art: (r['art'] as String?) ?? '',
+          photo: r['photo'] as String?,
+          waitMinutes: (r['wait_minutes'] as num?)?.toInt() ?? 5,
+          sortOrder: (r['sort_order'] as num?)?.toInt() ?? 0,
           options: [
             for (final o in (r['activity_options'] as List? ?? const []).cast<Map<String, dynamic>>())
               (
@@ -691,11 +700,40 @@ class SupabaseAdminRepository implements AdminRepository {
     ];
   });
 
+  // shortcut: the activity and its prices are separate writes, not one transaction; a failure part way
+  // leaves earlier steps saved and the admin saves again. Upgrade to one Postgres function if it bites.
   @override
   Future<void> saveActivity(AdminActivity activity) => _guard(() async {
-    _changedRows(await _db.from('activities').update({'active': activity.active}).eq('id', activity.id).select('id'));
+    checkActivity(activity);
+    await _db.from('activities').upsert({
+      'id': activity.id,
+      'name': activity.name.trim(),
+      'kind': activity.kind.name,
+      'station': activity.station.trim(),
+      'description': activity.description.trim(),
+      'art': activity.art,
+      'photo': activity.photo,
+      'unit_name': activity.unitName,
+      'unit_label': activity.unitLabel,
+      'wait_minutes': activity.waitMinutes,
+      'active': activity.active,
+      'sort_order': activity.sortOrder,
+    });
+    // Removed prices go first, so a new price may reuse a removed length.
+    final keep = [for (final o in activity.options) ?o.id];
+    var gone = _db.from('activity_options').delete().eq('activity_id', activity.id);
+    if (keep.isNotEmpty) gone = gone.not('id', 'in', '(${keep.join(',')})');
+    await gone;
     for (final o in activity.options) {
-      _changedRows(await _db.from('activity_options').update({'price_fils': o.priceFils}).eq('id', o.id).select('id'));
+      if (o.id case final id?) {
+        _changedRows(await _db.from('activity_options').update({'price_fils': o.priceFils}).eq('id', id).select('id'));
+      } else {
+        await _db.from('activity_options').insert({
+          'activity_id': activity.id,
+          'minutes': o.minutes,
+          'price_fils': o.priceFils,
+        });
+      }
     }
     _catalogChanged.add(null);
   });

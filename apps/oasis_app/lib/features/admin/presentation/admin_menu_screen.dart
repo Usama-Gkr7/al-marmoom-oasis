@@ -11,7 +11,7 @@ import '../../../core/widgets/page.dart';
 import '../../staff/presentation/staff_widgets.dart';
 import 'admin_widgets.dart';
 
-/// Dishes, rides and the offers carousel. A change shows in guest, staff and kitchen menus at once.
+/// Dishes, rides and henna, and the offers carousel. A change shows in guest, staff and kitchen menus at once.
 class AdminMenuScreen extends ConsumerStatefulWidget {
   const AdminMenuScreen({super.key});
 
@@ -215,11 +215,17 @@ class _Activities extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        OasisButton(
+          label: 'Add a ride or henna',
+          icon: Icons.add_rounded,
+          onPressed: () => context.push('/admin/menu/activity/new'),
+        ),
+        const SizedBox(height: OasisSpace.md),
         if (acts.isLoading && acts.value == null && !acts.hasError) const LoadingView(),
         if (acts.hasError)
           ErrorView(message: failureMessage(acts.error!), onRetry: () => ref.invalidate(adminActivitiesProvider)),
         if (acts.hasValue && list.isEmpty)
-          const EmptyState(icon: Icons.pets_outlined, title: 'No rides yet', message: 'Rides and henna appear here.'),
+          const EmptyState(icon: Icons.pets_outlined, title: 'No rides yet', message: 'Add the first ride or henna.'),
         for (final a in list)
           Padding(
             padding: const EdgeInsets.only(bottom: OasisSpace.md),
@@ -265,17 +271,16 @@ class _ActivityCardState extends ConsumerState<_ActivityCard> {
       () => ref
           .read(adminRepositoryProvider)
           .saveActivity(
-            AdminActivity(
-              id: a.id,
-              name: a.name,
-              kind: a.kind,
+            a.copyWith(
               active: _active,
               options: [for (final (i, o) in a.options.indexed) (id: o.id, minutes: o.minutes, priceFils: fils[i]!)],
             ),
           ),
       done: '${a.name} saved',
     );
-    if (mounted) setState(() => _busy = false);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    ref.invalidate(adminActivitiesProvider);
   }
 
   @override
@@ -287,7 +292,34 @@ class _ActivityCardState extends ConsumerState<_ActivityCard> {
         children: [
           Row(
             children: [
-              Expanded(child: Text(a.name, style: OasisText.title.copyWith(fontSize: 16))),
+              Expanded(
+                child: Pressable(
+                  onTap: () => context.push('/admin/menu/activity/${a.id}'),
+                  semanticLabel: 'Edit ${a.name}',
+                  child: Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(OasisRadius.small),
+                        child: SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: CatalogImage(art: a.art, photo: a.photo),
+                        ),
+                      ),
+                      const SizedBox(width: OasisSpace.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(a.name, style: OasisText.title.copyWith(fontSize: 16)),
+                            Text('Edit details', style: OasisText.caption),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               _LabelledSwitch(
                 label: 'Bookable',
                 name: a.name,
