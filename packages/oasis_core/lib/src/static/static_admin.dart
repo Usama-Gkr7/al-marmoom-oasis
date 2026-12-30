@@ -451,6 +451,18 @@ class _StaticAdmin implements AdminRepository {
   }
 
   @override
+  Future<bool> deleteActivity(String id) async {
+    await _b._wait();
+    final sold = _b._orderList.any((o) => o.lines.any((l) => l.itemId == id));
+    _b._activities = [
+      for (final a in _b._activities)
+        if (a.id != id) a else if (sold) a.copyWith(active: false),
+    ];
+    _b._catalogChanged.add(null);
+    return !sold;
+  }
+
+  @override
   Future<String> uploadPhoto({required List<int> bytes, required String fileName}) async {
     checkAdminPhoto(fileName, bytes.length);
     await _b._wait();

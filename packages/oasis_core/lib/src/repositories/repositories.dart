@@ -196,6 +196,10 @@ abstract interface class AdminRepository {
   Future<List<AdminActivity>> activities();
   Future<void> saveActivity(AdminActivity activity);
 
+  /// Removes a ride, tour or henna session. One that guests already bought tickets for is kept for
+  /// their history and hidden instead: returns false then.
+  Future<bool> deleteActivity(String id);
+
   /// Uploads a dish or offer photo (JPEG, PNG or WebP, up to 2 MB) and returns its public address.
   Future<String> uploadPhoto({required List<int> bytes, required String fileName});
 

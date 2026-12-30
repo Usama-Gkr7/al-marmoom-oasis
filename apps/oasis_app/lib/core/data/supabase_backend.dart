@@ -90,6 +90,9 @@ class SupabaseBackend {
 // Realtime does the live work; this slow refresh only covers a dropped connection.
 const _refreshEvery = Duration(seconds: 60);
 
+/// How often an open app checks whether an admin changed the menu, rides or offers.
+const _catalogCheckEvery = Duration(seconds: 15);
+
 class SupabaseCatalogRepository implements CatalogRepository {
   SupabaseCatalogRepository(this._db, this._changed);
   final SupabaseClient _db;
@@ -117,8 +120,46 @@ class SupabaseCatalogRepository implements CatalogRepository {
   @override
   Future<List<ComingSoon>> comingSoon() async => CatalogFixtures.comingSoon;
 
+  /// Realtime nudges at once; a light check every [_catalogCheckEvery] also catches what Realtime
+  /// does not deliver, such as a ride an admin hid (the guest can no longer read that row).
   @override
-  Stream<void> changes() => _changed.stream;
+  Stream<void> changes() {
+    String? last;
+    final checked = _poll(_catalogFingerprint, every: _catalogCheckEvery)
+        .handleError((Object _) {})
+        .where((f) {
+          final changed = last != null && f != last;
+          last = f;
+          return changed;
+        })
+        .map((_) {});
+    late final StreamController<void> out;
+    final subs = <StreamSubscription<void>>[];
+    out = StreamController<void>.broadcast(
+      onListen: () => subs.addAll([_changed.stream.listen(out.add), checked.listen(out.add)]),
+      onCancel: () {
+        for (final s in subs) {
+          s.cancel();
+        }
+        subs.clear();
+      },
+    );
+    return out.stream;
+  }
+
+  /// Which dishes, rides and offers a guest can see, and when each last changed. Saving a ride's
+  /// prices also saves the ride row, so its time changes too.
+  Future<String> _catalogFingerprint() async {
+    final parts = await Future.wait([
+      for (final t in ['menu_items', 'activities', 'promos'])
+        _db
+            .from(t)
+            .select('id, updated_at')
+            .order('id')
+            .then((rows) => '$t:${rows.map((r) => '${r['id']}@${r['updated_at']}').join(',')}'),
+    ]);
+    return parts.join('|');
+  }
 
   @override
   Stream<Set<String>> soldOut() => _poll(() async {
@@ -739,6 +780,21 @@ class SupabaseAdminRepository implements AdminRepository {
   });
 
   @override
+  Future<bool> deleteActivity(String id) => _guard(() async {
+    try {
+      _changedRows(await _db.from('activities').delete().eq('id', id).select('id'));
+      _catalogChanged.add(null);
+      return true;
+    } on PostgrestException catch (e) {
+      // Tickets refer to it (orders.activity_id is on delete restrict): keep it, hidden.
+      if (e.code != '23503') rethrow;
+    }
+    _changedRows(await _db.from('activities').update({'active': false}).eq('id', id).select('id'));
+    _catalogChanged.add(null);
+    return false;
+  });
+
+  @override
   Future<String> uploadPhoto({required List<int> bytes, required String fileName}) => _guard(() async {
     final type = checkAdminPhoto(fileName, bytes.length);
     final ext = fileName.split('.').last.toLowerCase();
@@ -1231,7 +1287,7 @@ Future<T> _guard<T>(Future<T> Function() body) async {
 
 /// Reads now, then again every [_refreshEvery], until the listener goes away. A failed read is
 /// reported as an error and the next one is still tried, so a dropped connection recovers.
-Stream<T> _poll<T>(Future<T> Function() read, {Stream<void>? nudge}) {
+Stream<T> _poll<T>(Future<T> Function() read, {Stream<void>? nudge, Duration every = _refreshEvery}) {
   Timer? timer;
   StreamSubscription<void>? nudged;
   late final StreamController<T> controller;
@@ -1247,7 +1303,7 @@ Stream<T> _poll<T>(Future<T> Function() read, {Stream<void>? nudge}) {
   controller = StreamController<T>(
     onListen: () {
       tick();
-      timer = Timer.periodic(_refreshEvery, (_) => tick());
+      timer = Timer.periodic(every, (_) => tick());
       nudged = nudge?.listen((_) => tick());
     },
     onCancel: () {

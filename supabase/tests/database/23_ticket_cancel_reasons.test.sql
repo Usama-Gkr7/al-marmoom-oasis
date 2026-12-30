@@ -1,7 +1,7 @@
 -- Ride and henna tickets have their own cancel reasons; food keeps its own. An admin adds a new ride.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(7);
+select plan(8);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'sara@example.com'),
@@ -41,6 +41,13 @@ select is((select count(*)::int from public.activity_options where activity_id =
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
 select is((public.place_order('[{"item_id":"bridal-henna","quantity":2}]'::jsonb, 'key-ticket-3') -> 'orders' -> 0 ->> 'total_fils')::int,
   30000, 'a guest books it at the server price');
+
+-- Stopped by the admin: no new tickets, whatever the app still shows.
+select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
+update public.activities set active = false where id = 'bridal-henna';
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+select throws_ok($$ select public.place_order('[{"item_id":"bridal-henna","quantity":1}]'::jsonb, 'key-ticket-4') $$,
+  'PT404', 'NOT_FOUND', 'a stopped henna session cannot be booked');
 
 select * from finish();
 rollback;

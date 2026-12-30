@@ -508,8 +508,43 @@ class _ActivityFormState extends ConsumerState<_ActivityForm> {
       ),
       const SizedBox(height: OasisSpace.lg),
       OasisButton(label: _old == null ? 'Add it' : 'Save', loading: _busy, onPressed: _save),
+      if (_old != null) ...[
+        const SizedBox(height: OasisSpace.sm),
+        OasisButton(label: 'Remove', style: OasisButtonStyle.ghost, onPressed: _busy ? null : _remove),
+      ],
     ],
   );
+
+  Future<void> _remove() async {
+    final a = _old!;
+    final yes = await showOasisConfirm(
+      context,
+      title: 'Remove ${a.name}?',
+      message:
+          'Guests and staff will no longer see it. If guests already bought tickets, it is kept '
+          'for their history and only stopped.',
+      confirmLabel: 'Remove',
+      cancelLabel: 'Keep it',
+      icon: Icons.delete_outline_rounded,
+      destructive: true,
+    );
+    if (!yes || !mounted) return;
+    setState(() => _busy = true);
+    final bool removed;
+    try {
+      removed = await ref.read(adminRepositoryProvider).deleteActivity(a.id);
+    } on AppFailure catch (e) {
+      if (mounted) {
+        setState(() => _busy = false);
+        showFailure(context, e);
+      }
+      return;
+    }
+    if (!mounted) return;
+    showOasisToast(context, title: removed ? '${a.name} removed' : '${a.name} stopped (it has tickets)');
+    ref.invalidate(adminActivitiesProvider);
+    context.pop();
+  }
 }
 
 /// Edit a carousel offer, or add one when [offerId] is "new".

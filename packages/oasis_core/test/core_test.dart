@@ -152,6 +152,15 @@ void main() {
       expect((await b.admin.activities()).firstWhere((a) => a.id == 'bridal-henna').options.single.id, isNotNull);
     });
 
+    test('a removed ride leaves the guest list; stopping one hides it too', () async {
+      expect(await b.admin.deleteActivity('pony'), isTrue);
+      expect((await b.catalog.activities()).any((a) => a.id == 'pony'), isFalse);
+      expect((await b.admin.activities()).any((a) => a.id == 'pony'), isFalse);
+      final camel = (await b.admin.activities()).firstWhere((a) => a.id == 'camel');
+      await b.admin.saveActivity(camel.copyWith(active: false));
+      expect((await b.catalog.activities()).any((a) => a.id == 'camel'), isFalse);
+    });
+
     test('a ride needs a price and a different length for each price', () async {
       AdminActivity ride(List<AdminActivityOption> options) =>
           AdminActivity(id: 'sunset', name: 'Sunset ride', kind: ActivityKind.ride, options: options);

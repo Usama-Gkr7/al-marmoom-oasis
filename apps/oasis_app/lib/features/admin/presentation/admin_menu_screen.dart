@@ -258,6 +258,25 @@ class _ActivityCardState extends ConsumerState<_ActivityCard> {
     super.dispose();
   }
 
+  // Turning booking on or off saves at once, like a dish's switches: no Save to forget.
+  Future<void> _setActive(bool v) async {
+    setState(() {
+      _active = v;
+      _busy = true;
+    });
+    final ok = await runAdminAction(
+      context,
+      () => ref.read(adminRepositoryProvider).saveActivity(widget.activity.copyWith(active: v)),
+      done: v ? '${widget.activity.name} can be booked' : '${widget.activity.name} is stopped',
+    );
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      if (!ok) _active = !v;
+    });
+    ref.invalidate(adminActivitiesProvider);
+  }
+
   Future<void> _save() async {
     final a = widget.activity;
     final fils = [for (final c in _prices) Money.parse(c.text)];
@@ -312,7 +331,10 @@ class _ActivityCardState extends ConsumerState<_ActivityCard> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(a.name, style: OasisText.title.copyWith(fontSize: 16)),
-                            Text('Edit details', style: OasisText.caption),
+                            Text(
+                              _active ? 'Edit details' : 'Stopped: guests cannot book it · Edit details',
+                              style: OasisText.caption.copyWith(color: _active ? null : OasisColors.danger),
+                            ),
                           ],
                         ),
                       ),
@@ -320,12 +342,7 @@ class _ActivityCardState extends ConsumerState<_ActivityCard> {
                   ),
                 ),
               ),
-              _LabelledSwitch(
-                label: 'Bookable',
-                name: a.name,
-                value: _active,
-                onChanged: (v) => setState(() => _active = v),
-              ),
+              _LabelledSwitch(label: 'Bookable', name: a.name, value: _active, onChanged: _busy ? null : _setActive),
             ],
           ),
           for (final (i, o) in a.options.indexed)

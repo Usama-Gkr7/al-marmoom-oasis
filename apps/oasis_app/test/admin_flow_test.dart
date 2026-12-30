@@ -175,6 +175,23 @@ void main() {
     expect((await t.runAsync(() => backend.admin.activities()))!.last.name, 'Bridal henna');
   });
 
+  testWidgets('the Bookable switch stops a ride at once, with no Save to press', (t) async {
+    final (_, c) = await _admin(t);
+    c.read(routerProvider).go('/admin/menu');
+    await _settle(t);
+    await t.tap(find.text('Rides & henna'));
+    await _settle(t);
+    final card = find.ancestor(of: find.text('Camel ride'), matching: find.byType(GlassCard));
+    final toggle = find.descendant(of: card, matching: find.byType(Switch));
+    await t.ensureVisible(toggle);
+    await t.pump();
+    await t.tap(toggle);
+    await _settle(t);
+    final acts = await t.runAsync(() => c.read(activitiesProvider.future));
+    expect(acts!.any((a) => a.id == 'camel'), isFalse);
+    expect(find.textContaining('Stopped: guests cannot book it'), findsOneWidget);
+  });
+
   test('a photo of the wrong type or over 2 MB is refused with a clear message', () async {
     final backend = StaticBackend(simulate: false, latency: Duration.zero);
     addTearDown(backend.dispose);
