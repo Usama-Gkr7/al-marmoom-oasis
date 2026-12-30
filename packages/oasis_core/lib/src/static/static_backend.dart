@@ -263,30 +263,6 @@ class _StaticCatalog implements CatalogRepository {
 
   @override
   Stream<void> changes() => _b._catalogChanged.stream;
-
-  @override
-  Stream<RightNow> watchRightNow() async* {
-    RightNow now() {
-      final waiting = <String, int>{for (final a in _b._activities) a.id: 0};
-      for (final o in _b._orderList.where((o) => o.type == OrderType.activity && o.status == OrderStatus.paid)) {
-        final id = o.lines.first.itemId;
-        waiting[id] = (waiting[id] ?? 0) + o.lines.fold(0, (s, l) => s + l.quantity);
-      }
-      return RightNow(
-        kitchenMinutes: (_b._settingValues['food_prep_minutes'] ?? 15).toInt(),
-        kitchenOpen: _b._orderList
-            .where((o) => o.type == OrderType.food && (o.status == OrderStatus.paid || o.status == OrderStatus.cooking))
-            .length,
-        waiting: waiting,
-      );
-    }
-
-    yield now();
-    await for (final _ in _b._orders.stream) {
-      yield now();
-    }
-  }
-
   @override
   Future<List<ComingSoon>> comingSoon() async => CatalogFixtures.comingSoon;
   @override

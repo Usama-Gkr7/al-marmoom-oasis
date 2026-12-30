@@ -91,17 +91,6 @@ class Activity {
   int get fromPriceFils => options.map((o) => o.priceFils).reduce((a, b) => a < b ? a : b);
 }
 
-/// What is happening at the oasis right now: the kitchen's usual wait and the line for each ride,
-/// tour and henna session (riders or hands waiting, keyed by activity id). Counts only.
-class RightNow {
-  const RightNow({required this.kitchenMinutes, required this.kitchenOpen, required this.waiting});
-  final int kitchenMinutes;
-
-  /// Food orders the kitchen has not finished.
-  final int kitchenOpen;
-  final Map<String, int> waiting;
-}
-
 enum PromoAction { openItem, addDeal, openRides, openActivity, notify }
 
 /// A slide in the heritage offers carousel.

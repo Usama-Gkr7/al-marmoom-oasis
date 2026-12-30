@@ -14,7 +14,6 @@ import '../../../core/widgets/catalog_sheets.dart';
 import '../../../core/widgets/catalog_widgets.dart';
 import '../../../core/widgets/item_grid.dart';
 import 'promo_carousel.dart';
-import 'right_now.dart';
 import 'search_screen.dart';
 
 /// Explore: a big title that shrinks into a frosted bar with the section tabs pinned under it, the
@@ -91,12 +90,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                       ),
                     const SizedBox(height: 14),
                     _SearchBar(onTap: _search),
-                    const SizedBox(height: 14),
-                    const RightNowStrip(),
-                    if (filter.tab == ExploreTab.menu || filter.tab == ExploreTab.bites) ...[
-                      const SizedBox(height: 10),
-                      const OrderAgainCard(),
-                    ],
                     const SizedBox(height: 14),
                     GestureDetector(
                       behavior: HitTestBehavior.translucent,

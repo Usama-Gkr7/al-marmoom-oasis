@@ -67,9 +67,6 @@ final promosProvider = FutureProvider<List<Promo>>((ref) {
   ref.watch(catalogVersionProvider);
   return ref.watch(catalogRepositoryProvider).promos();
 });
-
-/// The kitchen wait and ride queues for Explore's "Right now" strip.
-final rightNowProvider = StreamProvider<RightNow>((ref) => ref.watch(catalogRepositoryProvider).watchRightNow());
 final soldOutProvider = StreamProvider<Set<String>>((ref) => ref.watch(catalogRepositoryProvider).soldOut());
 
 /// Restarts when the signed-in guest changes, so a new sign-in shows its own wallet at once.
