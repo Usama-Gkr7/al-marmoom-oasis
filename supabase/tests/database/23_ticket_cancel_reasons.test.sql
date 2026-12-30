@@ -14,9 +14,9 @@ select private.credit_wallet('11111111-1111-1111-1111-111111111111', 'card_top_u
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
 create temp table t on commit drop as
-  select public.place_order('[{"item_id":"horse","minutes":30,"quantity":1}]'::jsonb, 'key-t-1') as r;
+  select public.place_order('[{"item_id":"horse","minutes":30,"quantity":1}]'::jsonb, 'key-ticket-1') as r;
 create temp table f on commit drop as
-  select public.place_order('[{"item_id":"karak","quantity":1}]'::jsonb, 'key-t-2') as r;
+  select public.place_order('[{"item_id":"karak","quantity":1}]'::jsonb, 'key-ticket-2') as r;
 grant select on t, f to authenticated;
 
 select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
@@ -39,7 +39,7 @@ insert into public.activity_options (activity_id, minutes, price_fils) values ('
 select is((select count(*)::int from public.activity_options where activity_id = 'bridal-henna'), 1, 'an admin adds a henna session');
 
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
-select is((public.place_order('[{"item_id":"bridal-henna","quantity":2}]'::jsonb, 'key-t-3') -> 'orders' -> 0 ->> 'total_fils')::int,
+select is((public.place_order('[{"item_id":"bridal-henna","quantity":2}]'::jsonb, 'key-ticket-3') -> 'orders' -> 0 ->> 'total_fils')::int,
   30000, 'a guest books it at the server price');
 
 select * from finish();
