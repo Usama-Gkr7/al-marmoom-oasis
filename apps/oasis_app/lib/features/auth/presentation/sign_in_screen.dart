@@ -5,7 +5,7 @@ import 'package:oasis_ui/oasis_ui.dart';
 
 import '../../../core/providers/providers.dart';
 import '../../../core/providers/session.dart';
-import '../../../core/widgets/oasis_photo.dart';
+import '../../../core/widgets/catalog_image.dart';
 import '../../../core/widgets/page.dart';
 
 /// One screen for sign in and sign up: email, then a one-time code.
@@ -45,15 +45,46 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     return OasisPage(
-      bottomPadding: 32,
+      bottomPadding: 28,
       children: [
-        const _WelcomeHero(),
-        const SizedBox(height: 28),
-        Semantics(header: true, child: Text('Sign in or sign up', style: OasisText.headingLarge)),
         const SizedBox(height: 8),
+        Semantics(
+          label: 'Al Marmoom Oasis',
+          child: ExcludeSemantics(
+            child: Row(
+              children: [
+                OasisLogoMark(size: 34, onDark: OasisColors.isDark),
+                const SizedBox(width: 10),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const OasisArabicName(size: 17),
+                    Text(
+                      'AL MARMOOM OASIS',
+                      style: OasisText.micro.copyWith(fontWeight: FontWeight.w700, letterSpacing: 2.6),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 22),
+        const _PhotoCluster(),
+        const SizedBox(height: 22),
+        Text('Sign in or sign up', style: OasisText.label.copyWith(color: OasisColors.muted)),
+        const SizedBox(height: 6),
+        Semantics(
+          header: true,
+          child: Text(
+            'Coffee, camels and henna, paid from one wallet',
+            style: OasisText.headingLarge.copyWith(fontSize: 32, height: 1.1),
+          ),
+        ),
+        const SizedBox(height: 10),
         Text(
-          'Enter your email and we’ll send you a one-time code. No password needed, and new accounts are created automatically.',
-          style: OasisText.caption.copyWith(fontSize: 14),
+          'Enter your email and we’ll send you a 6-digit code. No password needed, and new accounts are created automatically.',
+          style: OasisText.caption.copyWith(fontSize: 14, color: OasisColors.inkSoft),
         ),
         const SizedBox(height: 20),
         OasisTextField(
@@ -67,26 +98,32 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           onSubmitted: (_) => _send(),
           errorText: _error,
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         OasisButton(label: 'Send code', loading: _busy, onPressed: _send),
-        const SizedBox(height: 22),
-        GlassCard(
-          borderColor: OasisColors.accent.withValues(alpha: 0.4),
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              BrandIcon(Icons.wifi_off_rounded, size: 22, color: OasisColors.ink),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'No mobile data at the oasis? Join the counter queue and our staff will place your order for you.',
-                  style: OasisText.caption.copyWith(color: OasisColors.ink),
-                ),
+        const SizedBox(height: 20),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            BrandIcon(Icons.wifi_off_rounded, size: 18, color: OasisColors.muted),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'No mobile data at the oasis? Join the counter queue and our staff will place your order for you.',
+                style: OasisText.caption,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 28),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            BrandIcon(Icons.lock_outline_rounded, size: 14, color: OasisColors.muted),
+            const SizedBox(width: 6),
+            Text('Secure sign-in · Al Marmoom Oasis', style: OasisText.caption.copyWith(fontSize: 12)),
+          ],
+        ),
+        const SizedBox(height: 8),
         Text(
           'One sign-in for guests, staff, kitchen and admin. Your account type decides which app opens.\nBy continuing you agree to the Terms and Privacy Policy.',
           textAlign: TextAlign.center,
@@ -97,57 +134,36 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   }
 }
 
-/// The oasis at dusk with the logo and a royal welcome, above the sign-in form.
-class _WelcomeHero extends StatelessWidget {
-  const _WelcomeHero();
+/// Three round photos of what the wallet pays for: coffee, a camel ride and henna.
+class _PhotoCluster extends StatelessWidget {
+  const _PhotoCluster();
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(OasisRadius.hero),
-      child: SizedBox(
-        height: 260,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            const OasisPhoto(OasisPhoto.dusk, alignment: Alignment(0, 0.15)),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x990B0A09), Color(0x000B0A09), Color(0xCC0B0A09)],
-                  stops: [0, 0.4, 1],
-                ),
-              ),
-            ),
-            const Positioned(
-              left: 20,
-              top: 18,
-              child: Row(
-                children: [OasisLogoMark(size: 32, onDark: true), SizedBox(width: 10), OasisArabicName(size: 18)],
-              ),
-            ),
-            Positioned(
-              left: 20,
-              right: 20,
-              bottom: 18,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Welcome to the oasis',
-                    style: OasisText.headingLarge.copyWith(color: OasisColors.onInk, fontSize: 30),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Dining, rides and rewards at Al Marmoom, Al Qudra',
-                    style: OasisText.caption.copyWith(color: OasisColors.onInkMuted),
-                  ),
-                ],
-              ),
-            ),
-          ],
+    Widget plate(String name, double size) => Container(
+      width: size,
+      height: size,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: OasisColors.surface),
+      child: ClipOval(
+        child: CatalogImage(art: name, photo: name),
+      ),
+    );
+    // Drawn for a 356 px wide column and scaled to the screen, so the circles keep their overlap.
+    return ExcludeSemantics(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: SizedBox(
+          width: 356,
+          height: 190,
+          child: Stack(
+            children: [
+              Positioned(left: 0, top: 30, child: plate('coffee', 150)),
+              Positioned(left: 110, top: 0, child: plate('camel', 170)),
+              Positioned(left: 236, top: 56, child: plate('henna', 120)),
+            ],
+          ),
         ),
       ),
     );
