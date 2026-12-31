@@ -181,9 +181,9 @@ class _LinkRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
     onTap: () => context.push(route),
-    semanticLabel: title,
     scale: 0.99,
-    child: Padding(
+    child: Container(
+      constraints: const BoxConstraints(minHeight: OasisSize.tap),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         children: [

@@ -69,7 +69,8 @@ class OasisTextField extends StatelessWidget {
               ],
               Expanded(
                 child: Semantics(
-                  label: showLabel ? null : label,
+                  // A hint with the same words already names the field; reading both says it twice.
+                  label: showLabel || label == hint ? null : label,
                   child: TextField(
                     controller: controller,
                     autofocus: autofocus,

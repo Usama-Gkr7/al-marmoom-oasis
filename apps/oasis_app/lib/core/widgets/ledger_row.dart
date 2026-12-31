@@ -18,32 +18,36 @@ class LedgerRow extends StatelessWidget {
       LedgerKind.refund => Icons.account_balance_wallet_outlined,
     };
     final t = TimeOfDay.fromDateTime(entry.at);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: GlassCard(
-        radius: OasisRadius.row,
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            PorcelainTile(icon: icon),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(entry.title, style: OasisText.title.copyWith(fontSize: 14)),
-                  Text(
-                    '${entry.detail} · ${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}',
-                    style: OasisText.caption.copyWith(fontSize: 12),
-                  ),
-                ],
+    // One screen-reader item per line, not the whole history as one.
+    return Semantics(
+      container: true,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: GlassCard(
+          radius: OasisRadius.row,
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              PorcelainTile(icon: icon),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(entry.title, style: OasisText.title.copyWith(fontSize: 14)),
+                    Text(
+                      '${entry.detail} · ${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}',
+                      style: OasisText.caption.copyWith(fontSize: 12),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Text(
-              '${incoming ? '+' : '−'}${Money.format(entry.amountFils.abs())}',
-              style: OasisText.number.copyWith(fontSize: 15, color: incoming ? OasisColors.success : OasisColors.ink),
-            ),
-          ],
+              Text(
+                '${incoming ? '+' : '−'}${Money.format(entry.amountFils.abs())}',
+                style: OasisText.number.copyWith(fontSize: 15, color: incoming ? OasisColors.success : OasisColors.ink),
+              ),
+            ],
+          ),
         ),
       ),
     );

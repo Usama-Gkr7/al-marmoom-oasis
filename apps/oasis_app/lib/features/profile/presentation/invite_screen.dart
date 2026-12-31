@@ -40,7 +40,8 @@ class InviteScreen extends ConsumerWidget {
               opacity: 0.2,
               color: const Color(0xFFFFE2A0),
               child: Container(
-                height: 177,
+                // Grows with the text (it wraps to three lines, more with larger text sizes).
+                constraints: const BoxConstraints(minHeight: 177),
                 width: double.infinity,
                 decoration: const BoxDecoration(
                   gradient: RadialGradient(
@@ -127,10 +128,9 @@ class InviteScreen extends ConsumerWidget {
                 ),
                 Pressable(
                   onTap: () => copy(code, 'Code'),
-                  semanticLabel: 'Copy code',
                   scale: 0.95,
                   child: Container(
-                    height: 40,
+                    height: OasisSize.tap,
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     decoration: BoxDecoration(color: OasisColors.black, borderRadius: BorderRadius.circular(13)),
                     child: Row(
@@ -153,7 +153,7 @@ class InviteScreen extends ConsumerWidget {
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.fromLTRB(14, 0, 4, 0),
-          height: OasisSize.field,
+          height: OasisSize.tap,
           decoration: BoxDecoration(
             color: OasisColors.glassFill,
             borderRadius: BorderRadius.circular(14),

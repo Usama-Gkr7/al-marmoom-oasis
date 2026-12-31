@@ -82,7 +82,6 @@ class ActionTile extends StatelessWidget {
     final fg = dark ? OasisColors.onInk : OasisColors.ink;
     return Pressable(
       onTap: onTap,
-      semanticLabel: label,
       child: Container(
         constraints: const BoxConstraints(minHeight: 88),
         padding: const EdgeInsets.all(OasisSpace.md),

@@ -216,14 +216,16 @@ abstract final class OasisSpace {
 
 /// Control sizes, close to iPhone apps. Visible sizes; every tap area stays 44 or more.
 abstract final class OasisSize {
-  static const button = 42.0;
-  static const field = 40.0;
+  // Buttons and fields are at least a 44 pt tap target (Apple's minimum).
+  static const button = 44.0;
+  static const field = 44.0;
   static const search = 34.0;
   static const tabs = 30.0;
   static const chip = 28.0;
   static const iconButton = 32.0;
   static const tap = 44.0;
-  static const nav = 48.0;
+  // 5 px padding on each side leaves the dock's buttons 44 tall.
+  static const nav = 54.0;
   static const navIcon = 19.0;
   static const icon = 17.0;
 }

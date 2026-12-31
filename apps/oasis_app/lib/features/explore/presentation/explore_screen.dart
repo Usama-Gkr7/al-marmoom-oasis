@@ -72,6 +72,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 pinned: true,
                 delegate: _ExploreHeader(
                   top: MediaQuery.paddingOf(context).top,
+                  // The tabs row grows with larger text sizes (20 is about one line of tab text).
+                  tabs: 46 + MediaQuery.textScalerOf(context).scale(20) - 20,
                   padH: padH,
                   tab: filter.tab.index,
                   dark: Theme.of(context).brightness == Brightness.dark,
@@ -88,9 +90,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                         scroll: _scroll,
                         child: PromoCarousel(promos: promos, onAction: (p) => openPromo(context, ref, p)),
                       ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 9),
                     _SearchBar(onTap: _search),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 9),
                     GestureDetector(
                       behavior: HitTestBehavior.translucent,
                       onHorizontalDragEnd: _swipe,
@@ -130,6 +132,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
 class _ExploreHeader extends SliverPersistentHeaderDelegate {
   _ExploreHeader({
     required this.top,
+    required this.tabs,
     required this.padH,
     required this.tab,
     required this.dark,
@@ -138,6 +141,9 @@ class _ExploreHeader extends SliverPersistentHeaderDelegate {
   });
 
   final double top;
+
+  /// Height of the section tabs row.
+  final double tabs;
   final double padH;
   final int tab;
 
@@ -148,12 +154,11 @@ class _ExploreHeader extends SliverPersistentHeaderDelegate {
 
   static const _big = 56.0;
   static const _small = 44.0;
-  static const _tabs = 46.0;
 
   @override
-  double get maxExtent => top + _big + _tabs;
+  double get maxExtent => top + _big + tabs;
   @override
-  double get minExtent => top + _small + _tabs;
+  double get minExtent => top + _small + tabs;
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
@@ -215,7 +220,7 @@ class _ExploreHeader extends SliverPersistentHeaderDelegate {
           left: padH,
           right: padH,
           bottom: 0,
-          height: _tabs,
+          height: tabs,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 7),
             child: SegmentedTabs(labels: const ['Menu', 'Bites', 'Henna', 'Rides'], index: tab, onChanged: onTab),
@@ -226,7 +231,8 @@ class _ExploreHeader extends SliverPersistentHeaderDelegate {
   }
 
   @override
-  bool shouldRebuild(_ExploreHeader old) => old.top != top || old.padH != padH || old.tab != tab || old.dark != dark;
+  bool shouldRebuild(_ExploreHeader old) =>
+      old.top != top || old.tabs != tabs || old.padH != padH || old.tab != tab || old.dark != dark;
 }
 
 /// The offer banner, tied to the scroll: it eases back and fades as the page moves up, and
@@ -268,13 +274,17 @@ class _SearchBar extends StatelessWidget {
         onTap: onTap,
         semanticLabel: 'Search dishes and rides',
         scale: 0.99,
-        child: const AbsorbPointer(
-          child: ExcludeSemantics(
-            child: OasisTextField(
-              label: 'Search dishes and rides',
-              showLabel: false,
-              hint: 'Search dishes and rides',
-              icon: Icons.search_rounded,
+        // The field is drawn 34 tall; the invisible padding makes the tap area 44.
+        child: const Padding(
+          padding: EdgeInsets.symmetric(vertical: (OasisSize.tap - OasisSize.search) / 2),
+          child: AbsorbPointer(
+            child: ExcludeSemantics(
+              child: OasisTextField(
+                label: 'Search dishes and rides',
+                showLabel: false,
+                hint: 'Search dishes and rides',
+                icon: Icons.search_rounded,
+              ),
             ),
           ),
         ),
@@ -328,7 +338,8 @@ class _TabBody extends ConsumerWidget {
                       ],
                     ),
                   ),
-                const SizedBox(height: 14),
+                // The chips carry 8 px of invisible tap area below them.
+                const SizedBox(height: 6),
                 if (items.isEmpty)
                   EmptyState(
                     icon: Icons.search_off_rounded,

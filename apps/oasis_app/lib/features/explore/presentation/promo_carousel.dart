@@ -116,7 +116,8 @@ class _PromoCarouselState extends State<PromoCarousel> with SingleTickerProvider
           ],
         ),
         radius: 26,
-        height: height,
+        // Taller with larger text sizes, so the offer's title and line still fit.
+        height: MediaQuery.textScalerOf(context).scale(height),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(26),
           child: Stack(

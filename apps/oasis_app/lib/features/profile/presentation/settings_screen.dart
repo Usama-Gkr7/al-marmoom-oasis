@@ -222,8 +222,7 @@ class _InfoRow extends StatelessWidget {
         ],
       ),
     );
-    return onTap == null
-        ? Semantics(label: title, child: row)
-        : Pressable(onTap: onTap, semanticLabel: title, scale: 0.99, child: row);
+    // The row's own text names it; a row that does nothing is read as one item.
+    return onTap == null ? MergeSemantics(child: row) : Pressable(onTap: onTap, scale: 0.99, child: row);
   }
 }

@@ -135,7 +135,6 @@ class OasisLink extends StatelessWidget {
   Widget build(BuildContext context) {
     return Pressable(
       onTap: onPressed,
-      semanticLabel: label,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: OasisSize.tap, minWidth: OasisSize.tap),
         child: Center(
@@ -165,7 +164,6 @@ class OasisTextAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return Pressable(
       onTap: onPressed,
-      semanticLabel: label,
       scale: 0.95,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: OasisSize.tap, minWidth: OasisSize.tap),
@@ -289,6 +287,9 @@ class AddStepper extends StatelessWidget {
   /// The dish, for screen readers ("Add The Visit Meal").
   final String name;
 
+  /// How far in from the taps' outer edges the pill is drawn, so it looks as before.
+  static const _stepInset = 10.0;
+
   @override
   Widget build(BuildContext context) {
     final fill = OasisColors.isDark
@@ -309,12 +310,16 @@ class AddStepper extends StatelessWidget {
             : SizedBox(
                 key: const ValueKey('stepper'),
                 height: OasisSize.tap,
-                child: Center(
-                  child: GlassBox(
-                    style: fill,
-                    radius: 10,
-                    height: 26,
-                    child: Row(
+                // The pill is drawn 26 tall; the − and + taps sit on top of it, 44 by 44 each.
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Positioned(
+                      left: _stepInset,
+                      right: _stepInset,
+                      child: GlassBox(style: fill, radius: 10, height: 26),
+                    ),
+                    Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _StepTap(icon: Icons.remove_rounded, label: 'One less $name', onTap: onRemove),
@@ -335,7 +340,7 @@ class AddStepper extends StatelessWidget {
                         _StepTap(icon: Icons.add_rounded, label: 'One more $name', onTap: onAdd),
                       ],
                     ),
-                  ),
+                  ],
                 ),
               ),
       ),
@@ -359,9 +364,9 @@ class _StepTap extends StatelessWidget {
           },
     semanticLabel: label,
     scale: 0.85,
-    // The glyph is small; the tap area reaches out to 44 tall over the pill's edge.
+    // The glyph is small; the tap area reaches past the pill's edges.
     child: SizedBox(
-      width: 30,
+      width: OasisSize.tap,
       height: OasisSize.tap,
       child: Center(child: BrandIcon(icon, color: OasisColors.onInk, size: 16)),
     ),

@@ -1,3 +1,5 @@
+import 'dart:math' show pow;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -90,7 +92,8 @@ class _TopUpScreenState extends ConsumerState<TopUpScreen> {
           padding: EdgeInsets.zero,
           mainAxisSpacing: 10,
           crossAxisSpacing: 10,
-          childAspectRatio: 1.55,
+          // Taller tiles with larger text sizes, so the three lines always fit.
+          childAspectRatio: 1.55 / pow(MediaQuery.textScalerOf(context).scale(1), 1.3),
           children: [
             for (final p in packages)
               GlassCard(
@@ -136,7 +139,6 @@ class _TopUpScreenState extends ConsumerState<TopUpScreen> {
               selected: _method == m,
               child: GlassCard(
                 onTap: () => setState(() => _method = m),
-                semanticLabel: m.label,
                 radius: OasisRadius.row,
                 borderColor: _method == m ? OasisColors.accent : null,
                 padding: const EdgeInsets.all(12),

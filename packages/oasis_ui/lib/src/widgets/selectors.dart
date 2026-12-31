@@ -23,22 +23,25 @@ class OasisChip extends StatelessWidget {
       selected: selected,
       child: Pressable(
         onTap: onTap,
-        semanticLabel: label,
-        child: PopOnChange(
-          trigger: selected,
-          duration: const Duration(milliseconds: 450),
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 220),
-            child: GlassBox(
-              key: ValueKey(selected),
-              style: selected ? GlassStyle.ink : GlassStyle.card,
-              radius: OasisRadius.pill,
-              height: OasisSize.chip,
-              padding: const EdgeInsets.symmetric(horizontal: 13),
-              alignment: Alignment.center,
-              child: Text(
-                label,
-                style: OasisText.label.copyWith(color: selected ? OasisColors.onInk : OasisColors.ink),
+        // Drawn 28 tall; the invisible padding makes the tap area 44.
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: (OasisSize.tap - OasisSize.chip) / 2),
+          child: PopOnChange(
+            trigger: selected,
+            duration: const Duration(milliseconds: 450),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              child: GlassBox(
+                key: ValueKey(selected),
+                style: selected ? GlassStyle.ink : GlassStyle.card,
+                radius: OasisRadius.pill,
+                height: OasisSize.chip,
+                padding: const EdgeInsets.symmetric(horizontal: 13),
+                alignment: Alignment.center,
+                child: Text(
+                  label,
+                  style: OasisText.label.copyWith(color: selected ? OasisColors.onInk : OasisColors.ink),
+                ),
               ),
             ),
           ),
@@ -66,18 +69,16 @@ class SegmentedTabs extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     final style = OasisText.body.copyWith(fontWeight: FontWeight.w600);
     // Each tab is its label's width, at least a tap target wide; the bar sits under its middle.
-    final widths = [
+    final painters = [
       for (final l in labels)
-        max(
-          OasisSize.tap,
-          (TextPainter(
-            text: TextSpan(text: l, style: style),
-            textDirection: TextDirection.ltr,
-            textScaler: scaler,
-            maxLines: 1,
-          )..layout()).width,
-        ),
+        TextPainter(
+          text: TextSpan(text: l, style: style),
+          textDirection: TextDirection.ltr,
+          textScaler: scaler,
+          maxLines: 1,
+        )..layout(),
     ];
+    final widths = [for (final p in painters) max(OasisSize.tap, p.width)];
     var left = 0.0;
     for (var i = 0; i < index && i < widths.length; i++) {
       left += widths[i] + _gap;
@@ -85,7 +86,8 @@ class SegmentedTabs extends StatelessWidget {
     final barLeft = widths.isEmpty ? 0.0 : left + widths[index.clamp(0, widths.length - 1)] / 2 - _bar / 2;
     final reduce = MediaQuery.disableAnimationsOf(context);
     return Container(
-      height: OasisSize.tabs + 4,
+      // Grows with larger text sizes instead of a fixed height.
+      constraints: const BoxConstraints(minHeight: OasisSize.tabs + 4),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: OasisColors.line)),
       ),
@@ -109,6 +111,7 @@ class SegmentedTabs extends StatelessWidget {
                       child: SizedBox(
                         width: widths[i],
                         child: Column(
+                          mainAxisSize: MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
                             AnimatedDefaultTextStyle(

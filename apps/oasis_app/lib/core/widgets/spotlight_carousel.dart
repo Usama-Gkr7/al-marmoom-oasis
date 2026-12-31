@@ -75,7 +75,8 @@ class _SpotlightCarouselState extends State<SpotlightCarousel> {
     return Column(
       children: [
         SizedBox(
-          height: widget.height,
+          // Taller with larger text sizes, so the tag, name and price still fit.
+          height: MediaQuery.textScalerOf(context).scale(widget.height),
           child: PageView.builder(
             controller: _pages,
             clipBehavior: Clip.none,

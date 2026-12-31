@@ -57,8 +57,8 @@ class _TierRow extends StatelessWidget {
       label: '${tier.label} tier, from ${tier.minPoints} points. $status',
       child: ExcludeSemantics(
         child: Container(
-          height: 84,
-          padding: const EdgeInsets.symmetric(horizontal: 18),
+          constraints: const BoxConstraints(minHeight: 84),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           decoration: BoxDecoration(
             gradient: OasisGradients.black,
             borderRadius: BorderRadius.circular(OasisRadius.card),

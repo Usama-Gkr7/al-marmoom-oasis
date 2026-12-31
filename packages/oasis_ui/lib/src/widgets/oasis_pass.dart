@@ -44,6 +44,7 @@ class OasisPass extends StatelessWidget {
   static const radius = 18.0;
   static const stubWidth = 80.0;
   static const _notch = 10.0;
+  static const _maxTextScale = 1.15;
   static const _ink = Color(0xFFFFFFFF);
   static const _soft = Color(0xB8FFFFFF);
 
@@ -75,151 +76,156 @@ class OasisPass extends StatelessWidget {
     return Semantics(
       label: '$tierLabel pass. ${_group(points)} points, AED ${_group(walletAed)} in your wallet, $nextLabel',
       child: ExcludeSemantics(
-        child: SizedBox(
-          height: height,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: _Piece(
-                  shape: const _TicketPiece(side: _Side.main, radius: radius, notch: _notch),
-                  night: night,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [Color(0xFF1B1B1E), Color(0xFF0C0C0D)],
+        // A fixed-size card, like a bank card: its text grows only a little with larger text sizes
+        // (the label above reads everything out, and the same figures show at full size elsewhere).
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: _maxTextScale,
+          child: SizedBox(
+            height: height,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _Piece(
+                    shape: const _TicketPiece(side: _Side.main, radius: radius, notch: _notch),
+                    night: night,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [Color(0xFF1B1B1E), Color(0xFF0C0C0D)],
+                            ),
                           ),
                         ),
-                      ),
-                      const RepaintBoundary(child: CustomPaint(painter: _LatticePainter())),
-                      // A soft band of light that sweeps the lattice as the pass tilts.
-                      _Lit(
-                        builder: (light) => light == Offset.zero
-                            ? const SizedBox.shrink()
-                            : DecoratedBox(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment(-1.6 + light.dx * 3, -1),
-                                    end: Alignment(0.4 + light.dx * 3, 1),
-                                    colors: [
-                                      const Color(0x00FFFFFF),
-                                      metal(finish)[0].withValues(alpha: (light.distance * 0.32).clamp(0.0, 0.14)),
-                                      const Color(0x00FFFFFF),
+                        const RepaintBoundary(child: CustomPaint(painter: _LatticePainter())),
+                        // A soft band of light that sweeps the lattice as the pass tilts.
+                        _Lit(
+                          builder: (light) => light == Offset.zero
+                              ? const SizedBox.shrink()
+                              : DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment(-1.6 + light.dx * 3, -1),
+                                      end: Alignment(0.4 + light.dx * 3, 1),
+                                      colors: [
+                                        const Color(0x00FFFFFF),
+                                        metal(finish)[0].withValues(alpha: (light.distance * 0.32).clamp(0.0, 0.14)),
+                                        const Color(0x00FFFFFF),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 14, 14, 12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _Lit(
+                                builder: (light) {
+                                  final c = metal(finish)[1];
+                                  return Row(
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          'AL MARMOOM OASIS',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: OasisText.micro.copyWith(color: c, letterSpacing: 1.6, fontSize: 10),
+                                        ),
+                                      ),
+                                      Text('  واحة المرموم', style: OasisText.arabic.copyWith(color: c, fontSize: 11)),
                                     ],
+                                  );
+                                },
+                              ),
+                              const SizedBox(height: 4),
+                              _Lit(
+                                builder: (light) => ShaderMask(
+                                  shaderCallback: foil(finish, light).createShader,
+                                  child: Text(
+                                    '$tierLabel Pass',
+                                    maxLines: 1,
+                                    style: OasisText.heading.copyWith(fontSize: 26, color: _ink, height: 1.05),
                                   ),
                                 ),
                               ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 14, 14, 12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _Lit(
-                              builder: (light) {
-                                final c = metal(finish)[1];
-                                return Row(
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        'AL MARMOOM OASIS',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: OasisText.micro.copyWith(color: c, letterSpacing: 1.6, fontSize: 10),
-                                      ),
-                                    ),
-                                    Text('  واحة المرموم', style: OasisText.arabic.copyWith(color: c, fontSize: 11)),
-                                  ],
-                                );
-                              },
-                            ),
-                            const SizedBox(height: 4),
-                            _Lit(
-                              builder: (light) => ShaderMask(
-                                shaderCallback: foil(finish, light).createShader,
-                                child: Text(
-                                  '$tierLabel Pass',
-                                  maxLines: 1,
-                                  style: OasisText.heading.copyWith(fontSize: 26, color: _ink, height: 1.05),
-                                ),
+                              const Spacer(),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  _Figure(label: 'Points', value: _group(points)),
+                                  const SizedBox(width: 26),
+                                  _Figure(label: 'Wallet', value: 'AED ${_group(walletAed)}'),
+                                ],
                               ),
-                            ),
-                            const Spacer(),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                _Figure(label: 'Points', value: _group(points)),
-                                const SizedBox(width: 26),
-                                _Figure(label: 'Wallet', value: 'AED ${_group(walletAed)}'),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            _Progress(value: progress.clamp(0, 1).toDouble(), gradient: foil(finish, Offset.zero)),
-                            const SizedBox(height: 6),
-                            Text(
-                              '$nextLabel · $name',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: OasisText.caption.copyWith(color: _soft, fontSize: 11.5),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              // The stub tears along the seam: slides out and tips from its lower corner.
-              Transform(
-                alignment: Alignment.bottomLeft,
-                transform: Matrix4.identity()
-                  ..translateByDouble(t * 9, t * 7, 0, 1)
-                  ..rotateZ(t * 0.07),
-                child: SizedBox(
-                  width: stubWidth,
-                  child: _Piece(
-                    shape: const _TicketPiece(side: _Side.stub, radius: radius, notch: _notch),
-                    night: night,
-                    child: _Lit(
-                      builder: (light) => DecoratedBox(
-                        decoration: BoxDecoration(gradient: foil(finish, light)),
-                        child: CustomPaint(
-                          painter: const _SeamPainter(),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                width: 50,
-                                height: 50,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: _ink,
-                                  borderRadius: BorderRadius.circular(10),
-                                  boxShadow: const [
-                                    BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 3)),
-                                  ],
-                                ),
-                                child: const Icon(Icons.qr_code_2_rounded, size: 40, color: Color(0xFF111111)),
-                              ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: 10),
+                              _Progress(value: progress.clamp(0, 1).toDouble(), gradient: foil(finish, Offset.zero)),
+                              const SizedBox(height: 6),
                               Text(
-                                'Tap to pay',
-                                style: OasisText.micro.copyWith(color: const Color(0xFF1A1A1A), fontSize: 11),
+                                '$nextLabel · $name',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: OasisText.caption.copyWith(color: _soft, fontSize: 11.5),
                               ),
                             ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                // The stub tears along the seam: slides out and tips from its lower corner.
+                Transform(
+                  alignment: Alignment.bottomLeft,
+                  transform: Matrix4.identity()
+                    ..translateByDouble(t * 9, t * 7, 0, 1)
+                    ..rotateZ(t * 0.07),
+                  child: SizedBox(
+                    width: stubWidth,
+                    child: _Piece(
+                      shape: const _TicketPiece(side: _Side.stub, radius: radius, notch: _notch),
+                      night: night,
+                      child: _Lit(
+                        builder: (light) => DecoratedBox(
+                          decoration: BoxDecoration(gradient: foil(finish, light)),
+                          child: CustomPaint(
+                            painter: const _SeamPainter(),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  width: 50,
+                                  height: 50,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: _ink,
+                                    borderRadius: BorderRadius.circular(10),
+                                    boxShadow: const [
+                                      BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 3)),
+                                    ],
+                                  ),
+                                  child: const Icon(Icons.qr_code_2_rounded, size: 40, color: Color(0xFF111111)),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Tap to pay',
+                                  style: OasisText.micro.copyWith(color: const Color(0xFF1A1A1A), fontSize: 11),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
