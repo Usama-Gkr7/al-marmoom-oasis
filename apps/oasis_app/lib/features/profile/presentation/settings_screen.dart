@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
+import '../../../core/providers/art_style.dart';
 import '../../../core/push/push_service.dart';
 import '../../../core/providers/notification_settings.dart';
 import '../../../core/providers/session.dart';
@@ -113,6 +114,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
           ],
         ),
+        // shortcut: a temporary switch while the owner compares picture styles; remove once one is chosen.
+        const SectionHeader(title: 'Picture style'),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(OasisRadius.card),
+          child: const SizedBox(height: 96, child: OasisArt()),
+        ),
+        const SizedBox(height: 4),
+        Wrap(
+          spacing: OasisSpace.sm,
+          children: [
+            for (final style in OasisArtStyle.values)
+              OasisChip(
+                label: style.label,
+                selected: ref.watch(artStyleProvider) == style,
+                onTap: () => ref.read(artStyleProvider.notifier).set(style),
+              ),
+          ],
+        ),
+        Text('Shown on empty screens and the invite card', style: OasisText.caption.copyWith(fontSize: 12)),
         const SectionHeader(title: 'App'),
         GlassGroup(
           children: [

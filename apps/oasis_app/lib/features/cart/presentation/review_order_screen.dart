@@ -7,7 +7,6 @@ import 'package:oasis_ui/oasis_ui.dart';
 import '../../../core/providers/cart.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/widgets/catalog_image.dart';
-import '../../../core/widgets/oasis_photo.dart';
 import '../../../core/widgets/page.dart';
 import '../../../core/widgets/points_strip.dart';
 
@@ -58,7 +57,7 @@ class _ReviewOrderScreenState extends ConsumerState<ReviewOrderScreen> {
         showBack: true,
         children: [
           EmptyState(
-            picture: const OasisPhoto(OasisPhoto.dusk, alignment: Alignment(0, 0.1)),
+            scene: true,
             icon: Icons.shopping_bag_outlined,
             title: 'Your order is empty',
             message: 'Pick dishes or rides to get started.',

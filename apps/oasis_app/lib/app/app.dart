@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
+import '../core/providers/art_style.dart';
 import '../core/providers/theme_mode.dart';
 import '../core/update/update_banner.dart';
 import 'router.dart';
@@ -36,7 +37,10 @@ class OasisApp extends ConsumerWidget {
               brightness: brightness,
               child: KeyedSubtree(
                 key: ValueKey(brightness),
-                child: OasisBackdrop(child: child ?? const SizedBox.shrink()),
+                child: OasisArtScope(
+                  style: ref.watch(artStyleProvider),
+                  child: OasisBackdrop(child: child ?? const SizedBox.shrink()),
+                ),
               ),
             ),
           ),

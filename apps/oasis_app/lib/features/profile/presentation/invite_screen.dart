@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
 import '../../../core/providers/session.dart';
-import '../../../core/widgets/oasis_photo.dart';
 import '../../../core/widgets/page.dart';
 
 import 'package:url_launcher/url_launcher.dart';
@@ -25,45 +24,43 @@ class InviteScreen extends ConsumerWidget {
       if (context.mounted) showOasisToast(context, title: '$what copied', message: text);
     }
 
+    final art = OasisArtScope.of(context);
+    final head = art.light ? OasisColors.ink : OasisColors.onInk;
+    final body = art.light ? OasisColors.muted : OasisColors.onInkMuted;
+
     return OasisPage(
       title: 'Invite friends',
       showBack: true,
       bottomPadding: 40,
       children: [
         GlassBox(
-          style: const GlassStyle(shadows: [CssShadow(Color(0x99785014), dy: 20, blur: 40, spread: -20)]),
+          style: const GlassStyle(shadows: [CssShadow(Color(0x55000000), dy: 20, blur: 40, spread: -20)]),
           radius: OasisRadius.hero,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(OasisRadius.hero),
             child: Sheen(
               period: const Duration(milliseconds: 4500),
               opacity: 0.2,
-              color: const Color(0xFFFFE2A0),
+              color: const Color(0xFFFFFFFF),
               child: Container(
                 // Grows with the text (it wraps to three lines, more with larger text sizes).
                 constraints: const BoxConstraints(minHeight: 177),
                 width: double.infinity,
-                decoration: const BoxDecoration(
-                  gradient: RadialGradient(
-                    center: Alignment(0.7, -0.7),
-                    radius: 1.4,
-                    colors: [Color(0xFF7A5520), Color(0xFF2E1F0B), Color(0xFF140D05)],
-                    stops: [0, 0.45, 1],
-                  ),
-                ),
                 child: Stack(
                   children: [
-                    const Positioned.fill(child: OasisPhoto(OasisPhoto.dusk, alignment: Alignment(0, 0.25))),
-                    const Positioned.fill(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [Color(0xF0140D05), Color(0x99140D05), Color(0x00140D05)],
-                            stops: [0, 0.5, 0.9],
+                    const Positioned.fill(child: OasisArt(focus: Alignment(0.62, 0))),
+                    // Dark pictures fade to ink behind the text; the light one needs no fade.
+                    if (!art.light)
+                      const Positioned.fill(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [Color(0xE60B0B0C), Color(0x990B0B0C), Color(0x000B0B0C)],
+                              stops: [0, 0.45, 0.8],
+                            ),
                           ),
                         ),
                       ),
-                    ),
                     Padding(
                       padding: const EdgeInsets.all(18),
                       child: SizedBox(
@@ -71,27 +68,19 @@ class InviteScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: const Color(0x24FFFFFF),
-                                borderRadius: BorderRadius.circular(OasisRadius.pill),
-                                border: Border.all(color: const Color(0x80F3D892)),
-                              ),
-                              child: Text(
-                                'Referral',
-                                style: OasisText.micro.copyWith(color: const Color(0xFFF3D892), letterSpacing: 0.22),
-                              ),
+                            Text(
+                              'REFERRAL',
+                              style: OasisText.micro.copyWith(color: body, letterSpacing: 2.2, fontSize: 10),
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              'Give AED 20, receive 200 points',
+                              style: OasisText.heading.copyWith(fontSize: 22, color: head),
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Give AED 20, receive 200 points',
-                              style: OasisText.heading.copyWith(fontSize: 22, color: const Color(0xFFF3D892)),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
                               'For every friend who joins with your code and places their first order.',
-                              style: OasisText.caption.copyWith(color: const Color(0xFFDCC595), fontSize: 12),
+                              style: OasisText.caption.copyWith(color: body, fontSize: 12),
                             ),
                           ],
                         ),

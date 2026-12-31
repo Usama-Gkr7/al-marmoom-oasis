@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/tokens.dart';
 import '../theme/typography.dart';
 import 'buttons.dart';
-import 'desert_scene.dart';
 import 'icons.dart';
+import 'oasis_art.dart';
 
 /// Shown when a list has nothing yet.
 class EmptyState extends StatelessWidget {
@@ -15,14 +15,10 @@ class EmptyState extends StatelessWidget {
     required this.message,
     this.actionLabel,
     this.onAction,
-    this.picture,
     this.scene = false,
   });
 
-  /// A photo shown in a rounded frame instead of the icon tile.
-  final Widget? picture;
-
-  /// The painted desert scene (sun, dunes and palms) instead of the icon tile.
+  /// The decorative picture ([OasisArt], in the app's chosen style) instead of the icon tile.
   final bool scene;
   final IconData icon;
   final String title;
@@ -41,12 +37,7 @@ class EmptyState extends StatelessWidget {
           if (scene)
             ClipRRect(
               borderRadius: BorderRadius.circular(OasisRadius.card),
-              child: const SizedBox(height: 150, child: DesertScene(cast: DesertSceneCast.quiet, rise: false)),
-            )
-          else if (picture != null)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(OasisRadius.card),
-              child: SizedBox(height: 150, width: double.infinity, child: picture),
+              child: const SizedBox(height: 168, child: OasisArt()),
             )
           else
             Container(
