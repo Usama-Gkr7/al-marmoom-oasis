@@ -6,8 +6,6 @@
 | Largest cash top-up without a manager | Stage 1 | AED 2,000 (prototype sample) |
 | Is the cash top-up limit per top-up, per guest per day or per shift? | Stage 1 | Per top-up for now (built); a daily cap per guest stops repeated AED 2,000 top-ups |
 | What a staff tablet does when it loses connection | Stage 1 | Wait and retry; manager can override |
-| Refunds of unused wallet balance | Stage 1 | Agree with finance; show in Help and wallet rules |
-| Does paid wallet credit expire? | Stage 1 | Paid credit does not expire; bonus credit expires after 30 days |
 | Points earned per AED | Stage 1 | 1 point per AED |
 | Referral bonus amounts and monthly limit | Stage 2 | Friend AED 20 on first top-up of AED 100+, inviter 200 points after friend's first order, 10 a month |
 | Tables, seats and length of stay | Stage 2 | 35 tables, 90-minute stays |

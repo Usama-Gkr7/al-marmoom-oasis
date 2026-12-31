@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oasis_core/oasis_core.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
+import '../../../core/widgets/legal_links.dart';
 import '../../../core/push/push_service.dart';
 import '../../../core/providers/notification_settings.dart';
 import '../../../core/providers/session.dart';
@@ -122,10 +123,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               subtitle: 'English · Arabic comes in Stage 2',
             ),
             const _InfoRow(icon: Icons.place_outlined, title: 'Al Marmoom Oasis', subtitle: 'Al Qudra, Dubai'),
-            const _InfoRow(
+            _InfoRow(
               icon: Icons.help_outline_rounded,
-              title: 'Help & wallet rules',
-              subtitle: 'Top-ups, refunds, points',
+              title: 'Terms & wallet rules',
+              subtitle: 'Top-ups, refunds, points, visit guidelines',
+              onTap: () => openLegalPage(context, ref, LegalPage.terms),
+            ),
+            _InfoRow(
+              icon: Icons.privacy_tip_outlined,
+              title: 'Privacy policy',
+              subtitle: 'What we collect and why',
+              onTap: () => openLegalPage(context, ref, LegalPage.privacy),
             ),
           ],
         ),

@@ -12,7 +12,11 @@ class AppConfig {
     this.supabasePublishableKey = '',
     this.firebase = const FirebaseConfig(),
     this.sentryDsn = '',
+    this.webUrl = defaultWebUrl,
   });
+
+  /// The public website, used for the terms and privacy pages until a custom domain is set.
+  static const defaultWebUrl = 'https://al-marmoom-oasis.vercel.app';
 
   /// Reads the values passed with `--dart-define-from-file`.
   factory AppConfig.fromEnvironment() {
@@ -32,6 +36,7 @@ class AppConfig {
         androidAppId: String.fromEnvironment('FIREBASE_ANDROID_APP_ID'),
       ),
       sentryDsn: const String.fromEnvironment('SENTRY_DSN'),
+      webUrl: const String.fromEnvironment('WEB_URL', defaultValue: defaultWebUrl),
     );
   }
 
@@ -50,6 +55,9 @@ class AppConfig {
   /// Where crash and error reports go (Sentry). Empty means reporting is off: nothing is sent.
   /// A DSN is safe in the app: it can only send reports, not read them.
   final String sentryDsn;
+
+  /// The website that serves `/terms.html` and `/privacy.html` (no trailing slash).
+  final String webUrl;
 }
 
 /// The Firebase project used for push. These are public identifiers, not secrets: the private

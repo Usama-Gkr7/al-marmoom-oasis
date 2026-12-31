@@ -11,6 +11,7 @@
   "FIREBASE_WEB_PUSH_KEY": "Cloud Messaging > Web Push certificates > public key",
   "FIREBASE_ANDROID_API_KEY": "google-services.json current_key (public)",
   "FIREBASE_ANDROID_APP_ID": "google-services.json mobilesdk_app_id",
+  "WEB_URL": "https://al-marmoom-oasis.vercel.app",
   "SENTRY_DSN": "",
   "REVIEW_EMAIL": ""
 }

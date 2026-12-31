@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/app/app.dart": {
-    "mtime": 1798702585.5019653,
-    "seen": 1798702813.9612446,
-    "ast_hash": "9ca3f834800cbd45ccf11df418955cb0",
+    "mtime": 1798703298.0746565,
+    "seen": 1798703400.2578847,
+    "ast_hash": "97bf48336e217a11cf68457606c3103f",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/app/demo_seed.dart": {
@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/profile/presentation/invite_screen.dart": {
-    "mtime": 1798702585.4844024,
-    "seen": 1798702813.962923,
-    "ast_hash": "be6ab7e93b15a660f04607955e781398",
+    "mtime": 1798703298.7283604,
+    "seen": 1798703400.2595315,
+    "ast_hash": "2bc924d1ad2fe93a98aefafe80552945",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/profile/presentation/profile_screen.dart": {
@@ -1134,9 +1134,9 @@
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/profile/presentation/settings_screen.dart": {
-    "mtime": 1798702595.0129743,
-    "seen": 1798702813.9629745,
-    "ast_hash": "97c24fa14bff2918e6b185a905e9edac",
+    "mtime": 1798703298.0768435,
+    "seen": 1798703400.2595782,
+    "ast_hash": "04d8be2d1a45800edadc1ab23ba36027",
     "semantic_hash": ""
   },
   "apps/oasis_app/lib/features/profile/presentation/wallet_history_screen.dart": {
@@ -1217,22 +1217,10 @@
     "ast_hash": "3ed79c4195a535a0f8b6a3af834790fc",
     "semantic_hash": ""
   },
-  "apps/oasis_app/lib/core/providers/art_style.dart": {
-    "mtime": 1798702585.487167,
-    "seen": 1798702813.961444,
-    "ast_hash": "8afb0da3939d1262fb7fba36a2b06da1",
-    "semantic_hash": ""
-  },
-  "apps/oasis_app/test/art_style_test.dart": {
-    "mtime": 1798702654.3762693,
-    "seen": 1798702813.9634025,
-    "ast_hash": "34fe74b71e84823bed620c2e0751520a",
-    "semantic_hash": ""
-  },
   "packages/oasis_ui/lib/src/widgets/oasis_art.dart": {
-    "mtime": 1798702595.9511676,
-    "seen": 1798702813.9647942,
-    "ast_hash": "fc45d1e61817ff2cffbd1a2fb18ef600",
+    "mtime": 1798703321.0043616,
+    "seen": 1798703400.261458,
+    "ast_hash": "ca2b0dae71476974838cdc647dc3a4f0",
     "semantic_hash": ""
   }
 }

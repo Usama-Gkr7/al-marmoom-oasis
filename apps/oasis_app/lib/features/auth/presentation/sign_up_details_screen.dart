@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oasis_ui/oasis_ui.dart';
 
+import '../../../core/widgets/legal_links.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/providers/session.dart';
 import '../../../core/widgets/page.dart';
@@ -103,6 +104,13 @@ class _SignUpDetailsScreenState extends ConsumerState<SignUpDetailsScreen> {
           value: _terms,
           onChanged: (v) => setState(() => _terms = v),
           label: 'I agree to the Terms, Privacy Policy and wallet rules (prepaid credit for use on site).',
+        ),
+        Wrap(
+          spacing: 4,
+          children: [
+            OasisTextAction(label: 'Read the terms', onPressed: () => openLegalPage(context, ref, LegalPage.terms)),
+            OasisTextAction(label: 'Privacy policy', onPressed: () => openLegalPage(context, ref, LegalPage.privacy)),
+          ],
         ),
         _Check(
           value: _offers,
